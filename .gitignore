@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+data/images/
+data/mulligan_tables.json

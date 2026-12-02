@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shigeki Game Viewer</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --panel-2: #f0eee8; --ink: #1d1d1b; --ink-2: #5d5b55; --ink-3: #8f8c84;
+  --line: #e2dfd7; --accent: #2f6b3a; --accent-ink: #ffffff; --hl: #fff3c4; --hl-line: #e0b93a;
+  --ok: #1f7a3d; --ok-bg: #e3f3e7; --warn: #8a5a00; --warn-bg: #fbf0d9;
+  --k-land: #8b7a55; --k-ramp: #3f8f4a; --k-combo: #d0661e; --k-keeper: #c23b3b; --k-regrowth: #2f6fb5;
+  --k-mill: #7d4fb3; --k-tutor: #1f8a8a; --k-equip: #b8860b; --k-blank: #a09d95; --k-shigeki: #c9a227;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --panel: #1f1f1c; --panel-2: #272724; --ink: #ecebe6; --ink-2: #b4b1a8; --ink-3: #85827a;
+    --line: #34332f; --accent: #6fbf7b; --accent-ink: #10130f; --hl: #3d3519; --hl-line: #c9a227;
+    --ok: #7fd394; --ok-bg: #1c3123; --warn: #e3b35a; --warn-bg: #352a14;
+    --k-land: #b29f78; --k-ramp: #6fbf7b; --k-combo: #f08a43; --k-keeper: #e86a6a; --k-regrowth: #6aa6e8;
+    --k-mill: #b08ae0; --k-tutor: #4cc2c2; --k-equip: #e0b340; --k-blank: #77746d; --k-shigeki: #e6c24a;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --panel: #1f1f1c; --panel-2: #272724; --ink: #ecebe6; --ink-2: #b4b1a8; --ink-3: #85827a;
+  --line: #34332f; --accent: #6fbf7b; --accent-ink: #10130f; --hl: #3d3519; --hl-line: #c9a227;
+  --ok: #7fd394; --ok-bg: #1c3123; --warn: #e3b35a; --warn-bg: #352a14;
+  --k-land: #b29f78; --k-ramp: #6fbf7b; --k-combo: #f08a43; --k-keeper: #e86a6a; --k-regrowth: #6aa6e8;
+  --k-mill: #b08ae0; --k-tutor: #4cc2c2; --k-equip: #e0b340; --k-blank: #77746d; --k-shigeki: #e6c24a;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+
+/* top bar */
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 650; letter-spacing: .01em; }
+.ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ctl label { color: var(--ink-2); font-size: 12px; }
+input[type=number], input[type=text], select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+input.seed { width: 120px; } input.turnin { width: 52px; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: default; }
+.sep { width: 1px; height: 22px; background: var(--line); }
+.spacer { flex: 1; }
+
+/* layout */
+.main { display: grid; grid-template-columns: 330px 1fr; min-height: 0; }
+aside { border-right: 1px solid var(--line); overflow-y: auto; background: var(--panel); }
+.summary { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.summary .big { font-size: 18px; font-weight: 650; }
+.summary .muted { color: var(--ink-2); }
+.steps { list-style: none; margin: 0; padding: 4px 0 40px; }
+.steps li { padding: 3px 14px 3px 22px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); border-left: 3px solid transparent; }
+.steps li:hover { background: var(--panel-2); }
+.steps li.turn { color: var(--ink); font-weight: 650; padding-left: 14px; margin-top: 6px; }
+.steps li.mull { color: var(--ink); }
+.steps li.win { color: var(--ok); font-weight: 650; }
+.steps li.mc { color: var(--k-tutor); font-style: italic; }
+.steps li.cur { background: var(--hl); border-left-color: var(--hl-line); color: var(--ink); }
+
+section.view { overflow-y: auto; padding: 16px 20px 60px; min-width: 0; }
+.stephead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.stephead .where { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.action { font-size: 18px; font-weight: 600; margin: 0 0 14px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.action.win { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.kbd { font-size: 11px; color: var(--ink-3); }
+
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: var(--shadow); }
+.stat .l { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.stat .v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.zone { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); min-width: 0; }
+.zone.wide { grid-column: 1 / -1; }
+.zone h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); display: flex; gap: 6px; align-items: baseline; }
+.zone h3 .n { color: var(--ink-3); font-weight: 500; }
+.sub { font-size: 11px; color: var(--ink-3); margin: 6px 0 4px; }
+.bfrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 20px; }
+.bfgroup { min-width: 0; }
+.bfgroup + .bfgroup { padding-left: 20px; border-left: 1px solid var(--line); }
+.cards { display: flex; flex-wrap: wrap; gap: 5px; }
+.empty { color: var(--ink-3); font-size: 12px; font-style: italic; }
+.card { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid var(--k-blank); font-size: 12.5px; cursor: default; max-width: 100%; }
+.card.new { background: var(--hl); border-color: var(--hl-line); }
+.card .b { font-size: 10.5px; color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.card.k-land { border-left-color: var(--k-land); } .card.k-ramp { border-left-color: var(--k-ramp); }
+.card.k-combo { border-left-color: var(--k-combo); } .card.k-keeper { border-left-color: var(--k-keeper); }
+.card.k-regrowth { border-left-color: var(--k-regrowth); } .card.k-mill { border-left-color: var(--k-mill); }
+.card.k-tutor { border-left-color: var(--k-tutor); } .card.k-equip { border-left-color: var(--k-equip); }
+.card.k-shigeki { border-left-color: var(--k-shigeki); font-weight: 650; }
+
+.diag { margin-bottom: 14px; }
+.diag .status { padding: 10px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; }
+.diag .status.ok { background: var(--ok-bg); color: var(--ok); }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; font-size: 13px; }
+.checks div { overflow-wrap: anywhere; }
+.yes { color: var(--ok); font-weight: 700; } .no { color: var(--k-keeper); font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink-2); margin-top: 14px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
+
+.cards.img { gap: 8px; }
+.tile { position: relative; width: 104px; border-radius: 7px; border-bottom: 4px solid var(--k-blank); line-height: 0; cursor: default; flex: none; }
+.tile.sm { width: 74px; }
+.tile img { width: 100%; aspect-ratio: 146 / 204; border-radius: 6px; display: block; background: var(--panel-2); object-fit: cover; }
+.tile .nm { display: none; }
+.tile.noimg img { display: none; }
+.tile.noimg .nm { display: flex; align-items: center; justify-content: center; text-align: center; aspect-ratio: 146 / 204;
+  padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); font-size: 12px; line-height: 1.3; }
+#tip.noimg img { display: none; }
+.tile.new { outline: 3px solid var(--hl-line); outline-offset: 2px; }
+.tile.dim img { filter: brightness(.72) saturate(.7); }
+.tile .badges { position: absolute; left: 4px; right: 4px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 3px; line-height: 1.35; }
+.tile .b { font-size: 10.5px; background: rgba(0, 0, 0, .75); color: #fff; border-radius: 4px; padding: 0 5px; }
+.tile.k-land { border-bottom-color: var(--k-land); } .tile.k-ramp { border-bottom-color: var(--k-ramp); }
+.tile.k-combo { border-bottom-color: var(--k-combo); } .tile.k-keeper { border-bottom-color: var(--k-keeper); }
+.tile.k-regrowth { border-bottom-color: var(--k-regrowth); } .tile.k-mill { border-bottom-color: var(--k-mill); }
+.tile.k-tutor { border-bottom-color: var(--k-tutor); } .tile.k-equip { border-bottom-color: var(--k-equip); }
+.tile.k-shigeki { border-bottom-color: var(--k-shigeki); }
+#tip img { width: 244px; max-width: 100%; aspect-ratio: 488 / 680; border-radius: 10px; display: block; margin-bottom: 8px; background: var(--panel-2); }
+#tip { position: fixed; z-index: 10; max-width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 12.5px; pointer-events: none; display: none; white-space: pre-wrap; }
+#tip .t { font-weight: 650; font-size: 13.5px; } #tip .m { color: var(--ink-2); margin: 2px 0 6px; }
+.err { color: var(--k-keeper); padding: 16px; }
+.loading { opacity: .5; }
+
+@media (max-width: 800px) {
+  .app { height: auto; }
+  .main { grid-template-columns: 1fr; }
+  aside { max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  header, section.view { padding-left: 16px; padding-right: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  /* step controls: a bar pinned to the bottom of the screen, reachable wherever you've scrolled */
+  .stephead { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; gap: 6px;
+              padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--panel);
+              border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); justify-content: center; }
+  .stephead .btn { padding: 8px 12px; min-width: 44px; }
+  .stephead .where { flex-basis: 100%; text-align: center; font-size: 12px; order: -1; }
+  .stephead .kbd { display: none; }
+  section.view { padding-bottom: 120px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Shigeki game viewer</h1>
+    <div class="ctl"><label for="deck">Deck</label><select id="deck"></select></div>
+    <div class="ctl">
+      <label for="seed">Seed</label><input id="seed" class="seed" type="number" min="1">
+      <button class="btn" id="loadSeed">Load</button>
+      <button class="btn primary" id="newGame" title="n">New game</button>
+    </div>
+    <div class="sep"></div>
+    <div class="ctl">
+      <button class="btn" id="slowGame">Slow game</button><label for="slowT">turn ≥</label><input id="slowT" class="turnin" type="number" value="9" min="2">
+      <button class="btn" id="fastGame">Fast game</button><label for="fastT">turn ≤</label><input id="fastT" class="turnin" type="number" value="5" min="2">
+    </div>
+    <div class="sep"></div>
+    <div class="ctl">
+      <label title="Before each main phase, score setup plans (tutor Keeper/Druid, Regrowth a tutor, hold Shigeki) by sampling the next draws"><input type="checkbox" id="plan" checked> lookahead planner</label>
+      <label title="Keeper of Progenitus only enters the battlefield on the turn you go infinite"><input type="checkbox" id="kco"> Keeper only on combo turn</label>
+      <label title="Mulligans and card choices decided by rollouts. The first game for a new decklist or engine version takes ~10 s to calibrate; after that it is cached. Untick for the faster rule-based pilot."><input type="checkbox" id="mc" checked> Monte Carlo pilot</label>
+      <label><input type="checkbox" id="imgs" checked> card images</label>
+      <label><input type="checkbox" id="mull" checked> mulligans</label>
+      <label for="maxT">max turns</label><input id="maxT" class="turnin" type="number" value="12" min="2" max="30">
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="theme" title="Toggle theme">◐</button>
+  </header>
+  <div class="main">
+    <aside>
+      <div class="summary" id="summary">Loading…</div>
+      <ul class="steps" id="steps"></ul>
+    </aside>
+    <section class="view" id="view"></section>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+let META = null, GAME = null, idx = 0, IMG = true;
+try { IMG = localStorage.getItem("images") !== "0"; } catch (_) {}
+const imgURL = (size, name) => `/img/${size}/${encodeURIComponent(name)}`;
+// A failed image retries once, then the tile falls back to showing the card name.
+function imgFail(img) {
+  if (!img.dataset.retried) {
+    img.dataset.retried = "1";
+    setTimeout(() => { img.src = img.src.split("?")[0] + "?retry=" + Date.now(); }, 1500);
+  } else {
+    img.closest(".tile, #tip")?.classList.add("noimg");
+  }
+}
+
+const KIND_CLASS = {
+  land: "k-land", shigeki: "k-shigeki",
+  dork: "k-ramp", arbor: "k-ramp", joraga: "k-ramp", hierarch: "k-ramp", molt: "k-ramp", rock: "k-ramp",
+  land_aura: "k-ramp", fetch: "k-ramp",
+  untapper: "k-combo", druid: "k-combo", keeper: "k-keeper",
+  regrowth: "k-regrowth", mill: "k-mill", shriekhorn: "k-mill",
+  tutor: "k-tutor", saga_tutor: "k-tutor", haste_equip: "k-equip",
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const kindOf = (name) => (META && META.cards[name] ? META.cards[name].kind : "blank");
+
+function chip(name, uid, zone, badges = [], prevZones = null, extraCls = "") {
+  const isNew = prevZones && uid != null && prevZones.get(String(uid)) !== zone;
+  const cls = `card ${KIND_CLASS[kindOf(name)] || ""} ${isNew ? "new" : ""} ${extraCls}`;
+  const b = badges.filter(Boolean).map((x) => `<span class="b">${esc(x)}</span>`).join("");
+  if (IMG && META && META.cards[name]) {
+    const small = ["gy", "exile", "lib"].includes(zone) ? " sm" : "";
+    const dim = badges.includes("tapped") || badges.includes("summoning sick") || badges.includes("sick") ? " dim" : "";
+    return `<div class="tile ${KIND_CLASS[kindOf(name)] || ""} ${isNew ? "new" : ""} ${extraCls}${small}${dim}" data-card="${esc(name)}">` +
+      `<img src="${imgURL("small", name)}" alt="${esc(name)}" onerror="imgFail(this)">` +
+      `<div class="nm">${esc(name)}</div>${b ? `<div class="badges">${b}</div>` : ""}</div>`;
+  }
+  return `<span class="${cls}" data-card="${esc(name)}">${esc(name)}${b}</span>`;
+}
+function list(items, empty = "empty") {
+  return items.length ? `<div class="cards ${IMG ? "img" : ""}">${items.join("")}</div>` : `<div class="empty">${empty}</div>`;
+}
+
+// uid -> zone map for "new this step" highlighting
+function zonesOf(st) {
+  const m = new Map();
+  if (!st) return m;
+  const put = (arr, z, key = (x) => x[0]) => arr.forEach((x) => m.set(String(key(x)), z));
+  put(st.hand, "hand"); put(st.gy, "gy"); put(st.exile, "exile");
+  put(st.lands, "lands", (x) => x.uid); put(st.creatures, "creatures", (x) => x.uid);
+  put(st.artifacts, "artifacts", (x) => x.uid); put(st.enchantments, "ench", (x) => x.uid);
+  put(st.suspended, "susp");
+  m.set(String(GAME.commander_uid), "shigeki-" + st.shigeki.zone);
+  return m;
+}
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function optsQuery() {
+  return `deck=${$("#deck").value}&mulligan=${$("#mull").checked ? 1 : 0}&max_turns=${$("#maxT").value}&mc=${$("#mc").checked ? 1 : 0}&plan=${$("#plan").checked ? 1 : 0}&keeper_combo_only=${$("#kco").checked ? 1 : 0}`;
+}
+async function load(url) {
+  document.body.classList.add("loading");
+  try {
+    GAME = await getJSON(url + (url.includes("?") ? "&" : "?") + optsQuery());
+    idx = 0;
+    $("#seed").value = GAME.seed;
+    history.replaceState(null, "", `#seed=${GAME.seed}&deck=${$("#deck").value}${$("#mc").checked ? "" : "&mc=0"}`);
+    renderSidebar(); render();
+  } catch (e) {
+    $("#view").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally {
+    document.body.classList.remove("loading");
+  }
+}
+
+function renderSidebar() {
+  const g = GAME;
+  const res = g.turn
+    ? `<div class="big">Infinite on turn ${g.turn}</div><div class="muted">${esc(g.result.line)}${g.result.tutored ? " · tutored " + esc(g.result.tutored) : ""}</div>`
+    : `<div class="big">No infinite by turn ${g.max_turns}</div>`;
+  $("#summary").innerHTML = `${res}<div class="muted">${g.mc ? "Monte Carlo pilot · " : ""}seed ${g.seed} · ${g.mulligans} mulligan${g.mulligans === 1 ? "" : "s"} · ${g.steps.length} steps</div>`;
+  $("#steps").innerHTML = g.steps.map((s, i) => {
+    let cls = "";
+    if (s.text.startsWith("===")) cls = "turn";
+    else if (s.text.startsWith("opening hand") || s.text.startsWith("put on bottom")) cls = "mull";
+    if (s.result && s.text.startsWith("***")) cls = "win";
+    if (s.text.includes("Monte Carlo") || s.text.startsWith("plan:") || s.text.includes("(setup)")) cls += " mc";
+    const label = s.text.startsWith("***") ? "INFINITE MANA" : s.text;
+    return `<li data-i="${i}" class="${cls}">${esc(label)}</li>`;
+  }).join("");
+}
+
+function render() {
+  const g = GAME, st = g.steps[idx], prev = idx > 0 ? g.steps[idx - 1] : null;
+  const pz = prev ? zonesOf(prev) : null;
+  document.querySelectorAll("#steps li").forEach((li) => li.classList.toggle("cur", +li.dataset.i === idx));
+  const cur = document.querySelector("#steps li.cur");
+  if (cur) {  // keep the current step visible in the step list, scrolling only that list (not the page)
+    const box = cur.closest("aside"), r = cur.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (r.top < br.top) box.scrollTop += r.top - br.top - 8;
+    else if (r.bottom > br.bottom) box.scrollTop += r.bottom - br.bottom + 8;
+  }
+
+  const win = st.text.startsWith("***");
+  const actionText = win ? `Infinite mana: ${st.result.line}` : st.text;
+  const s = st.shigeki;
+  const shigekiChip = (zone) => s.zone === zone
+    ? chip("Shigeki, Jukai Visionary", g.commander_uid, "shigeki-" + zone,
+        [s.sick && zone === "bf" ? (s.hasted ? "hasted" : "summoning sick") : "", s.tax && zone === "cz" ? `tax ${s.tax * 2}` : ""], pz)
+    : null;
+
+  // lands: plain basics grouped, everything else individually
+  const plain = st.lands.filter((l) => l.bonus === 0 && l.name === "Forest");
+  const plainNew = pz ? plain.filter((l) => pz.get(String(l.uid)) !== "lands").length : 0;
+  const plainUntapped = plain.filter((l) => !l.tapped).length;
+  const otherLands = st.lands.filter((l) => !(l.bonus === 0 && l.name === "Forest"))
+    .map((l) => chip(l.name, l.uid, "lands", [l.bonus ? `+${l.bonus} aura` : "", l.tapped ? "" : "untapped"], pz));
+  const forestChip = plain.length
+    ? chip("Forest", null, "lands", [`×${plain.length}`, plainNew ? `+${plainNew} new` : "", plainUntapped ? `${plainUntapped} untapped` : ""],
+        null, plainNew ? "new" : "")
+    : null;
+
+  const crit = st.creatures.map((c) => chip(c.name, c.uid, "creatures", [c.sick ? "sick" : "", c.tapped ? "tapped" : "", c.note], pz));
+  const shB = shigekiChip("bf"); if (shB) crit.unshift(shB);
+  const arts = st.artifacts.map((a) => chip(a.name, a.uid, "artifacts", [a.note], pz));
+  if (st.clues) arts.push(`<span class="card">Clue token<span class="b">×${st.clues}</span></span>`);
+  const ench = st.enchantments.map((e) => chip(e.name, e.uid, "ench", [e.note], pz));
+  const susp = st.suspended.map((x) => chip(x[1], x[0], "susp", [`${x[2]} time`], pz));
+  const hand = st.hand.map((x) => chip(x[1], x[0], "hand", [], pz));
+  const shH = shigekiChip("hand"); if (shH) hand.unshift(shH);
+  const gy = st.gy.slice().reverse().map((x) => chip(x[1], x[0], "gy", [], pz));
+  const shG = shigekiChip("gy"); if (shG) gy.unshift(shG);
+  const ex = st.exile.map((x) => chip(x[1], x[0], "exile", [], pz));
+  const cz = shigekiChip("cz");
+
+  // combo readiness checklist
+  const acc = st.hand.concat(st.gy).map((x) => x[1]);
+  const kinds = acc.map(kindOf);
+  const has = (k) => kinds.includes(k);
+  const names = (pred) => [...new Set(acc.filter((n) => pred(kindOf(n))))];
+  const eqBf = st.artifacts.some((a) => kindOf(a.name) === "haste_equip");
+  const eqWhere = eqBf ? "on battlefield" : st.hand.some((x) => kindOf(x[1]) === "haste_equip") ? "in hand"
+    : st.gy.some((x) => kindOf(x[1]) === "haste_equip") ? "in graveyard (Channel can fetch it)" : null;
+  const keeperWhere = st.keepers ? "on battlefield" : st.hand.some((x) => kindOf(x[1]) === "keeper") ? "in hand"
+    : st.gy.some((x) => kindOf(x[1]) === "keeper") ? "in graveyard" : null;
+  const untappers = names((k) => k === "untapper" || k === "druid");
+  const regrowths = names((k) => k === "regrowth");
+  const yn = (b) => b ? `<span class="yes">✓</span>` : `<span class="no">✗</span>`;
+  const d = st.diag || {};
+  const status = st.result
+    ? `<div class="status ok">INFINITE: ${esc(st.result.line)} · Shigeki returned by ${esc(st.result.shigeki_regrowth)}${st.result.extra_regrowths.length ? " · extras: " + esc(st.result.extra_regrowths.join(", ")) : ""}${st.result.keeper ? " · Keeper " + esc(st.result.keeper) : ""}${st.result.equipment ? " · " + esc(st.result.equipment) : ""}${st.result.setup ? " · " + esc(st.result.setup) : ""}${st.result.tutored ? " · tutored " + esc(st.result.tutored) : ""} · nets ${st.result.net_per_loop} per loop</div>`
+    : `<div class="status">${esc(d.blocker || "not checked yet")}</div>`;
+  const best = (!st.result && d.best_loop) ? `<div>Closest loop: ${esc(d.best_loop)} (net ${d.best_net} per iteration)</div>` : "";
+
+  $("#view").innerHTML = `
+    <div class="stephead">
+      <button class="btn" id="first" title="Home">|◀</button>
+      <button class="btn" id="prevT" title="↑ previous turn">◀◀</button>
+      <button class="btn" id="prev" title="← previous step">◀</button>
+      <button class="btn primary" id="next" title="→ next step">▶</button>
+      <button class="btn" id="nextT" title="↓ next turn">▶▶</button>
+      <button class="btn" id="last" title="End">▶|</button>
+      <span class="where">Turn ${st.turn || "0 (mulligans)"} · step ${idx + 1} / ${g.steps.length}</span>
+      <span class="kbd">← → step · ↑ ↓ turn · n new game</span>
+    </div>
+    <div class="action ${win ? "win" : ""}">${esc(actionText)}</div>
+    <div class="stats">
+      <div class="stat"><div class="l">Floating</div><div class="v">${st.pool.g} G · ${st.pool.c + st.pool.spawns} C</div></div>
+      <div class="stat"><div class="l">Lands</div><div class="v">${st.lands.length}</div></div>
+      <div class="stat"><div class="l">Untap gives (basics / forests / all)</div><div class="v">${st.prod.basics} / ${st.prod.forests} / ${st.prod.all}</div></div>
+      <div class="stat"><div class="l">Shigeki</div><div class="v">${{ cz: "command zone", hand: "hand", bf: "battlefield", gy: "graveyard" }[s.zone]}</div></div>
+      <div class="stat"><div class="l">Library</div><div class="v">${st.lib_n}</div></div>
+    </div>
+    <div class="zone diag wide">
+      <h3>Combo check</h3>
+      ${status}
+      <div class="checks">
+        <div>${yn(untappers.length)} Untapper: ${untappers.length ? esc(untappers.join(", ")) : "none in hand/graveyard"}</div>
+        <div>${yn(regrowths.length)} Regrowths: ${regrowths.length ? esc(regrowths.join(", ")) : "none"}</div>
+        <div>${yn(eqWhere)} Haste equipment: ${eqWhere || "none"}${untappers.length === 1 && untappers[0] === "Llanowar Druid" ? " (Druid needs it)" : ""}</div>
+        <div>${yn(keeperWhere)} Keeper of Progenitus: ${keeperWhere || "not found"}</div>
+        ${best}
+      </div>
+    </div>
+    <div class="grid">
+      <div class="zone wide"><h3>Hand <span class="n">${hand.length}</span></h3>${list(hand)}</div>
+      <div class="zone wide"><h3>Battlefield</h3>
+        <div class="bfrow">
+          <div class="bfgroup"><div class="sub">Lands</div>${list([forestChip, ...otherLands].filter(Boolean), "no lands")}</div>
+          <div class="bfgroup"><div class="sub">Creatures</div>${list(crit, "none")}</div>
+          ${arts.length ? `<div class="bfgroup"><div class="sub">Artifacts</div>${list(arts)}</div>` : ""}
+          ${ench.length ? `<div class="bfgroup"><div class="sub">Enchantments</div>${list(ench)}</div>` : ""}
+        </div>
+      </div>
+      <div class="zone"><h3>Graveyard <span class="n">${gy.length}</span></h3>${list(gy)}</div>
+      <div class="zone"><h3>Other zones</h3>
+        <div class="sub">Command zone</div>${list(cz ? [cz] : [], "—")}
+        <div class="sub">Suspended</div>${list(susp, "—")}
+        <div class="sub">Exile</div>${list(ex, "—")}
+        <div class="sub">Library: ${st.lib_n} cards</div>
+        <details><summary>Show top 10 (upcoming draws, top first)</summary>${list(st.lib_top.map((x) => chip(x[1], x[0], "lib")))}</details>
+      </div>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--k-shigeki)">Shigeki</span><span style="--c:var(--k-land)">land</span><span style="--c:var(--k-ramp)">ramp</span>
+      <span style="--c:var(--k-combo)">untapper</span><span style="--c:var(--k-keeper)">Keeper</span><span style="--c:var(--k-regrowth)">regrowth</span>
+      <span style="--c:var(--k-mill)">self-mill</span><span style="--c:var(--k-tutor)">tutor</span><span style="--c:var(--k-equip)">haste equipment</span>
+      <span style="--c:var(--k-blank)">does nothing in goldfish</span><span style="--c:var(--hl-line)">highlighted = changed this step</span>
+    </div>`;
+  $("#first").onclick = () => go(0);
+  $("#last").onclick = () => go(g.steps.length - 1);
+  $("#prev").onclick = () => go(idx - 1);
+  $("#next").onclick = () => go(idx + 1);
+  $("#prevT").onclick = () => jumpTurn(-1);
+  $("#nextT").onclick = () => jumpTurn(1);
+  $("#prev").disabled = $("#first").disabled = idx === 0;
+  $("#next").disabled = $("#last").disabled = idx === g.steps.length - 1;
+}
+
+function go(i) {
+  if (!GAME) return;
+  idx = Math.max(0, Math.min(GAME.steps.length - 1, i));
+  // stay where you are on the page: re-rendering the zones can change the page height for a moment
+  const y = window.scrollY, v = $("#view"), vy = v.scrollTop;
+  v.style.minHeight = v.offsetHeight + "px";
+  render();
+  v.style.minHeight = "";
+  v.scrollTop = vy;
+  window.scrollTo(0, y);
+}
+function jumpTurn(dir) {
+  const steps = GAME.steps, isHead = (s) => s.text.startsWith("===");
+  if (dir > 0) {
+    for (let i = idx + 1; i < steps.length; i++) if (isHead(steps[i])) return go(i);
+    return go(steps.length - 1);
+  }
+  let h = idx;                                     // header of the current turn
+  while (h > 0 && !isHead(steps[h])) h--;
+  let p = h - 1;                                   // header of the previous turn
+  while (p > 0 && !isHead(steps[p])) p--;
+  go(Math.max(0, p));
+}
+
+// tooltip with oracle text
+const tip = $("#tip");
+document.addEventListener("mouseover", (e) => {
+  const el = e.target.closest("[data-card]");
+  if (!el || !META) { tip.style.display = "none"; return; }
+  const c = META.cards[el.dataset.card];
+  if (!c) return;
+  tip.classList.remove("noimg");
+  tip.innerHTML = `<img src="${imgURL("normal", el.dataset.card)}" alt="" onerror="imgFail(this)"><div class="t">${esc(el.dataset.card)} <span style="font-weight:400;color:var(--ink-2)">${esc(c.cost)}</span></div><div class="m">${esc(c.type)} · sim: ${esc(c.kind)}</div>${esc(c.text || "")}`;
+  tip.style.display = "block";
+});
+document.addEventListener("mousemove", (e) => {
+  if (tip.style.display !== "block") return;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = innerHeight - h - 8;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select") || !GAME) return;
+  const k = e.key;
+  if (k === "ArrowRight" || k === "j") go(idx + 1);
+  else if (k === "ArrowLeft" || k === "k") go(idx - 1);
+  else if (k === "ArrowDown") jumpTurn(1);
+  else if (k === "ArrowUp") jumpTurn(-1);
+  else if (k === "Home") go(0);
+  else if (k === "End") go(GAME.steps.length - 1);
+  else if (k === "n") load("/api/game");
+  else return;
+  e.preventDefault();
+});
+$("#steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) go(+li.dataset.i); });
+$("#newGame").onclick = () => load("/api/game");
+$("#imgs").checked = IMG;
+$("#imgs").onchange = () => {
+  IMG = $("#imgs").checked;
+  try { localStorage.setItem("images", IMG ? "1" : "0"); } catch (_) {}
+  if (GAME) render();
+};
+$("#loadSeed").onclick = () => load(`/api/game?seed=${$("#seed").value}`);
+$("#seed").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loadSeed").click(); });
+$("#slowGame").onclick = () => load(`/api/find?min_turn=${$("#slowT").value}`);
+$("#fastGame").onclick = () => load(`/api/find?max_turn=${$("#fastT").value}`);
+$("#theme").onclick = () => {
+  const r = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const curDark = r.dataset.theme ? r.dataset.theme === "dark" : dark;
+  r.dataset.theme = curDark ? "light" : "dark";
+  try { localStorage.setItem("theme", r.dataset.theme); } catch (_) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
+
+(async function init() {
+  try {
+    META = await getJSON("/api/meta");
+  } catch (e) {
+    $("#view").innerHTML = `<div class="err">Can't reach the simulator server: ${esc(e.message)}</div>`;
+    return;
+  }
+  $("#deck").innerHTML = META.decks.map((d, i) => `<option value="${i}">${esc(d)}</option>`).join("");
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("deck")) $("#deck").value = h.get("deck");
+  if (h.get("mc") === "0") $("#mc").checked = false;
+  load(h.get("seed") ? `/api/game?seed=${h.get("seed")}` : "/api/game");
+})();
+</script>
+</body>
+</html>

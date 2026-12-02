@@ -1,0 +1,803 @@
+{
+ "Analyze the Pollen": {
+  "name": "Analyze the Pollen",
+  "mana_cost": "{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "As an additional cost to cast this spell, you may collect evidence 8. (Exile cards with total mana value 8 or greater from your graveyard.)\nSearch your library for a basic land card. If evidence was collected, instead search your library for a creature or land card. Reveal that card, put it into your hand, then shuffle.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/5/5563967f-09fd-4ccf-8892-4dd0c2544c98.jpg?1783912872",
+   "normal": "https://cards.scryfall.io/normal/front/5/5/5563967f-09fd-4ccf-8892-4dd0c2544c98.jpg?1783912872",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/5563967f-09fd-4ccf-8892-4dd0c2544c98.jpg?1783912872"
+  }
+ },
+ "Arbor Elf": {
+  "name": "Arbor Elf",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Untap target Forest.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136",
+   "normal": "https://cards.scryfall.io/normal/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136"
+  }
+ },
+ "Beast Within": {
+  "name": "Beast Within",
+  "mana_cost": "{2}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/9/1929cf4b-0d18-4f7d-a631-621a378ff015.jpg?1793281367",
+   "normal": "https://cards.scryfall.io/normal/front/1/9/1929cf4b-0d18-4f7d-a631-621a378ff015.jpg?1793281367",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/1929cf4b-0d18-4f7d-a631-621a378ff015.jpg?1793281367"
+  }
+ },
+ "Cache Grab": {
+  "name": "Cache Grab",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Mill four cards. You may put a permanent card from among the cards milled this way into your hand. If you control a Squirrel or returned a Squirrel card to your hand this way, create a Food token. (To mill four cards, put the top four cards of your library into your graveyard. A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/d/f/dfd977dc-a7c3-4d0a-aca7-b25bd154e963.jpg?1783910811",
+   "normal": "https://cards.scryfall.io/normal/front/d/f/dfd977dc-a7c3-4d0a-aca7-b25bd154e963.jpg?1783910811",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/dfd977dc-a7c3-4d0a-aca7-b25bd154e963.jpg?1783910811"
+  }
+ },
+ "Call Damage Control": {
+  "name": "Call Damage Control",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Choose up to two. Return those cards from your graveyard to your hand.\n\u2022 Target artifact card.\n\u2022 Target creature card.\n\u2022 Target enchantment card.\n\u2022 Target land card.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/d/e/de1ed886-c33b-4cfd-8442-944cec654a8b.jpg?1783902921",
+   "normal": "https://cards.scryfall.io/normal/front/d/e/de1ed886-c33b-4cfd-8442-944cec654a8b.jpg?1783902921",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/d/e/de1ed886-c33b-4cfd-8442-944cec654a8b.jpg?1783902921"
+  }
+ },
+ "Celestial Reunion": {
+  "name": "Celestial Reunion",
+  "mana_cost": "{X}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "As an additional cost to cast this spell, you may choose a creature type and behold two creatures of that type.\nSearch your library for a creature card with mana value X or less, reveal it, put it into your hand, then shuffle. If this spell's additional cost was paid and the revealed card is the chosen type, put that card onto the battlefield instead of putting it into your hand.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/8/583b2863-aca1-4dab-9196-ea453b5d9454.jpg?1783904435",
+   "normal": "https://cards.scryfall.io/normal/front/5/8/583b2863-aca1-4dab-9196-ea453b5d9454.jpg?1783904435",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/8/583b2863-aca1-4dab-9196-ea453b5d9454.jpg?1783904435"
+  }
+ },
+ "Cloak of the Bat": {
+  "name": "Cloak of the Bat",
+  "mana_cost": "{2}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature has flying and haste.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/f/2f508a65-ff32-480a-b9c6-075074d0c3c3.jpg?1783922679",
+   "normal": "https://cards.scryfall.io/normal/front/2/f/2f508a65-ff32-480a-b9c6-075074d0c3c3.jpg?1783922679",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/f/2f508a65-ff32-480a-b9c6-075074d0c3c3.jpg?1783922679"
+  }
+ },
+ "Demolition Field": {
+  "name": "Demolition Field",
+  "mana_cost": "",
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Destroy target nonbasic land an opponent controls. That land's controller may search their library for a basic land card, put it onto the battlefield, then shuffle. You may search your library for a basic land card, put it onto the battlefield, then shuffle.",
+  "cmc": 0.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/0/c/0c7e51b6-4898-4632-b39c-3ce438caa882.jpg?1783908902",
+   "normal": "https://cards.scryfall.io/normal/front/0/c/0c7e51b6-4898-4632-b39c-3ce438caa882.jpg?1783908902",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/0/c/0c7e51b6-4898-4632-b39c-3ce438caa882.jpg?1783908902"
+  }
+ },
+ "Dryad's Revival": {
+  "name": "Dryad's Revival",
+  "mana_cost": "{2}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Return target card from your graveyard to your hand.\nFlashback {4}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/c/5c0aa3eb-0aa8-42da-b437-a3f336df585d.jpg?1783925579",
+   "normal": "https://cards.scryfall.io/normal/front/5/c/5c0aa3eb-0aa8-42da-b437-a3f336df585d.jpg?1783925579",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/c/5c0aa3eb-0aa8-42da-b437-a3f336df585d.jpg?1783925579"
+  }
+ },
+ "Early Harvest": {
+  "name": "Early Harvest",
+  "mana_cost": "{1}{G}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Target player untaps all basic lands they control.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/2/22113d08-ecc9-4efd-90f1-00d699582ec3.jpg?1783943938",
+   "normal": "https://cards.scryfall.io/normal/front/2/2/22113d08-ecc9-4efd-90f1-00d699582ec3.jpg?1783943938",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/2/22113d08-ecc9-4efd-90f1-00d699582ec3.jpg?1783943938"
+  }
+ },
+ "Elvish Mystic": {
+  "name": "Elvish Mystic",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Add {G}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+   "normal": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"
+  }
+ },
+ "Far Wanderings": {
+  "name": "Far Wanderings",
+  "mana_cost": "{2}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nThreshold \u2014 If there are seven or more cards in your graveyard, instead search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/d/b/db67c59e-a9fb-4580-a8cc-ac5ef6c07440.jpg?1783929468",
+   "normal": "https://cards.scryfall.io/normal/front/d/b/db67c59e-a9fb-4580-a8cc-ac5ef6c07440.jpg?1783929468",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/d/b/db67c59e-a9fb-4580-a8cc-ac5ef6c07440.jpg?1783929468"
+  }
+ },
+ "Flare of Cultivation": {
+  "name": "Flare of Cultivation",
+  "mana_cost": "{1}{G}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "You may sacrifice a nontoken green creature rather than pay this spell's mana cost.\nSearch your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/b/d/bda2fa87-81c0-41ac-8831-556ce392c058.jpg?1783911261",
+   "normal": "https://cards.scryfall.io/normal/front/b/d/bda2fa87-81c0-41ac-8831-556ce392c058.jpg?1783911261",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/b/d/bda2fa87-81c0-41ac-8831-556ce392c058.jpg?1783911261"
+  }
+ },
+ "Forest": {
+  "name": "Forest",
+  "mana_cost": "",
+  "type_line": "Basic Land \u2014 Forest",
+  "oracle_text": "({T}: Add {G}.)",
+  "cmc": 0.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+   "normal": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
+  }
+ },
+ "Fyndhorn Elves": {
+  "name": "Fyndhorn Elves",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Add {G}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794",
+   "normal": "https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"
+  }
+ },
+ "Grapple with the Past": {
+  "name": "Grapple with the Past",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Mill three cards, then you may return a creature or land card from your graveyard to your hand. (To mill three cards, put the top three cards of your library into your graveyard.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/7/6/76c25c9a-245b-41c7-a75d-8061eb231389.jpg?1783907045",
+   "normal": "https://cards.scryfall.io/normal/front/7/6/76c25c9a-245b-41c7-a75d-8061eb231389.jpg?1783907045",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/7/6/76c25c9a-245b-41c7-a75d-8061eb231389.jpg?1783907045"
+  }
+ },
+ "Harrow": {
+  "name": "Harrow",
+  "mana_cost": "{2}{G}",
+  "type_line": "Instant",
+  "oracle_text": "As an additional cost to cast this spell, sacrifice a land.\nSearch your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/3/e/3e76be46-cf81-4fef-bc5b-f87666cb0413.jpg?1783906034",
+   "normal": "https://cards.scryfall.io/normal/front/3/e/3e76be46-cf81-4fef-bc5b-f87666cb0413.jpg?1783906034",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/3/e/3e76be46-cf81-4fef-bc5b-f87666cb0413.jpg?1783906034"
+  }
+ },
+ "Haunted Cloak": {
+  "name": "Haunted Cloak",
+  "mana_cost": "{3}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature has vigilance, trample, and haste.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/a/b/abffd0a3-ea7a-43cf-b92d-d9f436bef58e.jpg?1783915598",
+   "normal": "https://cards.scryfall.io/normal/front/a/b/abffd0a3-ea7a-43cf-b92d-d9f436bef58e.jpg?1783915598",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/a/b/abffd0a3-ea7a-43cf-b92d-d9f436bef58e.jpg?1783915598"
+  }
+ },
+ "Honored Hierarch": {
+  "name": "Honored Hierarch",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Human Druid",
+  "oracle_text": "Renown 1 (When this creature deals combat damage to a player, if it isn't renowned, put a +1/+1 counter on it and it becomes renowned.)\nAs long as this creature is renowned, it has vigilance and \"{T}: Add one mana of any color.\"",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/7/6/769d0447-2c8f-41ef-a950-3a3022161c7f.jpg?1783938322",
+   "normal": "https://cards.scryfall.io/normal/front/7/6/769d0447-2c8f-41ef-a950-3a3022161c7f.jpg?1783938322",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/7/6/769d0447-2c8f-41ef-a950-3a3022161c7f.jpg?1783938322"
+  }
+ },
+ "Joraga Treespeaker": {
+  "name": "Joraga Treespeaker",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/1/1132218d-56cd-441e-9006-df3c50344491.jpg?1783941963",
+   "normal": "https://cards.scryfall.io/normal/front/1/1/1132218d-56cd-441e-9006-df3c50344491.jpg?1783941963",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/1/1132218d-56cd-441e-9006-df3c50344491.jpg?1783941963"
+  }
+ },
+ "Keeper of Progenitus": {
+  "name": "Keeper of Progenitus",
+  "mana_cost": "{3}{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "Whenever a player taps a Mountain, Forest, or Plains for mana, that player adds one mana of any type that land produced.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/b/c/bcb023a2-e929-47e9-bd58-cbc6f241e7a4.jpg?1783942553",
+   "normal": "https://cards.scryfall.io/normal/front/b/c/bcb023a2-e929-47e9-bd58-cbc6f241e7a4.jpg?1783942553",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/b/c/bcb023a2-e929-47e9-bd58-cbc6f241e7a4.jpg?1783942553"
+  }
+ },
+ "Kenrith's Transformation": {
+  "name": "Kenrith's Transformation",
+  "mana_cost": "{1}{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3. (It loses all other card types and creature types.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+   "normal": "https://cards.scryfall.io/normal/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190"
+  }
+ },
+ "Lignify": {
+  "name": "Lignify",
+  "mana_cost": "{1}{G}",
+  "type_line": "Kindred Enchantment \u2014 Treefolk Aura",
+  "oracle_text": "Enchant creature\nEnchanted creature is a Treefolk with base power and toughness 0/4 and loses all abilities.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/3/23464d53-fa76-40e2-84c3-b6d6cc729be4.jpg?1783938758",
+   "normal": "https://cards.scryfall.io/normal/front/2/3/23464d53-fa76-40e2-84c3-b6d6cc729be4.jpg?1783938758",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/3/23464d53-fa76-40e2-84c3-b6d6cc729be4.jpg?1783938758"
+  }
+ },
+ "Lizard, Connors's Curse": {
+  "name": "Lizard, Connors's Curse",
+  "mana_cost": "{2}{G}{G}",
+  "type_line": "Legendary Creature \u2014 Lizard Villain",
+  "oracle_text": "Trample\nLizard Formula \u2014 When Lizard, Connors's Curse enters, up to one other target creature loses all abilities and becomes a green Lizard creature with base power and toughness 4/4.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/a/6add5d2a-950e-4bee-9850-e68f5f6d6142.jpg?1783905326",
+   "normal": "https://cards.scryfall.io/normal/front/6/a/6add5d2a-950e-4bee-9850-e68f5f6d6142.jpg?1783905326",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6add5d2a-950e-4bee-9850-e68f5f6d6142.jpg?1783905326"
+  }
+ },
+ "Llanowar Druid": {
+  "name": "Llanowar Druid",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}, Sacrifice this creature: Untap all Forests.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/f/ffad279c-762a-42cf-ac20-f4e48734c194.jpg?1783946719",
+   "normal": "https://cards.scryfall.io/normal/front/f/f/ffad279c-762a-42cf-ac20-f4e48734c194.jpg?1783946719",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/f/ffad279c-762a-42cf-ac20-f4e48734c194.jpg?1783946719"
+  }
+ },
+ "Llanowar Elves": {
+  "name": "Llanowar Elves",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Add {G}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+   "normal": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+  }
+ },
+ "Malevolent Rumble": {
+  "name": "Malevolent Rumble",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Reveal the top four cards of your library. You may put a permanent card from among them into your hand. Put the rest into your graveyard. Create a 0/1 colorless Eldrazi Spawn creature token with \"Sacrifice this token: Add {C}.\"",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/a/1/a178cfe8-f9fa-4255-88d0-54a0bed079f5.jpg?1796038092",
+   "normal": "https://cards.scryfall.io/normal/front/a/1/a178cfe8-f9fa-4255-88d0-54a0bed079f5.jpg?1796038092",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/a/1/a178cfe8-f9fa-4255-88d0-54a0bed079f5.jpg?1796038092"
+  }
+ },
+ "Midnight Tilling": {
+  "name": "Midnight Tilling",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Mill four cards, then you may return a permanent card from among them to your hand. (To mill four cards, put the top four cards of your library into your graveyard.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/c/5/c5112bbf-752c-41e7-9c61-4c81e6a77463.jpg?1783904434",
+   "normal": "https://cards.scryfall.io/normal/front/c/5/c5112bbf-752c-41e7-9c61-4c81e6a77463.jpg?1783904434",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/c/5/c5112bbf-752c-41e7-9c61-4c81e6a77463.jpg?1783904434"
+  }
+ },
+ "Molt Tender": {
+  "name": "Molt Tender",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Insect Druid",
+  "oracle_text": "{T}: Mill a card. (Put the top card of your library into your graveyard.)\n{T}, Exile a card from your graveyard: Add one mana of any color.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/8/f800bf4e-4bfb-45b6-950b-c76952f52bb1.jpg?1783907868",
+   "normal": "https://cards.scryfall.io/normal/front/f/8/f800bf4e-4bfb-45b6-950b-c76952f52bb1.jpg?1783907868",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/8/f800bf4e-4bfb-45b6-950b-c76952f52bb1.jpg?1783907868"
+  }
+ },
+ "Mulch": {
+  "name": "Mulch",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Reveal the top four cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/9/f/9f6afdab-b41f-4713-b74a-e90e8bbbaf0a.jpg?1783909603",
+   "normal": "https://cards.scryfall.io/normal/front/9/f/9f6afdab-b41f-4713-b74a-e90e8bbbaf0a.jpg?1783909603",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/9/f/9f6afdab-b41f-4713-b74a-e90e8bbbaf0a.jpg?1783909603"
+  }
+ },
+ "Oblivion Stone": {
+  "name": "Oblivion Stone",
+  "mana_cost": "{3}",
+  "type_line": "Artifact",
+  "oracle_text": "{4}, {T}: Put a fate counter on target permanent.\n{5}, {T}, Sacrifice this artifact: Destroy each nonland permanent without a fate counter on it, then remove all fate counters from all permanents.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/0/f0cd5548-ce7b-493a-8119-62f000839e4d.jpg?1783923213",
+   "normal": "https://cards.scryfall.io/normal/front/f/0/f0cd5548-ce7b-493a-8119-62f000839e4d.jpg?1783923213",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/0/f0cd5548-ce7b-493a-8119-62f000839e4d.jpg?1783923213"
+  }
+ },
+ "Overgrowth": {
+  "name": "Overgrowth",
+  "mana_cost": "{2}{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional {G}{G}.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/2/e2e1694b-4d69-4961-b189-a7ba25a11836.jpg?1783934284",
+   "normal": "https://cards.scryfall.io/normal/front/e/2/e2e1694b-4d69-4961-b189-a7ba25a11836.jpg?1783934284",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/2/e2e1694b-4d69-4961-b189-a7ba25a11836.jpg?1783934284"
+  }
+ },
+ "Peerless Recycling": {
+  "name": "Peerless Recycling",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nReturn target permanent card from your graveyard to your hand. If the gift was promised, instead return two target permanent cards from your graveyard to your hand.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/f/5f72466c-505b-4371-9366-0fde525a37e6.jpg?1783910805",
+   "normal": "https://cards.scryfall.io/normal/front/5/f/5f72466c-505b-4371-9366-0fde525a37e6.jpg?1783910805",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/f/5f72466c-505b-4371-9366-0fde525a37e6.jpg?1783910805"
+  }
+ },
+ "Primal Growth": {
+  "name": "Primal Growth",
+  "mana_cost": "{2}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Kicker\u2014Sacrifice a creature. (You may sacrifice a creature in addition to any other costs as you cast this spell.)\nSearch your library for a basic land card, put that card onto the battlefield, then shuffle. If this spell was kicked, instead search your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/6/6664675f-1ef6-49ba-8f08-cfeac2f38ec7.jpg?1783936250",
+   "normal": "https://cards.scryfall.io/normal/front/6/6/6664675f-1ef6-49ba-8f08-cfeac2f38ec7.jpg?1783936250",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/6/6664675f-1ef6-49ba-8f08-cfeac2f38ec7.jpg?1783936250"
+  }
+ },
+ "Recollect": {
+  "name": "Recollect",
+  "mana_cost": "{2}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Return target card from your graveyard to your hand.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/1/f127214f-3e91-4988-b593-1568d0ae1718.jpg?1783934530",
+   "normal": "https://cards.scryfall.io/normal/front/f/1/f127214f-3e91-4988-b593-1568d0ae1718.jpg?1783934530",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/1/f127214f-3e91-4988-b593-1568d0ae1718.jpg?1783934530"
+  }
+ },
+ "Regrowth": {
+  "name": "Regrowth",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Return target card from your graveyard to your hand.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/d/7/d771fc5d-b9a1-4637-8241-3f54616b64af.jpg?1783933093",
+   "normal": "https://cards.scryfall.io/normal/front/d/7/d771fc5d-b9a1-4637-8241-3f54616b64af.jpg?1783933093",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/d/7/d771fc5d-b9a1-4637-8241-3f54616b64af.jpg?1783933093"
+  }
+ },
+ "Revive": {
+  "name": "Revive",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Return target green card from your graveyard to your hand.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/b/1b365778-1678-4c1f-ae32-7671a1429a3e.jpg?1783936631",
+   "normal": "https://cards.scryfall.io/normal/front/1/b/1b365778-1678-4c1f-ae32-7671a1429a3e.jpg?1783936631",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/b/1b365778-1678-4c1f-ae32-7671a1429a3e.jpg?1783936631"
+  }
+ },
+ "Rift Sower": {
+  "name": "Rift Sower",
+  "mana_cost": "{2}{G}",
+  "type_line": "Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Add one mana of any color.\nSuspend 2\u2014{G} (Rather than cast this card from your hand, you may pay {G} and exile it with two time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/9/7/97dbd212-f1e8-429a-bf00-b2ea966d880e.jpg?1783926827",
+   "normal": "https://cards.scryfall.io/normal/front/9/7/97dbd212-f1e8-429a-bf00-b2ea966d880e.jpg?1783926827",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/9/7/97dbd212-f1e8-429a-bf00-b2ea966d880e.jpg?1783926827"
+  }
+ },
+ "Ring of Valkas": {
+  "name": "Ring of Valkas",
+  "mana_cost": "{2}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature has haste. (It can attack and {T} no matter when it came under your control.)\nAt the beginning of your upkeep, put a +1/+1 counter on equipped creature if it's red.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/c/b/cb3c0bc4-6f89-48e2-b525-5efcb091bc5e.jpg?1783928688",
+   "normal": "https://cards.scryfall.io/normal/front/c/b/cb3c0bc4-6f89-48e2-b525-5efcb091bc5e.jpg?1783928688",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/c/b/cb3c0bc4-6f89-48e2-b525-5efcb091bc5e.jpg?1783928688"
+  }
+ },
+ "Rude Awakening": {
+  "name": "Rude Awakening",
+  "mana_cost": "{4}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Choose one \u2014\n\u2022 Untap all lands you control.\n\u2022 Until end of turn, lands you control become 2/2 creatures that are still lands.\nEntwine {2}{G} (Choose both if you pay the entwine cost.)",
+  "cmc": 5.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/0/1/019897e4-d3ba-43b1-9bd9-2ebba6e3b349.jpg?1783938757",
+   "normal": "https://cards.scryfall.io/normal/front/0/1/019897e4-d3ba-43b1-9bd9-2ebba6e3b349.jpg?1783938757",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/0/1/019897e4-d3ba-43b1-9bd9-2ebba6e3b349.jpg?1783938757"
+  }
+ },
+ "Satyr Wayfinder": {
+  "name": "Satyr Wayfinder",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature \u2014 Satyr",
+  "oracle_text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/6/e64c5e9b-e73d-4721-8816-eca02eb6b828.jpg?1793281424",
+   "normal": "https://cards.scryfall.io/normal/front/e/6/e64c5e9b-e73d-4721-8816-eca02eb6b828.jpg?1793281424",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/6/e64c5e9b-e73d-4721-8816-eca02eb6b828.jpg?1793281424"
+  }
+ },
+ "Say Its Name": {
+  "name": "Say Its Name",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Mill three cards. Then you may return a creature or land card from your graveyard to your hand.\nExile this card and two other cards named Say Its Name from your graveyard: Search your graveyard, hand, and/or library for a card named Altanak, the Thrice-Called and put it onto the battlefield. If you search your library this way, shuffle. Activate only as a sorcery.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/9/4/94c58683-b5f2-4863-9562-6f6be1ec21fe.jpg?1783909448",
+   "normal": "https://cards.scryfall.io/normal/front/9/4/94c58683-b5f2-4863-9562-6f6be1ec21fe.jpg?1783909448",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/9/4/94c58683-b5f2-4863-9562-6f6be1ec21fe.jpg?1783909448"
+  }
+ },
+ "Scavenging Ooze": {
+  "name": "Scavenging Ooze",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature \u2014 Ooze",
+  "oracle_text": "{G}: Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/c/8c504c23-1e9a-411b-9cfe-4180d0c744f6.jpg?1783909056",
+   "normal": "https://cards.scryfall.io/normal/front/8/c/8c504c23-1e9a-411b-9cfe-4180d0c744f6.jpg?1783909056",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/c/8c504c23-1e9a-411b-9cfe-4180d0c744f6.jpg?1783909056"
+  }
+ },
+ "Search for Tomorrow": {
+  "name": "Search for Tomorrow",
+  "mana_cost": "{2}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a basic land card, put it onto the battlefield, then shuffle.\nSuspend 2\u2014{G} (Rather than cast this card from your hand, you may pay {G} and exile it with two time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/a/4a0c73a9-38a2-4a3d-938e-b81ba166f0ff.jpg?1783921420",
+   "normal": "https://cards.scryfall.io/normal/front/4/a/4a0c73a9-38a2-4a3d-938e-b81ba166f0ff.jpg?1783921420",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/a/4a0c73a9-38a2-4a3d-938e-b81ba166f0ff.jpg?1783921420"
+  }
+ },
+ "Season of Renewal": {
+  "name": "Season of Renewal",
+  "mana_cost": "{2}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Choose one or both \u2014\n\u2022 Return target creature card from your graveyard to your hand.\n\u2022 Return target enchantment card from your graveyard to your hand.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/4/841f0ec2-94c7-4cec-94bb-b365084ca45f.jpg?1783923842",
+   "normal": "https://cards.scryfall.io/normal/front/8/4/841f0ec2-94c7-4cec-94bb-b365084ca45f.jpg?1783923842",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/4/841f0ec2-94c7-4cec-94bb-b365084ca45f.jpg?1783923842"
+  }
+ },
+ "Shigeki, Jukai Visionary": {
+  "name": "Shigeki, Jukai Visionary",
+  "mana_cost": "{1}{G}",
+  "type_line": "Legendary Enchantment Creature \u2014 Snake Druid",
+  "oracle_text": "{1}{G}, {T}, Return Shigeki to its owner's hand: Reveal the top four cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest into your graveyard.\nChannel \u2014 {X}{X}{G}{G}, Discard this card: Return X target nonlegendary cards from your graveyard to your hand.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/d/ed8ea0da-c9d4-4158-aaa7-ebe2fe2b1e15.jpg?1783907041",
+   "normal": "https://cards.scryfall.io/normal/front/e/d/ed8ea0da-c9d4-4158-aaa7-ebe2fe2b1e15.jpg?1783907041",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/d/ed8ea0da-c9d4-4158-aaa7-ebe2fe2b1e15.jpg?1783907041"
+  }
+ },
+ "Shriekhorn": {
+  "name": "Shriekhorn",
+  "mana_cost": "{1}",
+  "type_line": "Artifact",
+  "oracle_text": "This artifact enters with three charge counters on it.\n{T}, Remove a charge counter from this artifact: Target player mills two cards.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/b/b/bb41269f-007d-43ba-a682-d3929cc69696.jpg?1783941363",
+   "normal": "https://cards.scryfall.io/normal/front/b/b/bb41269f-007d-43ba-a682-d3929cc69696.jpg?1783941363",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/b/b/bb41269f-007d-43ba-a682-d3929cc69696.jpg?1783941363"
+  }
+ },
+ "Skateboard": {
+  "name": "Skateboard",
+  "mana_cost": "{1}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "When this Equipment enters, tap target permanent.\nEquipped creature gets +1/+0 and has haste.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/d/e/deadb6d8-3eea-4261-a07c-8536df89e85c.jpg?1783904067",
+   "normal": "https://cards.scryfall.io/normal/front/d/e/deadb6d8-3eea-4261-a07c-8536df89e85c.jpg?1783904067",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/d/e/deadb6d8-3eea-4261-a07c-8536df89e85c.jpg?1783904067"
+  }
+ },
+ "Sol Ring": {
+  "name": "Sol Ring",
+  "mana_cost": "{1}",
+  "type_line": "Artifact",
+  "oracle_text": "{T}: Add {C}{C}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+   "normal": "https://cards.scryfall.io/normal/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181"
+  }
+ },
+ "Something Worth Saving": {
+  "name": "Something Worth Saving",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Mill four cards. You may put a permanent card from among them into your hand. You gain 1 life. (To mill four cards, put the top four cards of your library into your graveyard.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/0/2/02ee7817-40af-4fcf-a2df-eb218b669281.jpg?1788878199",
+   "normal": "https://cards.scryfall.io/normal/front/0/2/02ee7817-40af-4fcf-a2df-eb218b669281.jpg?1788878199",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/0/2/02ee7817-40af-4fcf-a2df-eb218b669281.jpg?1788878199"
+  }
+ },
+ "Spore Frog": {
+  "name": "Spore Frog",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Frog",
+  "oracle_text": "Sacrifice this creature: Prevent all combat damage that would be dealt this turn.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/d/6d42fd52-34ea-4d1b-80dc-58fb0593bb5b.jpg?1783933092",
+   "normal": "https://cards.scryfall.io/normal/front/6/d/6d42fd52-34ea-4d1b-80dc-58fb0593bb5b.jpg?1783933092",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/d/6d42fd52-34ea-4d1b-80dc-58fb0593bb5b.jpg?1783933092"
+  }
+ },
+ "Strider Harness": {
+  "name": "Strider Harness",
+  "mana_cost": "{3}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature gets +1/+1 and has haste.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/e/5e94daa9-5b9b-4fd2-829e-081eed22c18f.jpg?1783935264",
+   "normal": "https://cards.scryfall.io/normal/front/5/e/5e94daa9-5b9b-4fd2-829e-081eed22c18f.jpg?1783935264",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e94daa9-5b9b-4fd2-829e-081eed22c18f.jpg?1783935264"
+  }
+ },
+ "The Huntsman's Redemption": {
+  "name": "The Huntsman's Redemption",
+  "mana_cost": "{2}{G}",
+  "type_line": "Enchantment \u2014 Saga",
+  "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI \u2014 Create a 3/3 green Beast creature token.\nII \u2014 You may sacrifice a creature. If you do, search your library for a creature or basic land card, reveal it, put it into your hand, then shuffle.\nIII \u2014 Up to two target creatures each get +2/+2 and gain trample until end of turn.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/7/27003577-e276-4ad5-b3e9-8523b166ad49.jpg?1783915080",
+   "normal": "https://cards.scryfall.io/normal/front/2/7/27003577-e276-4ad5-b3e9-8523b166ad49.jpg?1783915080",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27003577-e276-4ad5-b3e9-8523b166ad49.jpg?1783915080"
+  }
+ },
+ "Town Greeter": {
+  "name": "Town Greeter",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature \u2014 Human Citizen",
+  "oracle_text": "When this creature enters, mill four cards. You may put a land card from among them into your hand. If you put a Town card into your hand this way, you gain 2 life. (To mill four cards, a player puts the top four cards of their library into their graveyard.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/9/49cd4efa-4df4-4257-9a42-60330f7781e2.jpg?1783906577",
+   "normal": "https://cards.scryfall.io/normal/front/4/9/49cd4efa-4df4-4257-9a42-60330f7781e2.jpg?1783906577",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/9/49cd4efa-4df4-4257-9a42-60330f7781e2.jpg?1783906577"
+  }
+ },
+ "Traverse the Ulvenwald": {
+  "name": "Traverse the Ulvenwald",
+  "mana_cost": "{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nDelirium \u2014 If there are four or more card types among cards in your graveyard, instead search your library for a creature or land card, reveal it, put it into your hand, then shuffle.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/7/7/77b459cb-994c-430d-b0a6-59a8dd20adbd.jpg?1783908086",
+   "normal": "https://cards.scryfall.io/normal/front/7/7/77b459cb-994c-430d-b0a6-59a8dd20adbd.jpg?1783908086",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/7/7/77b459cb-994c-430d-b0a6-59a8dd20adbd.jpg?1783908086"
+  }
+ },
+ "Trickster's Elk": {
+  "name": "Trickster's Elk",
+  "mana_cost": "{2}{G}",
+  "type_line": "Enchantment Creature \u2014 Elk",
+  "oracle_text": "Bestow {1}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+   "normal": "https://cards.scryfall.io/normal/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255"
+  }
+ },
+ "True Ancestry": {
+  "name": "True Ancestry",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery \u2014 Lesson",
+  "oracle_text": "Return up to one target permanent card from your graveyard to your hand.\nCreate a Clue token. (It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/c/8c55b333-dc8b-4332-895b-eec5eb45543f.jpg?1783904936",
+   "normal": "https://cards.scryfall.io/normal/front/8/c/8c55b333-dc8b-4332-895b-eec5eb45543f.jpg?1783904936",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/c/8c55b333-dc8b-4332-895b-eec5eb45543f.jpg?1783904936"
+  }
+ },
+ "Utopia Sprawl": {
+  "name": "Utopia Sprawl",
+  "mana_cost": "{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant Forest\nAs this Aura enters, choose a color.\nWhenever enchanted Forest is tapped for mana, its controller adds an additional one mana of the chosen color.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/e/5ea568df-04a1-4012-98ec-ba75e189e0ca.jpg?1783913297",
+   "normal": "https://cards.scryfall.io/normal/front/5/e/5ea568df-04a1-4012-98ec-ba75e189e0ca.jpg?1783913297",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5ea568df-04a1-4012-98ec-ba75e189e0ca.jpg?1783913297"
+  }
+ },
+ "Voracious Varmint": {
+  "name": "Voracious Varmint",
+  "mana_cost": "{1}{G}",
+  "type_line": "Creature \u2014 Varmint",
+  "oracle_text": "Vigilance\n{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/9/9/99b74fa3-c1d7-4780-977d-f2d6663a529a.jpg?1783911801",
+   "normal": "https://cards.scryfall.io/normal/front/9/9/99b74fa3-c1d7-4780-977d-f2d6663a529a.jpg?1783911801",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/9/9/99b74fa3-c1d7-4780-977d-f2d6663a529a.jpg?1783911801"
+  }
+ },
+ "Wear Down": {
+  "name": "Wear Down",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nDestroy target artifact or enchantment. If the gift was promised, instead destroy two target artifacts and/or enchantments.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/f/d/fded2b83-3b7d-4c8c-83c4-0624a1069628.jpg?1783910800",
+   "normal": "https://cards.scryfall.io/normal/front/f/d/fded2b83-3b7d-4c8c-83c4-0624a1069628.jpg?1783910800",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/f/d/fded2b83-3b7d-4c8c-83c4-0624a1069628.jpg?1783910800"
+  }
+ },
+ "Wild Growth": {
+  "name": "Wild Growth",
+  "mana_cost": "{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional {G}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+   "normal": "https://cards.scryfall.io/normal/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983"
+  }
+ },
+ "Wildwood Rebirth": {
+  "name": "Wildwood Rebirth",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Return target creature card from your graveyard to your hand.",
+  "cmc": 2.0,
+  "faces": null
+ }
+}

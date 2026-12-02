@@ -1,0 +1,1623 @@
+Introduction
+Shigeki, Jukai Visionary is a resilient, versatile, and difficult to interact with deck, supporting a variety of instant and sorcery based combos that utilize Shigeki's Channel ability to produce infinite mana. Despite its low price tag, Shigeki can easily sit among strong Bracket 3 tables and punches well into Bracket 4 at times. This does mean it can feel like it sits on the cusp between brackets at times though, so keep that in mind when you are playing it. The deck was originally designed to play into a local $20 budget meta and thus used to have a handful of oddball card choices that were especially helpful against those decks. While I still play against these decks occasionally, most of my gameplay nowadays is played against more general tables, rather than a specific group of decks. Over time, these specialized cards have rotated out, and this deck is now intended to be played against normal bracket 3 tables. I hope you enjoy this primer and learn a thing or two about Shigeki. It's a deck with a lot of depth and thought put into it, so although certain cards might look like easy swaps, I'd encourage you to see if they are mentioned here or see if the deck tags add clarity in case you missed a key reason it was included. Still, there are a lot of interesting other cards to add and swap in if you want to, but this set of cards has been refined by my personal experience playing Shigeki as well as brewing hundreds of other EDH decks. This deck has been carefully designed and heavily optimized towards power as its primary consideration. While stronger and faster $25 decks are out there, my goal was to make the strongest $25 Shigeki deck, as I love the card and this deck. If you are looking to make changes to try to improve upon this deck, keep in mind that it's likely that a majority of options have been considered, as I've heavily combed over Scryfall searches many times with this deck. Many exclusions are documented in the Notable Exclusions portion of this primer, but of course I am only human, so if you think that I missed something, feel free to leave a comment or join the Shigeki discord and let me know. I'd be happy to answer questions about the deck or why certain cards were included/excluded :)
+
+If your interested in talking with other shigeki fanatics, join our cult discord today: https://discord.gg/pQ8Bg6ybne
+
+Why Play Shigeki?
+You should play this deck if:
+
+You like dynamic decks with high agency and skill expression.
+You like playing decks that commit very few things to the board.
+You like winning in ways many players find unexpected or hard to interact with.
+You want to present a loop with 4 cards your opponents haven't even heard of before.
+You like resilient game plans that are good at pivoting from trying to win fast to winning through hate and grinding through long games.
+You want a very cheap commander deck that can bunch far above its weight class.
+Why shouldn't you play Shigeki?
+
+You like winning by combat damage. Some other Shigeki lists might be more combat oriented, but this one is about as unfair as it gets. I have never won with combat damage and never plan to (though I did get close one time with an Ezuri’s Predation).
+You want your deck to be easily understood by your opponents and newer players. This deck was built with a semi competitive mindset, so opponents are not at the top of my priorities. If you plan on playing against new players and want them to have a good experience, this might not be the right deck for you.
+You want something you can play without thinking too hard or doing math. To win the game and play optimally, you will have to do a decent bit of math before committing to plays, with some turns requiring you to look ahead 10 spells to figure out if you've got a winning line.
+You don't like the salt when you play Oblivion Stone four times in a row. Though this playpattern has become a bit rarer as the deck leaned more into turboing into its combo rather than looping interaction, it can certainly still come up and generate salt at times.
+You like having reliable, high-quality pieces of creature removal. Playing mono green on a tight budget without fight spells forces us to be a bit more creative with our removal, so while we do have options like Kenrith's Transformation or Lignify which aren't bad, you might sometimes find yourself having to tutor up cards like Trickster's Elk due to the scarcity of these effects.
+You regularly play against Rest in Peace and Dauthi Voidwalker. While we can absolutely fight through these types of effects, honestly I'd even say much better than most people expect, this can be a huge issue and these sorts of truly oppressive replacement effect graveyard hate effects have to be stamped out with removal or we will be unable to reasonably win. Cards like Ghost Vacuum, Bojuka Bog or even Pharika, God of Affliction can be played around at times through instant speed wins or finding the right answers, they are still good cards to be thinking about if they appear regularly in your pods.
+Strengths & Weaknesses of Shigeki
+Strengths:
+Highly Resilient - This deck is very good at bouncing back from most forms of interaction, and isn’t reliant on many permanents, making it close to immune to many forms of spot removal and board wipes. A well-timed removal spell can still slow us down occasionally, but overall, they are not good at stopping us completely.
+
+Grind - The longer the game goes, the better this deck gets. While we can absolutely send appropriately fast win attempts on turns 5-6, we are uncharacteristically good at scaling into the late game for a spell based combo deck. The more mana we get, the more actions we can take. Outside very unlucky circumstances where you have literally no action because your graveyard and hand have been that exhausted, we essentially will never truly run out of gas because of Shigeki’s Channel ability that can just keep rebuying important cards and Shigeki's ability to fill the graveyard alongside that.
+
+Surprise Factor - This deck definitely has times where it can win out of nowhere. Even players who have played against this deck dozens of times struggle to recognize our windows, as often hidden information and an overall high complexity of this deck makes it very difficult for opponents to appropriately judge how threatening we are. Furthermore, we have the ability to go off at instant speed (though this is pretty rare), which can mean you can win over top of a stack war once your opponents have exhausted their resources.
+
+Speed - This deck can win quite quickly, averaging goldfish wins around turn 5-6, with rare circumstances even being able to produc turn 4 wins. It's definitely possible to build faster $25 budget decks, but the incredible resilience of Shigeki combined with its respectable speed are what makes it unique.
+
+These factors generally mean that the matchups we want to see are more midrangey or controlling decks that will struggle to find the tools to stop us, which luckily lines up with what the most popular EDH archetypes are.
+
+Weaknesses
+Stax Pieces - Many traditionally powerful stax pieces such as Rule of Law, Rest in Peace, and other effects that tax us on non-mana resources like Liesa, Shroud of Dusk are big hurdles for this deck to clear. We can certainly play around them, but they require significant thought to make sure you find your window.
+
+Mass Land Denial - This deck is heavily dependent on its ability to grow its manabase big enough to start comboing off with land untappers. A single Armageddon effect is devastating as the flip side of not being reliant on nonland permanents is that you are left with nothing in these situations.
+
+Removal Checks - Decks that put high pressure on the deck to spot remove key threats can be hard for us to reliabley answer. Although we aren't too bad at reliably tutoring up the first creature removal spells like a Trickster's Elk or a Lizard, Connors's Curse, we tend to run into trouble when the second removal check demands an answer, such as players who are good at protecting their early threats, or there being multiple extremely threatening commanders at the table.
+
+Decks That Have Forests and Can Spend Infinite Mana at Instant Speed - Yes I'm looking at you, Thrasios, Triton Hero. Since our most reliable combo piece, Llanowar Druid, untaps all forests infinite times, this deck can have a rough time against these sorts of deck which are unfortunately somewhat common in the upper eschelons of power in EDH. This does unfortunately put a cap on the power of this style of 'turbo' Shigeki, forcing you to pivot into a more stax heavy plan to compete.
+
+This means the matchups that we will struggle against are early aggressive decks, that can take us out before we have the tools to stabilize, faster combo decks, which we would struggle to race or stop, staxxy/mana denial decks, which prevent our combos from being fully reailized, and finally decks that can utilize our infinite mana to turn our combo against us. Despite this we can escape from most locks and sticky situations given the time to accumulate the necessary resources, so the pieces that stop us have to be followed up on before we are able to stabilize.
+
+The Commander
+Before considering the 99, it's important to consider the role Shigeki plays in this deck and how we want to take advantage of it. Here, I will go over Shigeki's abilities, and explain the goals and plan of how this deck seeks to leverage them.
+
+Shigeki
+Shigeki has two key abilities, both of which are vital to this deck.
+
+Let's start with the first one. For two mana, he can tap and return himself to hand to look at the top four cards, put a land onto field, and the rest into graveyard. This ability is a great early game engine, allowing us to mill lots of cards quickly, and ramping our mana for our late game, as well as setting up his second ability. Diving deeper, this ability is important to the deck because it acts as a way to quickly dig for combo pieces and ramp into the lands we need to make them happen. Furthermore, this ability works very well with haste enablers, allowing us to use this ability as many times as we have mana. This is very important because it can be used as an infinite mana sink, or act as a late game engine.
+
+Moving on, let's take a look at his Channel ability. This allows us to, while Shigeki is in hand, discard him, pay two green mana, and two Xs to return X nonlegendary cards to our hand. To dissect this ability a little bit, Shigeki is a Regrowth style effect that can return multiple cards without exiling itself. This is a very rare type of effect, and for good reason, it can be used in tandem with a regular Regrowth effect to loop cards back and forth, albeit for a lot of mana. This means if we can activate Shigeki for at least X=2, we can return one or more other cards, plus a Regrowth effect, then cast said Regrowth effect to return Shigeki to our hand. In this way, we can loop cards over and over, provided we have enough mana. Once we do this, if we have a third card that on its resolution makes more than the mana it cost to cast it, plus Shigeki's Channel ability, plus the cost of the regrowth, then we can start going mana positive and making infinite mana. The complexities and intricacies are the primary reason this deck has so much nuance, and is why there is so much to write about with Shigeki.
+
+In summary, fundamentally our end goal is to combo off by assembling the following
+
+Shigeki.
+A Regrowth style effect.
+A big ritual that makes Shigeki looping with a Regrowth mana positive.
+A way to spend infinite mana.
+This primer aims to take you from knowing nothing to being an expert in Shigeki's lines and play patterns. Although nothing will help you more than actually playing many games with Shigeki, I hope that this primer will serve as a good jumping off point for how to play him, and if you would like to make your own brew with Shigeki, what cards should be included, what pitfalls to avoid, what you might want to add if you have more budget than this list, and the intricacies of how this list operates.
+
+List Architecture
+This section discusses some of the ratios behind the deck and what numbers to be thinking of if you plan on constructing your own Shigeki list with a similar style of combo game plan. If you plan on building a non-combo or different type of combo Shigeki list, some of these ratios are still applicable, just ignore the ones about the Combo pieces here.
+
+10-15 One Mana Ramp - Enough to always have one on turn one. Try to lean heavier here.
+5-7 Bigger Ramp - Enough to hopefully see one around turn four.
+1-2 Mana Doubler - Particularly a tutorable option, having a mana doubler enables much faster wins.
+9-11 Regrowth Effects - We want at least one to be executing our game plan. but hopefully more as they are card selection with how much we self mill.
+3 Combo Untappers - We would play more if we had access to more, but there are all those that exist.
+0-2 Fogs - Good for saving your ass when the creature decks try to get you, but drawing them in multiples is rarely desirable.
+3+ Each of Creature/Artifact/Enchantment Interaction
+15+ "Loopers" - Cards that when you can recur them an infinite number of times with infinite mana through Shigeki you will win the game eventually.
+3+ Kill Conditions - Make sure we can actually kill people once we have infinite mana and our deck in hand.
+4-10 Tutors - Although some are less efficient than others, it's important to be able to consistently assemble the combo as it requires quite a few pieces. The more lean tutors, the better, but on a budget that isn't always easy.
+5 Haste Enablers - Enough to see one reliably but not multiple as each one beyond the first gets dramatically less useful. If you can play Shang-Chi, Master of Kung Fu it would be fine to dip down to 3 (including Shang Chi) since you can always tutor him up.
+12+ Self Mill - Reliably make sure we are churning through our deck to find our combo pieces. Haste enablers are counted here since they can let you repeatedly use Shigeki later in the game.
+~42 Lands - We should be aiming for 3 land hand openers. With fast mana you can cut back at this a bit, but going below 39 or so is hard. A high land count is important both for mulligaining, reliably hitting land drops, and reliably hitting on Shigeki spins.
+Combos
+Shigeki is a powerful combo enabler, allowing for several relatively easy infinite mana combos. Although there are minimal good tutors available in budget mono green, let alone good tutors for instants and/or sorceries, Shigeki's ability to rapidly put cards into the graveyard offers a powerful card selection engine to find combo pieces much faster than through natural draws. Many of these combos require a very significant number of lands in play, so this deck has a high land and ramp count to further that goal.
+
+Each of the combo lines in this deck include a Regrowth, and while most of them cost , there are a few that cost  in this deck, but the combo tutorials are priced with  in mind, so if you have something like Dryad's Revival or another three mana Regrowth, add  to each of these.
+
+Additionally, each combo line has prerequisites which include each zone that the cards are stated to begin in. If they aren't there, don't worry, it's very flexible which zone they begin, it's simply to provide clarity on the starting point that I am working with, and exact steps you can take to go infinite.
+
+Early Harvest
+Prerequisites: Basic lands that can produce at least . Shigeki and Early Harvest in hand, Regrowth in graveyard.
+
+Have  floating.
+Cast Early Harvest, untapping all lands you control, floating .
+Tap all basic lands you control, floating .
+Channel Shigeki for X=2, returning Early Harvest and Regrowth to hand. Floating .
+Cast Regrowth, returning Shigeki to hand. Floating .
+Repeat from step 1.
+Result: Infinite  (This one can even be done at instant speed over top of other win attempts or graveyard hate as long as you use an instant speed Regrowth like Grapple with the Past)
+
+Rude Awakening
+Prerequisites: Any lands that produce at least . Shigeki and Rude Awakening in hand, Regrowth in graveyard.
+
+Have  floating.
+Cast Rude Awakening, untapping all lands you control, floating .
+Tap all basic lands you control, floating .
+Channel Shigeki for X=2, returning Rude Awakening, Regrowth to hand. Floating .
+Cast Regrowth, returning Shigeki to hand. Floating .
+Repeat from step 1.
+Result: Infinite 
+
+Llanowar Druid
+Prerequisites: Forests you control can produce at least . Shigeki and Llanowar Druid in hand, Ring of Valkas or other haste equipment on the battlefield, Regrowth in graveyard.
+
+Have  floating.
+Cast Llanowar Druid, floating .
+Equip Ring of Valkas to Llanowar Druid, giving it haste, floating .
+Sacrifice Llanowar Druid, untapping all forests you control, floating .
+Tap all forests you control, floating .
+Channel Shigeki for X=2, returning Llanowar Druid, Regrowth to hand. Floating .
+Cast Regrowth, returning Shigeki to hand. Floating .
+Repeat from step 1.
+Result: Infinite 
+
+Frankenstein Lines
+One thing about all of these lines that isn't immediately apparent is that they can be used in combination with one another to create "Frankenstein" lines. So, maybe you don't have enough land to take your Early Harvest line, but you have Revive, and Peerless Recycling in your hand. This would allow you to use Revive to return Early Harvest to hand after you cast it the first time, allowing you to cast it twice and produce more mana than you ordinarily would with just the Early Harvest + Regrowth + Shigeki. There are far too many of these combinations that go infinite to list out here, but generally the way they work is having multiple regrowths and using them to buyback the combo untappers multiple times in between Shigeki Channels.
+
+I'll showcase the example of Early Harvest + Revive + Regrowth here to demonstrate how these work.
+
+Prerequisites: Early Harvest, Revive, Shigeki in hand, Regrowth in graveyard. You control at least 10 Forests, at least 3 of which are untapped.
+
+Tap your three untapped forests, floating 3 .
+Cast Early Harvest, floating .
+Tap your ten untapped forests, floating 10 .
+Cast Revive targetting Early Harvest, floating 8 
+Cast Early Harvest, floating 5 .
+Tap your ten untapped forests, floating 15 .
+Channel Shigeki, X=3, returning Early Harvest, Revive, Regrowth to hand. Floating 7 .
+Cast Regrowth targetting Shigeki, floating 5 .
+Repeat from step 1.
+This loop nets 2 mana on every iteraction it is repeated, but only required 10 Forests instead of the 12 you would require if you didn't have the Revive
+
+Now, here's how to recognize if a Frankenstein Line is valid:
+
+First, add up the costs of all the spells and Shigeki's Channel ability, then compare to how much mana you produce (not net mana production, just the total), then if the amount of mana produced is greater than the cost you can present a loop and make infinite mana.
+
+Let's say, we have the aforementioned Early Harvest, Revive, and Regrowth in hand, in addition to Shigeki.
+
+So the total cost of this line would be 3 for Early Harvest, 2 for Revive, 3 more for a second Early Harvest we buy back with the Revive, 8 for Shigeki's Channel of X=3, and 2 for Regrowth to buy back Shigeki. Therefore the number of lands, N, we must control can be solved by the equation:
+
+2N > 3+2+3+8+2
+
+2N > 18
+
+N > 9
+
+Now as we saw earlier, with 10 Forests we can make infinite mana because 10 > 9.
+
+This might not sound like a massive difference initially since normally Early Harvest lines require 12 mana, however, that often is a whole turn rotation faster, or even more when chaining more than 2 Regrowths. These Frankenstein lines are extremely common, and critical to recognize in order to win as fast as possible. Additionally, more complex and elaborate lines can be assembled, using combinations of Early Harvest, Rude Awakening, and/or Llanowar Druid, I've had games where I could go off with as few as 7 lands with no mana doublers.
+
+Although these Frankenstein Lines seem a seem complex, they come up very often, and account for the majority of this decks wins. You will be heavily rewarded for recognizing these Frankenstein Lines as they are what enable the deck so quickly alongside Keeper of Progenitus.
+
+Converting Infinite Mana Into a Win
+This section gets into the nitty gritty with how to convert infinite mana into a win. There are a lot of ways to do this in the deck, some simpler than others. This section explains step by step how to do the loops to converte your infinite mana into a win. All of these lines, of course, have the prerequisite of infinite green mana, but will also specify starting positions for each card in hand/graveyard, although technically it doesn't actually matter what configuration of hand/graveyard these cards are as long as you have either Shigeki or a Regrowth in hand, since you can use Shigeki to get every card you need from your graveyard into your hand.
+
+Draw/Mill Library
+True Ancestry
+Prerequisites: Shigeki in hand, True Ancestry in graveyard.
+
+Channel Shigeki, X=1, returning True Ancestry to hand.
+Cast True Ancestry, returning Shigeki to hand, creating a clue.
+Sacrifice the clue, drawing a card.
+Repeat from step 1.
+Result: Draw any number of cards.
+
+Haste Equipment
+Prerequisites: Haste enabling equipment on the battlefield, Shigeki in hand.
+
+Cast Shigeki.
+Equip haste equipment to Shigeki.
+Activate Shigeki, returning him to your hand, milling 4 cards.
+Repeat from step 1.
+Result: Mill four cards any number of times.
+
+Grapple with the Past/Say its Name
+Prerequisites: Shigeki in hand, Grapple with the Past/Say its Name in graveyard.
+
+Channel Shigeki for X=1, returning Grapple with the Past/Say its Name into hand.
+Cast Grapple with the Past/Say its Name, milling three cards, then returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill three cards any number of times.
+
+Malevolent Rumble/Midnight Tilling/Mulch/Cache Grab/Something Worth Saving
+Prerequisites: Shigeki in hand, Malevolent Rumble/Midnight Tilling/Mulch/Cache Grab/Something Worth Saving in hand, Regrowth effect in graveyard.
+
+Cast Malevolent Rumble/Midnight Tilling/Mulch/Cache Grab/Something Worth Saving.
+Channel Shigeki X=2, returning Malevolent Rumble/Midnight Tilling/Mulch/Cache Grab/Something Worth Saving and the Regrowth effect to hand.
+Cast the Regrowth effect, returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill four cards any number of times.
+
+Molt Tender
+Prerequisites: Haste enabler on the battlefield, Molt Tender in hand, Beast Within or other way to destroy Molt Tender in hand, Shigeki in hand, Regrowth effect in graveyard.
+
+Cast Molt Tender.
+Equip Molt Tender with haste enabler.
+Tap Molt Tender to mill 1 card.
+Cast your Beast Within, to destroy Molt Tender.
+Channel Shigeki X=3, returning the Beast Within, Molt Tender and the Regrowth effect.
+Cast the Regrowth effect to return Shigeki to hand.
+Repeat from step 1.
+Result: Mill any number of cards from your library.
+
+Shriekhorn
+Prerequisites: Shigeki in hand, Shriekhorn, artifact removal spell such as Wear Down in hand, Regrowth effect in graveyard.
+
+Cast Shriekhorn.
+Activate Shriekhorn, targetting yourself.
+Cast Wear Down targetting Shriekhorn.
+Channel Shigeki, X=3, returning Shriekhorn, Wear Down and the Regrowth effect to hand.
+Cast the Regrowth effect, returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill two cards any number of times.
+
+Satyr Wayfinder/Town Greeter
+Prerequisites: Shigeki in hand, Satyr Wayfinder/Town Greeter, creature removal spell such as Beast Within in hand, Regrowth effect in graveyard.
+
+Cast Satyr Wayfinder/Town Greeter.
+Mill four cards off its ETB ability.
+Cast Beast Within targetting Satyr Wayfinder/Town Greeter.
+Channel Shigeki, X=3, returning Satyr Wayfinder/Town Greeter, Beast Within and the Regrowth effect to hand.
+Cast the Regrowth effect, returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill four cards any number of times.
+
+Kenrith's Transformation
+Prerequisites: Shigeki in hand, Kenrith's Transformation, enchantment removal spell such as Beast Within in hand, Regrowth effect in graveyard.
+
+Cast Kenrith's Transformation.
+Draw a card off its ETB ability.
+Cast Beast Within targetting Kenrith's Transformation.
+Channel Shigeki, X=3, returning Kenrith's Transformation, Beast Within and the Regrowth effect to hand.
+Cast the Regrowth effect, returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill four cards any number of times.
+
+Mill Opponents Out
+Shriekhorn
+Prerequisites: Shigeki in hand, Shriekhorn, artifact removal spell such as Wear Down in hand, Regrowth effect in graveyard.
+
+Cast Shriekhorn.
+Activate Shriekhorn, targetting an opponent.
+Cast Wear Down targetting Shriekhorn.
+Channel Shigeki, X=3, returning Shriekhorn, Wear Down and the Regrowth effect to hand.
+Cast the Regrowth effect, returning Shigeki to hand.
+Repeat from step 1.
+Result: Mill out each opponent.
+
+Remove All Permanents
+Beast Within (Infinite Removal)
+Prerequisites: Beast Within, a creature board wipe, and Shigeki in hand, Regrowth effect in graveyard.
+
+Cast Beast Within on a permanent an opponent controls.
+Channel Shigeki X=2 returning the Regrowth and the Beast Within.
+Cast the Regrowth, returning Shigeki to hand.
+Repeat from step 1 for each permanent your opponents control.
+Cast the board wipe, removing all their creatures.
+Result: Destroy all permanents your opponents control.
+
+Infinite Tokens
+Notes: Without haste enablers that can give an unbounded number of creatures haste in the deck, it would be wise to first remove all the opponents permanents with Beast WIthin or remove as many things as you can in another way. For a tutorial on how to do that, check out the "Beast Within (Infinite Removal)" section.
+
+Beast Within (Tokens)
+Prerequisites: Beast Within, any permanent spell, and Shigeki in hand, Regrowth effect in graveyard.
+
+Cast the permanent spell
+Cast Beast Within, targeting that permanent, destroying it and creating a 3/3 Beast token.
+Channel Shigeki for X=3 returning the permanent spell, Beast Within, and the Regrowth effect.
+Cast the Regrowth effect, returning Shigeki to your hand.
+Repeat from step 1.
+Result: Create an infinite number of 3/3 Beast tokens.
+
+The Huntsman's Redemption
+Prerequisites: The Huntsman's Redemption, enchantment removal spell such as Wear Down, and Shigeki in hand, Regrowth effect in graveyard.
+
+Cast The Huntsman's Redemption.
+Create a 3/3 Beast token off its first chapter ability
+Cast Wear Down, targeting The Huntsman's Redemption, destroying it.
+Channel Shigeki for X=3 returning The Huntsman's Redemption, Wear Down, and the Regrowth effect.
+Cast the Regrowth effect, returning Shigeki to your hand.
+Repeat from step 1.
+Result: Create an infinite number of 3/3 Beast tokens.
+
+Malevolent Rumble Tokens
+Prerequisites: Malevolent Rumble, Lizard, Connors's Curse, a way to put Lizard, Connors's Curse into the graveyard (Such as Beast Within, Flare of Cultivation, or Primal Growth) and Shigeki in hand, 2x Regrowth effects in graveyard.
+
+Cast Malevolent Rumble, creating a 0/1 Eldrazi Spawn token.
+Cast Lizard, Connors's Curse, when it enters, make that Eldrazi Spawn token a 4/4.
+Use a spell like Flare of Cultivation that can put Lizard, Connors's Curse into the graveyard.
+Channel Shigeki for X=4 returning Malevolent Rumble, Flare of Cultivation and the 2x Regrowth effects.
+Cast the first Regrowth effect, returning Shigeki to your hand.
+Cast the second Regrowth effect, returning Lizard, Connors's Curse to your hand.
+Repeat from step 1.
+Result: Create an infinite number of 4/4 green Lizard Tokens.
+
+Infinite Forced Draws
+Peerless Recycling
+Prerequisites: Shigeki + permanent spell in hand, Peerless Recycling + a removal spell that can remove the permanent in graveyard.
+
+Cast the permanent spell.
+Channel Shigeki, X=2, returning the removal spell and Peerless Recycling.
+Cast the removal spell on the permanent.
+Cast Peerless Recycling, promising the gift a card, targeting the permanent spell and Shigeki, forcing an opponent to draw a card.
+Repeat from step 1.
+Result: Each opponent is forced to draw their deck and lose the game.
+
+Note that this can also be done with a permanent that destroys itself and no removal spell, such as Oblivion Stone. Additionally, this can be used to get through protection from everything, such as from The One Ring. Finally, I would recommend avoiding using this line over others, as it can risk the possibility of some sort of split second removal spell. While it is extremely unlikely that an opponent can meaningfully interact with our wins with our deck in hand or graveyard, since they can be executed at instant speed over top of interaction, they often don't recognize this fact and will try to futilely stop you. To save time, and that tiny risk, it's best to use other ways to win if possible. This applies to Wear Down as well.
+
+Wear Down
+Prerequisites: Any two artifacts or enchantments, Wear Down, and Shigeki in hand. Any Regrowth effect in graveyard.
+
+Cast the two artifacts/enchantments.
+Cast Wear Down, promising the gift to destroy both artifacts or enchantments, forcing an opponent to draw a card.
+Channel Shigeki, X=4 returning the Regrowth effect, the two artifacts or enchantments, and wear down to your hand.
+Cast the Regrowth effect, returning Shigeki back to hand.
+Repeat from step 1.
+Result: Each opponent is forced to draw their deck and lose the game.
+
+Protected Wins
+Due to budget restrictions and strange methods of winning, we can't really afford many strong forms of protection for win. Options like Dosan the Falling Leaf or Conqueror's Flail are either too expensive, or don't apply cleanly to the deck. Furthermore, options like Tamiyo's Safekeeping and similar single target permanent protection aren't especially useful due to a low reliance on permanents, making them dead cards outside the combo and unable to protect many wins in the deck anyway. However, there are still good options on this front that we can afford, which are already built into the deck. Any instant speed Regrowths in the deck such as Grapple with the Past or Peerless Recycling can act as a form of protection in certain circumstances. Using Shigeki, we can return multiple Regrowths on the turn that we plan on going for the win, so that if there's instant speed graveyard hate such as a Scavenger Grounds or a Ghost Vacuum, we can return Shigeki over top of that hate and potentially win at instant speed over top using Early Harvestor at least recover key pieces before they are exiled.
+
+Because of this method of protection, under certain circumstances presenting a loop in the traditional way can be a suboptimal play, for example, once we have infinite mana, we might say that using Shigeki, Jukai Visionary and Say its Name we can present a loop where we can continuously pay six mana to mill three cards. As long as the table doesn't have interaction, this is completely fine. However, when the table might have some sort of interaction, such as a Heritage Reclamation, Thraben Charm, or Surgical Extraction that can exile graveyard pieces at instant speed, they might be able to try to snipe a win out from under you using that graveyard hate. To avoid this, when presenting a loop, mention that you will additionally be returning any Regrowth style effects that get milled on each iteration, allowing you to hold up instant speed Regrowths without having to play it out.
+
+In addition to this instant speed protection, Regrowths can also be used to play around Counterspells if you have enough mana and play it smart. If instead of just returning Regrowth, Early Harvest and Shigeki during your combo turn you also return Revive. This lets you Revive Shigeki first, if it gets countered you can simply Regrowth Shigeki back to your hand. If it doesn't get countered and they decide to counter Early Harvest, you can simply Regrowth the Early Harvest and try again. This way no matter what they try to counter, you will always end up winning anyway. In order to do this though, you often will need a very significant amount of mana, so it would usually look something like a later game situation with Keeper of Progenitus in play and around 10 lands.
+
+One more way to protect your wins is Command Zone Channeling (CZC), if you have a haste enabler you can Channel Shigeki directly into the command zone to make sure that they cannot counter your Regrowth effect and strand Shigeki in the graveyard. This way you can just cast Shigeki from the command zone, give it haste, and return it to hand to play around a Counterspell, since if they do end up countering Shigeki, you can just put it back into the command zone and try again. For more information on CZC, theres a longer section about its utility in the Key Card Interactions section.
+
+Mana Curve
+This section outlines the mana curve that this deck is aiming for, and what turns typically look like when playing.
+
+Turn 1
+Turn 1 in this deck is really about developping our early mana resources. Setting up a dork on turn 1 is a top priority.
+
+It's rare that we do much else on turn 1, but something like Sol Ring into Skateboard/Shriekhorn/Ring of Valkas can happen from time to time.
+
+Turn 2
+Turn 2 in this deck is generally about playing out Shigeki. Most of the time, this will be the only play on turn 2.
+
+However, there are occasionally additional plays that can be woven in on turn 2 if we had a dork on turn 1 that can make that extra 1 mana on turn 2. These include:
+
+A second dork to help develop your mana base further.
+Spore Frog: We can get an advanced payment in on this guy, not the best use of mana but play it out if you don't have another play to make.
+Harrow: A nice consistent way to get some extra ramping in on turn 2 or later.
+Shriekhorn: Get some mill action going and fill the yard.
+Skateboard: Help set up a haste enabler for later.
+Malevolent Rumble: Get some nice card selection and mills in, crack the spawn to play Shigeki immediately.
+Analyze the Pollen/Travese the Ulvenwalds: While it never feels amazing, if you don't have another land lined up for turn 3 I'd definitely send these away for a basic just to keep the mills going, it's not the end of the world since we can get these back later.
+Primal Growth: This lets you sacrifice a dork to get 2 lands, effectively ramping you a mana and converting that dork into combo mana.
+Wild Growth/Utopia Sprawl: Since these are mana neutral, they even line up another play to run alongside Shigeki.
+Turn 3
+Typically on turn 3, you should typically be activating and replaying Shigeki, allowing you to ramp out another land and get more mills. If you have 5 or even more mana, for example from a Sol Ring, you might also be able to weave in some similar plays from the turn 2 or turn 4 sections.
+
+Turn 4
+On turn 4, you have a couple different options, solid hands should have 6 mana by this point.
+
+Ramp with Search for Tomorrow/Overgrowth, followed with a Shigeki spin.
+Get more self mill going with Satyr Wayfinder/Mulch/Midnight Tilling/Town Greeter/Shriekhorn/Cache Grab/Malevolent Rumble/Something Worth Saving, followed with a Shigeki spin. Could also preemptively play out Grapple with the Past or Say Its Name if you are flush with Regrowths or are looking for a land drop, but I'd avoid it if possible.
+Run out Skateboard/Ring of Valkas to set up multiple spins on turns 5+, followed up with a Shigeki spin.
+Return Shigeki into a Far Wanderings for 3 lands. This can help set up a later turn where you have more mana and can go for a bigger Channel with Shigeki.
+Unless you already have other things lined up, usually getting your mills going is a top priority since it means you get to dig faster for combo pieces. Usually, though definitely not always, this should take priority over other things.
+
+Turn 5+
+By turns 5-6, you should be looking to put something together and trying to end the game if possible. You should have roughly seen 30 cards by this point in the graveyard, between your hand, battlefield, and graveyard. If you cannot assemble anything, just keep trying to mill until you can hit combo pieces. Frequently I find myself recurring Mulch style effects if there are multiple in my yard since it's one of the faster ways to get milling in the deck.
+
+Ramp Package
+The ramp strategy for this deck focuses on ramping in two places. First, we want to ramp on turn 1 because it allows us to activate and replay Shigeki on turn 3, which massively increases the pace of play. Additionally, on turn 4, after we have replayed Shigeki, a 'large' ramp spell that costs 2-4 mana which leaves us with another mana to go for another spin of Shigeki to follow it up with. An ideal hand contains one of each of these pieces of ramp, but it is unrealistic to mulligan aggressively for both. A piece of one mana ramp and enough lands is the biggest priority, a follow up ramp piece is just gravy.
+
+Early Ramp
+Llanowar Elves
+Elvish Mystic
+Fyndhorn Elves
+Rift Sower - Our turn 1 ramp only needs to be able to make mana on turn 3, so the suspend does work, because one overlooked feature of suspend is that it gives creatures haste, which many people miss.
+Search for Tomorrow - Same deal, suspend works on time for when we need it.
+Wild Growth - Land auras come with the additional upside of working with our untapper combos.
+Arbor Elf - Occasionally, this card can "combo" with land auras to be a very effective ramp piece.
+Molt Tender - Gets online by turn 3, mills extra cards in the later game. When exiling cards from graveyard, do your best to balance keeping delirium for Traverse the Ulvenwald, 8 mana of cards for Analyze the Pollen, 1 big ramp spell for Shigeki, Regrowth effects that can hit instants or sorceries, 1 outlet for combo. Although a lot of these are minor differences, occasionally they can make the difference between a top deck winning you the game or not. Generally, it is safe to exile lands, small ramp spells, redundant Regrowth effects, especially those who can only hit creatures and are redundant, and redundant outlets since there are many in the deck.
+Utopia Sprawl - Good for the same reasons as Wild Growth.
+Sol Ring - The strongest card in EDH, in a deck building for power it is non-negotiable.
+Joraga Treespeaker - A bit expensive but a very nice addition. Essentially just as strong as sol ring in this deck, since using the colorless mana on turn 1 is rare, and it has some niche corner case value where you can make a couple other creatures tap for mana due to there being 7 other elves in this list at the time of writing.
+Honored Hierarch - As long as all of our three opponents do not have a creature big enough to favorably block the Hierarch by turn 2, we should be totally fine to get our renown. It's an even worse topdeck in the late game than other mana dorks, but at least it increases the consistency of our early game ramping which is vital to focus on.
+Later Ramp
+Far Wanderings - Three mana to ramp three lands is a very strong card and getting threshold is trivially easy.
+Overgrowth - This card is super convenient and sort of psuedo costs just a single mana since it immediately makes 2 mana when it comes down. This makes it easy to weave in on turn 4 alongside a Shigeki spin, effectively giving the full effect of 3 mana ramped if we hit on said spin. However, it also has the side benefit of being able to be woven in even earlier when we have multiple early ramp hands and the upside of being untapped by Arbor Elf to ramp even more. If we have a start like turn 1 Sol Ring, it can be woven in on turn 2 alongside Shigeki. If we have a start like Llanowar Elves and Elvish Mystic, we can play it on turn 3 alongside a Shigeki spin. The unfortunate downside to this card, however, is that it doesn't get doubled by Keeper of Progenitus and can die to stuff like our own Oblivion Stone, which sucks a bit but is overall a good deal when you consider just how much upside it has.
+Harrow - This card is another way to ramp on turn 4 alongside spinning Shigeki, along with the ability to play it on turn 2 woven in alongside a Shigeki. It can also fill the graveyard for the purposes of cards like Traverse the Ulvenwald, Analyze the Pollen, and Far Wanderings.
+Primal Growth - This ramp spell has the ability to turn a dork into combo mana and ramp at the same time, or sacrifice unnecessary bodies like a Satyr Wayfinder for 3 mana to ramp 2 lands untapped.
+Flare of Cultivation - This is effectively a free Cultivate for combo purposes, and can be used to convert a dork into combo mana for free. It can also just be a regular Cultivate if you have no creatures to sacrifice or just an abundance of mana, but usually Cultivate is a pretty sub par card so you wouldn't want to be hard casting it ideally.
+Keeper of Progenitus - Calling this "ramp" is a bit deceptive, since we never really want to curve out with this. Instead, treat it sort of like a High Tide style ritual for when you are about to go off, allowing you to combo off out of nowhere with fewer lands than you would normally need. Playing it out early is an option but seems unnecessarily risky when it's such a scary card for opponents across the table and also sometimes doubles opponents' mana.
+Draw Package
+There's not really much traditional draw, because Shigeki already provides a difficult to interact with mana sink and advantage engine. There is however, a significant amount of self mill cards to rapidly rip through the deck and see tons of cards which you need to do with a combo that often requires so many pieces.
+
+Traditional Draw
+Currently, there is no true traditional "card advantage", as in no cards that literally say "draw a card" that are hand positive. This section exists since there has been in the past and there may also be in the future. The problem with these card advantage piece is often mill based advantage engines provide many more cards per mana spent, which makes it quite difficult for the traditional green budget card advantage engines to compete. There are some excellent options for higher budgets, but Harmonize just doesn't make the cut here.
+
+Non Traditional Draw
+Skateboard/Strider Harness/Haunted Cloak/Ring of Valkas/Cloak of the Bat - These allow in late game situations the ability to continuously activate and recast Shigeki, allowing us to see a large number of cards. It isn't the most efficient method of card advantage, but these haste enablers are highly versatile infinite mana sinks so they definitely make the cut.
+Grapple with the Past/Say its Name - Can be looped back and forth with a Shigeki's Channel for X=1 to repeatedly pay  to mill three cards. It's not the most efficient card advantage engine, but there are times where we just need to see more cards and have a ton of mana already.
+Malevolent Rumble - A nice cantrip that fills the graveyard, and fills out the curve nicely since it can fill those one mana gaps that can be hard to spend later in the curve with this deck.
+Midnight Tilling/Cache Grab - Both the exact same cards in this list, great ways to will the yard quickly and effectively.
+Something Worth Saving - Technically, a strictly better Midnight Tilling, though the differences are marginal enough that it's effectively the same thing.
+Mulch - Great at filling the yard, and can accrew some bonus value in picking up multiple land drops.
+Satyr Wayfinder/Town Greeter - Yet another pair of Mulch effects, these are on a stick, but can't be recurred as easily. They can chump block and be tutored up if need be, but ultimately they are here for the purpose of density more than anything. They do however come with the upside of having bodies for stuff like Primal Growth and Flare of Cultivation, and can be tutored up in a pinch.
+Shriekhorn - Rapidly fill the yard over a couple turns, unfortunately it is card negative though.
+Interaction Package
+Creature Removal
+Creature removal in mono green is certainly a weak point without creatures to fight, bite, or otherwise remove things. However, we still have a couple of solid options.
+
+Beast Within - A very diverse removal spell that is invaluable to the deck.
+Lignify - Although unfortunately not easy to loop with Shigeki, it can keep a commander out of play "permanently", and is also the most efficient creature removal spell in this list mana wise.
+Lizard, Connors's Curse - Not easily loopable, but it is a nice option that can both be a good blocker and turn off an opponents commander. Unfortunately it is legendary so it can't be as easily recurred with Shigeki's Channel, but it can still be recurred off all our other Regrowth effects.
+Trickster's Elk - This card also isn't super easily loopable, but it is tutorable and efficient removal that can turn off an opponents commander. It is very useful to have this effect on demand and it's a great tutor target for when an opponent lands a powerful commander or hate piece early.
+Kenriths's Transformation - Again, not easily loopable, but it makes up for that by cantripping.
+Artifact/Enchantment Removal
+Wear Down - Getting to blow up two things is very useful, and it comes with a win outlet attached as well which is very nice.
+Voracious Varmint - A cheap and easy to access way to blow up artifacts and enchantments. It's not flashy and it's not special, but it is the cheapest option price wise at time of writing.
+Beast Within - A good all rounder.
+Land Removal
+Beast Within - It kills anything you need it to, even lands.
+Demolition Field - A tutorable solution to problematic lands, very nice to have on deck when you need it. It is the cheapest option for a way to blow up any pesky lands at the time of writing, but has the nice upside of being convertible into a Forest if you need one more to combo off.
+Fogs/Defensive Cards
+Fogs:
+
+Spore Frog - A nice tutorable Fog effect that can be incredibly handy in a pinch. It feels a lot less dead than other fogs since it's more easy to find, so it feels much more justifiable than cards like Fog itself or Lull even with its cycling.
+
+Defensive Creatures:
+
+There used to a selection of defensive creatures but I've struggled to justify their inclusion as time has gone on. Options like Generous Ent, Spinewoods Armadillo, Territory Culler and Fecund Greenshell have rotated out due to a combination of budget constraints and power level concerns, as with the deck powering up its need for dedicating slots to blockers has gone down.
+
+Sweepers
+Oblivion Stone - One of the best cards in the deck, it's extremely oppressive and looping it multiple times in a row is positively brutal.
+Graveyard Hate
+Scavenging Ooze - A tutorable bit of persistent graveyard hate that can be very annoying for opponents. It can also gain life and be a relavent object in combat.
+Manabase
+Land Count
+This section is going into the nitty gritty about our land count and the math behind how many lands we want to play, and what opening hand I do and don't reccomend keeping based on the probability we draw more lands. In this list, lands are highly impactful and a high land count is vital.
+
+When doing hypergeometric calculations, generally a good heuristic to shoot for in terms of consistency is about 85%, as beyond that the diminishing returns really start kicking in and it takes a lot more work to increase consistecy.
+
+The math in this section was calculated using the hypergeometric formula to create graphs in Google Sheets.
+
+We have 43 lands, including our Analyze the Pollen and Traverse the Ulvenwald. The goal of our land count is to maximize the probability that we see 3 lands in our opening hand, while ensuring the probability that Shigeki's activated ability sees one or more lands is high.
+
+Odds to Drawn N Lands
+This gives a roughly 30.45% to draw exactly 3 lands which is our ideal amount, or a roughly 86.55% chance to find a hand in our acceptable range of 2 to 5 lands.
+
+In terms of our range of acceptable opening hands, I generally advise that looking for at least one piece of one mana ramp is important, but having three lands by turn 3 so that we can actually activate and play Shigeki on turn 3 is also important.
+
+Odds to Draw at Least One Land
+This graph helps demonstrate how keepable a hand is based on how soon you need to draw a land. I personally am fine with taking a gamble on a hand with a one mana piece of ramp and only two lands since that has an 82.33% chance of success.
+
+This graph shows the odds on hitting at least one land off a Shigeki flip based on the number of lands in our deck. Since 2 of our lands, Traverse the Ulvenwald and Analyze the Pollen aren't face up lands, they have been excluded from this calculation.
+
+Odds of Winning on Shigeki Flips
+The little black X marks 41 hits, which is how many are in this list. This gives us an 88.73% chance of success, which personally I am quite happy with when balancing between trying to at least hit one land and hopefully also hit nonlands to pick up with Shigeki's Channel later.
+
+Utility Lands
+In this list the manabase consists of 40 Forests and just 3 other utility lands. This minimal approach to the manabase saves budget while maximizing the effect of our combo cards like Early Harvest and Llanowar Druid, while simultaneously boosting our Keeper of Progenitus. However, there is still just enough room to fit a couple useful cards.
+
+Analyze the Pollen/Traverse the Ulvenwald - Two incredible budget tutors that can be toolboxes, win cons, or basic Forests when that's what you need.
+Demolition Field - A piece of tutorable land removal so that we can have reliable access to get rid of common problematic lands like Scavenger Grounds or Yavimaya, Cradle of Growth.
+While having lots of utility in the manabase is great, we have to be careful to keep our basic Forest count high for Llanowar Druid especially since it is our most frequent combo piece between all our tutors, as well as Early Harvest. Dipping down to 35 Forests is probably as low as I would go, counting fetch lands if you have them. Every additional utility land feels really bad when it doesn't contribute to the most important combo piece in the deck, Llanowar Druid, so trying to keep the package as lean as possible is advisable.
+
+Regrowth Package
+This section will go in depth on the specific granularities of why certain Regrowths have been selected over others, and will go over other good options that are worth considering.
+
+To begin, I will list off what the important qualities are in evaluating a Regrowth effect are for Shigeki. In no particular order:
+
+Flexibility: Can it hit only Shigeki? Any creature? Or any card in the graveyard?
+Mana Cost
+Infinite Mana Outlet and/or Card Advantage: Does it mill? Does it draw cards?
+Instant or Sorcery
+Extra Gravey: Does it return multiple cards? Cycle off for lands? Has flashback? Something else?
+Tutorability
+Regrowths in this list
+These are the gold standard for Regrowth effects, and I would include them in any Shigeki deck which is optimizing its Regrowth base. I would not consider cutting these regardless of budget restrictions, unless this list has become significantly out of date.
+
+Revive - Pretty good, it can get back most relavent things but still can't get back some colorless cards like Oblivion Stone or haste enabler equipment.
+Peerless Recycling - A great two mana instant speed regrowth. It can potentially return an extra card, while also being a kill outlet, which is a great deal.
+Grapple With the Past - A two mana instant speed regrowth that comes with three mills is amazing.
+Say Its Name - Not quite as good as Grapple with the Past because it's a sorcery, but it's a pretty high bar, so this card is still quite solid.
+True Ancestry - The newest Regrowth effect added at the time of writing, this card is great, offering an infinite mana outlet and a bit of nice midrange value.
+Regrowth - The effects are named after it. Two mana to get back anything is just excellent, though it's silghtly more expensive than many other regrowths for budget purposes.
+Call Damage Control - This card is amazing, the two mana double Regrowth without a drawback is unheard of and makes Llanowar Druid lines much faster.
+Season of Renewal - The ability to get an extra card and combo off with Llanowar Druid significantly faster is a very tangible upside, but it's definitely a middle of the pack option.
+These Regrowths, while still included, are definitely the easiest ones to consider cutting. These are included to ensure there's a high enough density of Regrowth effects, since approximately eight to twelve Regrowths is a good number to aim for in my experience, and which end you should be on depends on how much card advantage you have access to outside Shigeki. However, these cards definitely have competition for their slots.
+
+Recollect - A three mana Regrowth that gets anything back is quite nice, it isn't quite as efficient as other options but the ability to get anything back is good enough.
+Dryad's Revival - All the same ups and downs as Recollect, but with the nice bonus of flashback which can be great in the rare circumstances that Shigeki is stranded in the grave because a Regrowth got countered.
+Regrowths that weren't included
+These Regrowth effects are top notch, and weren't included in this list because of budget reasons, but if you are able to add them to your list, I would highly reccomend it.
+
+Bala Ged Recovery // Bala Ged Sanctuary - This card is amazing, but far too pricy for this list. It's a super versatile effect and strictly better than Recollect which is a card I already run.
+Reap - In the right pod, this card is incredible and can become the best Regrowth in the deck.
+These Regrowths I think are worth considering but didn't quite make the cut.
+
+Ancestral Communion - I'm not sure that this is an amazing include, but the ability to have a double regrowth if Shigeki in play is pretty cool. I've had Nature's Spiral in the deck in the past, and this is a strictly better version of that card, so I figured it was worth mentioning at least.
+Pia, Aether Ascetic/Crop Sigil - Pia, Aether Ascetic giving you access to a tutorable Regrowth is pretty sweet, but I'm not quite sold on it. Having to tutor up a 3 mana card, then tutor up another card then spend another 4 mana is just a bit more mana than is reasonable I think. I've been hoping they print an Eternal Witness that can sacrifice itself somehow for a while, and this is the closest we've gotten so far, which means theoretically you could tutor up every piece you need. The other problem with this is that effectively haste is an expensive Regrowth when you use Command Zone Channeling, so it uses up deck space without necessarily giving you access to something that important.
+These options are ones that I have excluded because they were not good enough, and I would not reccomend including them in a majority of Shigeki decks.
+
+Eternal Witness/Timeless Witness/Evolution Witness/other permanents - Without additional creature synergies, these are much worse than even the less versatile Regrowth instants and sorceries like Wildwood Rebirth because they do not put themselves in the graveyard. These cards are heavily overplayed in Shigeki and a majority of Shigeki lists should not be playing them. If creature synergies are present of course, then this may differ, but if it is a list that is trying to do something similar to this one, then they are quite bad.
+Rofellos's Gift - This card is extremely efficient, but too narrow. It can get essentially only Shigeki back, so unless you plan on returning large numbers of enchantments with this card, I would avoid it.
+Unnatural Restoration/Revive the Shire/Survivors' Bond - These two mana sorceries that return only permanents are just a bit too low quality for this list. They don't do any additional work like being mana sinks or mana outlets, or provide any sort of card selection, therefore I would not include them.
+Road of Return - This card is a bit too expensive for this list, but it has a solid tanglible upside that may be worth its sorcery speed and double pip downside in some decks.
+Fungal Rebirth - A three mana instant speed Regrowth with close to no upside is definitely not worth it.
+You Happen On a Glade - The ability to get two lands is a pretty tangible upside and has come up a lot in previous iterations of the list that included this card. It definitely borders on playable, so if for some reason you are running a list with additional land play synergies or something along those lines, this might be a solid inclusion.
+Under the Skin - This card is pretty decent, allowing you to get a body, a card into the graveyard, and is an infinite mana sink. It definitely borders on playable, but being a sorcery feels quite slow to me.
+Pulse of Murasa - In previous iterations of this list, this card was included as another way to gain infinite life for Cloudthresher lines. The six whole life is a surprisingly useful upside, but without that additional synergy, it's difficult to justify its inclusion.
+Druidic Ritual - Getting back both Shigeki and a land in addition to milling three cards is a pretty juicy upside for a three mana Regrowth. It feels just a bit too slow for my liking, but it's pretty solid.
+Reviving Melody - Very similar to Season of Renewal but at sorcery speed instead which makes it significantly worse. It isn't great, but it isn't the worse option either.
+Walk with the Ancestors - This card has some pretty neat synergies but I don't know that I would ever run a whopping five mana Regrowth. The discover effect seems strong, but there are a pretty significant number of spells that casting for free at the timing this gives you can be pretty inconvinient, like Regrowths or combo pieces you might want to keep as hidden information.
+Sudden Reclamation - This card gets you a lot of looks at the same time as being a Regrowth which is definitely an interesting proposal. On top of that, being an instant definitely doesn't hurt either, especially since you get to bring a land back as well. It's a bit slow, but I could see it being a pretty solid option.
+Wildwood Rebirth - A two mana instant speed Regrowth is fine, it isn't exactly doing much extra though. This card has been in previous iterations of the list, but has been cut to find a little additional room for card advantage slots.
+Genesis - This card is an interesting value proposition for a more midrangey list that doesn't seek to combo out, but due to not allowing us to combo out, I don't feel comfortable dedicating a slot to it over any of the current Regrowth effects we run, or any of the current card advantage engines we run.
+Crop Sigil - I've seen this one pop up from time to time but haven't been convinced yet. An early value engine combined with a Regrowth that gets an additional land back as gravy seems pretty solid, but when that Regrowth effect costs a total of four mana it's hard to justify.
+Eden, Seat of the Sanctum - Due to not easily being loopable with Shigeki, this card doesn't really count as a Regrowth normally. However, its upside is the ability to tutor it off cards like Traverse the Ulvenwald and/or Analyze the Pollen, which offers these toolbox cards a solid option for when Regrowth effects get countered, ensuring Shigeki does not get stranded in the grave. Still, due to the high cost of doing this, it's quite rare that this is especially useful.
+Pull Through the Weft - A big and chunky Regrowth with nice upsides, but ultimately replacable. It isn't necessary for a lot of things but is mostly a solid value play that can be improved by lots of other cards. As the deck has gotten more streamlined, it was deamed unnecessary and a bit slow.
+Verdant Confluence - Although its Regrowth abilities come up from time to time, it was in this list since it has the capability to ramp three lands for six mana. However, as this list has moved to a lower to the ground build, this has become less and less necessary.
+Wildwood Rebirth - Just a 2 mana instant speed Regrowth. Pretty middling, but very easy on the budget which is nice.
+Tutor Toolbox
+This deck contains several tutors, the two premier tutor options being Traverse the Ulvenwald and Analyze the Pollen, which are effectively lands as well. This section will go over the different tutor options, which can help figure out what the right tutor target at a given time is. Some of the tutors in the deck can only grab creatures, so this is specifically going through the creatures and lands. Additionally, Celestial Reunion is pretty limited, it can find all the creatures in a pinch but is really mostly here to get Llanowar Druid and Keeper of Progenitus by beholding Druids.
+
+Creature Removal Targets
+Lizard, Connors's Curse - This can be found off our various creature tutors and provides a nice blocking body alongside that.
+Trickster's Elk - A more efficient permanent commander removal than Lizard, Connors's Curse but does not come with the blocking body.
+Artifact/Enchantment Removal Targets
+Voracious Varmint - A nice, clean answer to blow up artifacts and enchantments, which is particularly important to access since many of the best hate pieces for this deck are artifacts and enchantments.
+Graveyard Hate Targets
+Scavenging Ooze - Having this little guy is very convenient, netting life, a decent combat relevant body, and a persistent piece of graveyard hate that can be tricky to deal with for graveyard decks since we can recur it easily if it ever gets removed.
+Defensive Options
+Spore Frog - A fog for when situations are dire. Unfortunately you have to commit it to the board beforehand which means opponents can play around it better, but it's good to be able to tutor for it when you need it.
+Card Advantage Targets
+Satyr Wayfinder/Town Greeter - These two are basically the same card. If you need it, they are here. Not the best card advantage piece, but it happens to be a creature so sometimes you might grab it sometimes in pinch if you need more cards in the bin.
+Land Removal Targets
+Demolition Field - Perfect for getting rid of problematic lands in case someone has a Scavenger Grounds or maybe a Yavimaya, Cradle of Growth stopping you from going off.
+Ramp Targets
+Keeper of Progenitus - A much less midrangey option, more for comboing off than trying to outvalue people, and hopefully can end the game as soon as it hits the table. I don't reccomend playing it out early as it can quickly make you extremely threatening and is likely to get removed early.
+Combo Piece Targets
+Llanowar Druid - While we still need a haste enabler, there are enough available in the deck that it isn't too much of an issue not being able to tutor one.
+Combo Outlet Targets
+None, currently. Though if you have nothing, you can tutor up Town Greeter and Satyr Wayfinder to mill 8 cards, which is overwhelmingly likely to find a win. Especially if you first tutor out all the lands with the Traverse the Ulvenwald, Analyze the Pollen, or another ramp spell that you have access to, it becomes incredibly unlikely that you will both get to this scenario where you have no outlets, and mill 8 nonland cards without finding anything.
+
+Haste Enabler Targets
+None, currently.
+
+Regrowth Targets
+There currently is not a way to tutor for a Regrowth, though due to it's density it isn't actually super important to be able to.
+
+Haste Package
+Haste enablers in this deck are a critical tool for a multitude of reasons. They play three main roles in the deck:
+
+Late Game Mana Sink - In conjunction with Shigeki, we can repeatedly re-equip our haste equipment to activate him over and over, rapidly digging for cards once our mana is established. Once we have 10-15 mana we can repeatedly pay 5 mana to mill 4 cards, which is inefficient but is excellent because of its repeatability.
+Combo Piece - In conjunction with Llanowar Druid, a Regrowth, Shigeki, and enough forests they offer a way to combo off.
+Infinite Mana Sink - In conjunction with infinite green mana and Shigeki, we can repeatedly cast Shigeki, give him haste, and return him to hand, milling four cards and putting up to one land into play. This allows us to mill our whole deck and pick any number of ways to win.
+In this build I play five haste enablers, Skateboard, Ring of Valkas, Strider Harness, Haunted Cloak, and Cloakm of the Bat. I have arrived on approximately five haste enablers after extensive testing and math, as by the time we really want to see one of these effects in hand or graveyard we want to have approximately 10 mana so that we can actually activate Shigeki twice in a turn. By this point, we have likely seen anywhere from 24-36 cards between our hand and graveyard, which lands us at a 75-90% chance to see one or more of them.
+
+At four haste enablers that drops to 67-84% At six haste enablers brings us to 82-93% chance
+
+While it's of course good to have a high chance to see one of these cards, we want to avoid seeing two of these cards because the second one is essentially a fully dead card.
+
+Additionally, these haste enablers have to be repeatable, so something like Crashing Drawbridge wouldn't work because it can't give continuous haste to either Shigeki or a Llanowar Druid
+
+Mulligans
+For Shigeki, there are a couple general patterns that you want to be looking for in opening hands. Mulligains with this deck aren't too complicated, but can be critical in ensuring you have the velocity to keep up with the table and you don't keep a slow hand that does nothing. Here are the qualities I am looking for in an opening hand, in order of how important they are.
+
+Lands - We have to be able to cast Shigeki, of course. Ideally we want 2-4 lands but this is flexible, so long as you have green mana and can cast stuff in your hand, it shouldn't be an issue. In general, hands with one or fewer lands are pretty easy to mulligain, unless it is a one land hand with a ton of one mana acceleration, enough to make sure we can activate and replay Shigeki on turn 3.
+Small Ramp - Provided your hand has a reasonable number of lands, this is the next most important thing to be looking for. One mana ramp is critical to executing our game plan on a speedy timeline and ensuring we can start filling the graveyard as fast as possible. If your hand doesn't have a piece of one mana ramp in the first or second seven, those are pretty much instant mulligains. On the flip side, any hand with at least three lands and a one mana ramp spell is a snap keep. Two lands and a one mana ramp spell is also fine usually, the odds that we draw at least one land in the three draws we get by turn three are a bit over 80%.
+Combo Piece - Combo pieces can be good to see but really depend on the context of the hand. A lone Llanowar Druid really isn't enough to justify keeping a hand, but if you have it and a haste enabler and Keeper of Progenitus then you can start thinking about keeping this sort of hand even if it doesn't have that early acceleration. This deck is very good at grinding value, so it's really not too big of a deal if you don't see combo pieces in the opener.
+Big Ramp - If your opener has both a piece of small ramp, a piece of big ramp, and enough lands, you should really be set up to get way ahead of most other decks in terms of mana by turn 4 or 5. They often mean we will be looking at often 10+ mana on turn 5 and start gettings lots of looks off Shigeki activations and Mulch effects, furthermore allowing us to channel Shigeki for value much earlier in the game. Again, this sort of hand is exciting, but fishing for one is not generally advisable as having a turn 1 piece of ramp and enough mana should be a very solid hand.
+Card Advantage - With Shigeki already being a solid engine, it isn't as important to see one in our opener. Of course, we are never sad to see one, but often with this deck once you have mana, card advantage will soon follow due to the nature of Shigeki's ability to dump many cards into your graveyard. I'm always happy to see a Malevolent Rumble or similar to weave in early, but it's rarely going to make or break a hand. These cards are in the deck because they are excellent cards that I'm always happy to draw in any point of the game, and recurring them in multiples is a great end game to start grinding out value if we can't find the combo pieces. They also help dig for the critical haste enablers that we cannot tutor for.
+Regrowth - A Regrowth effect is nice to see, but ultimately they are quite common in the deck, and are unnecessary on their own until later in the game. We are very likely to see one within our first few draws and Shigeki flips, so it's not something to be too concerned about in mulligans.
+Interaction - Interaction may be a much higher priority depending on the table you are at. If you see a kill on sight commander, or one that might be extremely important for us to remove, such as a Liesa, Shroud of Dusk which literally disables our combos, then making sure you can kill it might be important. Often though, interacting with slower commanders isn't a top priority because in an average game it might be fine to simply try to race the table and win before their engines can really kick into overdrive.
+With all that theory under our belt, let's take a look at some actual opening hands.
+
+These hands are currently somewhat deprecated due to including cards no longer in the list. They still contain useful advice, but keep this fact in mind.
+
+Game 1
+First 7: Midnight Tilling, Peerless Recycling, Scavenging Ooze, Forest, Forest, Forest, Forest
+
+Verdict: Mulligan
+
+Reasoning: This hand is weak, it lacks any early acceleration and just isn't going to do anything on a reasonable time line
+
+Second 7: The Huntsman's Redemption, Celestial Reunion, Overgrowth, Lignify, Forest, Forest, Forest
+
+Verdict: Mulligan
+
+Reasoning: Perhaps if this hand has a haste enabler it could be great since the double tutor lets ues get Keeper of Progenitus and then Llanowar Druid, but theres no good way to dig for a haste enabler either. Maybe if an opponent had a particularly threatening commander, the Lignify could be a good draw to the hand, but otherwise, this hand just isn't good enough.
+
+6: Search for Tomorrow, Cache Grab, Say Its Name, Forest, Forest, Forest, Forest
+
+Verdict: Keep
+
+Reasoning: This hand is great, it has early ramp and a bunch of self mill for later in the game. It will get going fast, especially if we draw tutors or combo pieces soon.
+
+Game 2
+First 7: Traverse the Ulvenwald, Oblivion Stone, Grapple with the Past, Revive, Call Damage Control, Forest, Forest
+
+Verdict: Mulligan
+
+Reasoning: This hand is a bit weak for a first seven, I'd rather fish for something better. It lacks the critical early acceleration I'm fishing for, but maybe on a 5 I would keep an Oblivion Stone hand just to get back into the game.
+
+Second 7: Fyndhorn Elves, Shriekhorn, Grapple with the Past, Primal Growth, Forest, Forest, Forest
+
+Verdict: Keep
+
+Reasoning: This hand is basically exactly what we are looking for. An early piece of ramp, followed up by Shigeki into a Shriekhorn for those early mills, and a nice way to follow that up with the big ramp off of Primal Growth once we start finding combo pieces or just have some spare mana around turn 4.
+
+Game 3
+First 7: Llanowar Druid, The Huntsman's Redemption, Harrow, Shriekhorn, Recollect, Forest, Forest
+
+Verdict: Mulligan
+
+Reasoning: This hand is agin subpar first a first seven, I'd rather look for something better. It doesn't have thatcritical early acceleration I'm looking for, but on a low mulligain the Harrow and Shriekhorn are definitely appreciated and could be considered.
+
+First 7: Arbor Elf, Fyndhorn Elves, Skateboard, Ring of Valkas, Something Worth Saving, Forest, Forest
+
+Verdict: Keep
+
+Reasoning: This hand is great, it's got the early accelration followed up by a second dork, then it's got a solid mill piece and the haste enabler if we end up running out of other stuff to do. The second haste enabler isn't ideal but it's hard to haste for a hand too much better than this.
+
+Flex Slots
+If you've got budget to upgrade and change cards, these are the cards that I would recommend getting rid of first. Some cards in the 99 are added with explicit consideration of other decks this deck may face off against, while others may not be terrible but with higher card quality are easy to justify upgrading. They aren't bad cards by any means, but are definitely flex slots that can be interchanged with better versions that might not work in the specific situations that this deck is intended to play in. Hopefully this gives you a good idea of what and where to look first when upgrading the deck, maybe these cards are still great for you, but maybe you find yourself playing against very few combat decks so defense isn't very valuable, for example.
+
+Strider Harness/Haunted Cloak/Cloak of the Bat - With a higher budget, there's a bunch of easy better swaps that cost less mana to cast. These are some of the easiest switches as a higher budget gives you basically straight upgrades to these. If you get Shang-Chi, Master of Kung Fu you could even go down on haste enablers quite a bit since he's so easily tutorable and arguably the best haste enabler even if he wasn't tutorable.
+Honored Hierarch/Rift Sower/Molt Tender - With more budget, these slots are definitely not best in class options. They are absolutely solid here, but there are just those minor optimizations with the better ramp at higher budgets. Do not go down on these 1 mana ramp effects though! If you have more budget, don't cut these and add fewer or the same amount of better dorks, I would probably try to even add 1-2 more pieces of 1 cmc ramp total if you can. Cutting these for just any old cards will make the deck significantly more inconsistent at getting good opening hands, so keeping a good density of them available is critical to the decks function.
+Recollect/Dryad's Revival - These are just the four lowest quality Regrowth effects that are the easiest to cut.
+Forests - I don't know that I would go much lower on Forests than I have, but there are definitely some great utility lands out there. Just keep in mind that for Early Harvest and Llanowar Druid purposes, there is some tension with wanting many forests to ensure they are consistent. Personally, I wouldn't go much lower than 35-38 Forests (Land cyclers and fetch lands like Analyze the Pollen or Generous Ent can definitely be included in this count).
+The Hunstman's Redemption/Celestial Reunion - Solid tutors on a budget, but theres so many very clear uprades, they are narrow but efficient in this deck, but the best green tutors are much broader without sacrificing any efficiency.
+Satyr Wayfinder/Town Greeter/Mulch - Theres significantly better card advantage pieces if you are going up in budget, these three are probably the weakest group of Mulch effects in the deck.
+Non Budget Upgrades
+I often get people asking what are some good cards to include if I'm not constrained by budget, and in this section I will recommend some solid upgrades to the deck that didn't make it in for budgetary restraints. If you pilot this deck well, it will play excellently in its current state, but there are definitely some cards I wish I could include as they are essentially just better versions of cards already in the deck. That being said, these are not all endorsements so much as they are my ideas on what I think could be good additions to this deck. Cards will be seperated out into spicy categories if I feel they don't make a ton of sense for generic application, but are still useful to know about if you want to try some weirder or wackier inclusions that aren't necessarily the most powerful options. I wouldn't necessarily add all of these in a heartbeat, but they might work well if you aren't trying to do the turbo combo style of game plan this deck wants to do and are leaning into a more lands centric, midrange, or controlling gameplan.
+
+Interaction
+There are several sweepers that this deck can't afford, but are genuinely some of the strongest possible options given how little we commit to the board.
+
+All is Dust - This card is one of the most broken sweepers when you can break parity on it, sweeping up every permanent type and leaving most opponents with nothing but mana remaining. It's extremely oppressive to loop this card, and essentially acts like our own version of Cyclonic Rift because of how little we can commit to the board whilst still progressing our game plan.
+Archdruid's Charm - An extremely versatile tutor that can find key lands, combo pieces like Llanowar Druid, removal for artifacts and enchantments, and some inconsistent creature removal on top of all that.
+Fade from History - A solid sweeper that is efficiently costed and hits a wide variety of stuff. In higher power games knocking all the artifacts and enchantments out from people often means hitting all of their card and mana advantage engines, which is really useful.
+Collector Ouphe - A powerful tutorable hate piece, this card is at its peak in bracket 4/5 games where fast mana is common. It does shut off our haste enablers, but if you have Shang-Chi Master of Kung Fu, Concordant Crossroads, or Thousand-Year Elixir this isn't so bad.
+Spice:
+
+Emrakul, the Promised End - A bit of a spicy include but it has a very powerful effect. In this list I have definitely sung the praises of having at least one creature that has flying or reach that can block very well, and Emrakul, the Promised End is great at this. This deck can easily achieve delirium counts of 4-6 very early, and so I don't think it is unreasonable to plan on hard casting this as a removal spell that can completely demolish one player. On top of that, it's a body that makes a combat damage plan somewhat viable and can crunch damage in 1v1 scenarios. The only major issue with it is the fact that it's legendary, making it significantly harder to recur. Still, almost every one of our Regrowths should be able to pick it up, so it shouldn't be a massive issue.
+Seeds of Innocence/Creeping Corrosion - These two are particularly neat options for higher powered groups where you might be fighting against early artifact based mana acceleration, which might outpace you. Shigeki's speed starts to struggle when you get up there in bracket four, so it is nice to have these options to bring people down to your level.
+Ward of Bones - An exceptionally potent stax piece. In a deck that runs so few creatures and artifacts, it's easy to see how powerful this is. Due to it's mana cost it's a bit clunky, but most EDH decks are reliant on sticking some number of creatures, meaning this can completely turn off some decks. The awkward part about it is though, that it does say each opponent who controles more creatures than you, meaning each opponent gets at least 1, which in certain cases could be enough to break through this before you get the chance to go off.
+Omen Machine - A hilarious "symmetrical" stax piece that basically doesn't affect us at all because we don't really need to draw cards at all to progress the game plan, only activating Shigeki and being able to put cards in our graveyard.
+Wave of Vitriol - A powerful sweeper that can hit a wide variety of stuff and punish greedy manabases. It is quite a bit of mana, but a very interesting option nonetheless.
+Glacial Chasm - This is maybe one of the best Glacial Chasm decks out there. With fogs being such an important tool to last long without a significant board state, its effect is very useful to us. Not to mention Shigeki can buy it back after its Cumulative Upkeep becomes unwieldy. The problem though, is that if your upgrading this style of deck to play into a high powered meta, often the game is just about combos and not damage, so it might not feel that good if your upgrading this list.
+Constant Mists - While we can loop fogs back and forth from the graveyard, skipping that middle step of Shigeki can save a lot of mana and help stabilize in difficult board positions.
+Ugin, the Spirit Dragon - Similar to All is Dust, this card is a super powerful sweeper with nearly all the upside that All is Dust comes with. However, the fact that it's legendary is pretty frustrating, and exiling instead of destroying can be a downside since it won't put our own cards in the graveyard. However something nice is that it comes with the gravy of being a win con by being looped with a Beast Within or other removal spells to infinitely burn opponents out using its +2 ability. There are some real tradeoffs with Ugin, like not hitting especially big creatures, and potentially exiling some of our own important cards, but it's definitely a cool card that can be brutally oppressive if you can loop it.
+Null Rod - Same effect as Collector Ouphe, but it isn't as tutorable. Similarly, very potent, but much more so in higher power games.
+Storage Matrix - This is a pretty cracked stax piece since most people are going to be untapping their lands with this, it will often be locking down all their creatures and artifacts, which for just 3 mana can be pretty brutal.
+Protection
+If you find yourself in a meta where people are able to heavily interact with the spell and/or your graveyard at instant speed, it might be worth investing in one or of these protection effects, allowing you to safely combo off without having to worry about interaction.
+
+Dosan the Falling Leaf - If you just want to add one, this is the best version of its effect. Being on a creature means it is tutorable off of Traverse the Ulvenwald and Analyze the Pollen. For a majority of decks, I believe just the one effect should be enough since we can tutor it in green somewhat easily. Additionally, ensure that you do not play this in the midgame, since it both disrupts Shigeki's instant speed ability to control the board when there's a big threat, and you might accidentally hand an opponent the win. Inconviniently, however, he is a legendary card, meaning he isn't directly recurrable off Shigeki's channel, and you need to use an alternative Regrowth effect to get him back.
+Defense Grid - Similar to Conqueror's Flail but symmetrical. This card can make it more difficult to interact on with you and for you to interact with other people, meaning you usually want to play it on a winning turn. It does gain points for being the lowest cost Silence style effect which is a big plus.
+Allosaurus Shepherd - The highest quality "uncounterable" effect. Easily to tutor for, low cost, and itself uncounterable. This effect is great in bracket 4, but only stopping counterspells is a little bit narrow for bracket 3 games.
+Veil of Summer - Great for fighting stack battles, replaces itself, and can even be cast preemptively if you are expecting a fight. Another cool thing is that it can be looped to draw your deck if an opponent tried to stop you, at instant speed even if necessary, which isn't usually something you can take advantage of but this deck can.
+Spice:
+
+Conqueror's Flail - If your deck has a signficant number of spare creatures to be equipping then this card can be great, but its higher cost and higher difficulty to tutor for than Dosan the Falling Leaf definitely makes it take a hit. However, it can still be tutored through Inventors' Fair, provided you also have the requisite number of artifacts to fulfill the metalcraft condition.
+City of Solitude - This is the most robust Silence effect, but very hard to tutor for. It is rare to come across the ability to shut off activated abilities on a Silence.
+Chimil, the Inner Sun - A bit of a silly one, but if you are in on the artifacts combo style plan, this big clunky guy can have some extra sweet synergy in addition to being a value engine. However, discovering 5 in this deck isn't as good as it may be in others, as you may flip something you would've rather kept private information, like a combo piece. On top of this, it's legendary, making Shigeki unable to directly channel it back to hand.
+Destiny Spinner - Not quite as free as Allosaurus Shepherd but it has a notable upside in animating lands with haste, which is a good alternative kill outlet. The fact that it doesn't make our instants and sorceries uncounterable is a very significant drawback though.
+Ramp
+While the ramp suite currently is satisfactory, there are certainly a couple options that could be included as sidegrades or direct upgrades over current options.
+
+Small Ramp
+This section is specifically for ramp that will help get Shigeki activating and replaying turn 3 or faster.
+
+Delighted Halfling - A one mana dork that makes Shigeki uncounterable. Obviously uncounterability is an excellent upside, although I will say Shigeki being countered is incredibly rare.
+Birds of Paradise - Another one mana dork. Easy to see why this card is good.
+Chrome Mox - Getting to play Shigeki on turn 1 is very nice, and will get you ramping very quickly.
+Mox Diamond - Quite far beyond the budget of this deck, but the deck certainly has the land count to make sure Mox Diamond is consistnetly online.
+Mana Vault - Again, very powerful piece of fast mana, the fact you usually can only use it once is unfortunately but it is undeniably a powerful card that enables big plays.
+Boreal Druid - Perhaps one of the worse options among one mana dorks, but if you want your deck to be more in on one mana ramp, it does the job almost as well as any other option.
+Ancient Tomb - A way to activate and replay Shigeki on turn 3 without even investing an extra card into it.
+Gemstone Caverns - Again, getting to play Shigeki on turn 1 is incredibly powerful, and is well worth the card disadvantage this card comes with.
+Spice:
+
+Exploration/Burgeoning - This list really doesn't have the card advantage to be able to reliably make additional land drops, however, when built around these effects can be very powerful.
+Big Ramp
+This section is for specifically big ramp that will generally be played after Shigeki is.
+
+Emerald Medallion - Emerald Medallion's unparalelled ability to reduce the cost of frankenstein like by as much as 5 or more mana is incredible. For example a combo line like Shigeki, Regrowth, Revive, and Early Harvest would ordinarily require 10 basic lands to combo off, but with it takes just 8. If you added a third Regrowth effect you could get that down to just 7 lands.
+Badgermole Cub - As another piece of Big Ramp, this card should be quite solid, the fact that it doubles all the creatures tapping can be some nice gravy, but really it just is 2 mana untapped ramp which is not too bad.
+Icetill Explorer - This card is just very powerful, it lets you ramp an additional mana every single turn of the game. Traditional extra land play cards really start to suffer if you don't have the card advantage to support them, but this card fuels itself, and is a powerful card advantage engine for this deck on top of that. It gets even more busted once you have get fetch lands, but I wouldn't do anything drastic like playing slow fetch lands just for it.
+Skyshroud Claim - Essentially a big upgrade to Dawn's Reflection and Market Festival, which are two cards I've had in the list in the past, and being doubled by mana doublers makes it essentially free.
+Nature's Lore/Three Visits - That untapped land ramp is nice alongside a turn 2 Shigeki, and allows us to push for some earlier wins.
+Spice:
+
+Boundless Realms - This card can be pretty nuts, but for 7 mana, it better be. If it resolves, it essentially will win you the game pretty handedly since it will often grab upwards of 7-8 lands. It's off curve but though and often too slow since we could win by the time we could cast this.
+Open the Way - Possibly the strongest 6 mana ramp spell, due to it's ability to get 4 lands into play consistently while the average rate is 3. However, since I'm not really on much 6 mana ramp, this just doesn't make a lot of sense.
+Seedborn Muse - A mana quadrupler, utilizing Shigeki + instant speed Regrowth is incredibly powerful, but in this deck it's not quite as good as some other places. Its unparallelled ramp potential is great, but a hugely important part of ramp in this deck is getting all the mana at once so that it can be used to combo off, meaning it's hard to really get good value out of this before we are just able to win the game instead of playing it.
+Natural Order + Nyxbloom Ancient - A 4 cost mana tripler is pretty insane and could easily enable some of the fastest wins Shigeki is capable of with fast starts, pretty trivially enabling turn 4 wins with a turn 1 dork into an untapper alongside this on turn 4. The problem is, drawing Nyxbloom Ancient is pretty crap, so that's a notable downside, and doubling mana should almost always be enough to win the game anyway so you don't really need this kind of fire power.
+Helm of Awakening - It has all the upside of Emerald Medallion but with a real drawback of not wanting to play it out proactively generally, since you might help your opponents into a win.
+Nissa, Who Shakes the World/Vernal Bloom/Extraplanar Lens/Heartbeat of Spring - These all do some variation on mana doubling, and for acceptable rates. They can allow us to combo off much earlier than usual. Although some of these are theoretically symmetrical effects, they are often played as rituals on the final turn of the game rather than as midrange engines, which means it isn't really a problem if an opponent gets ramped since they should hopefully never untap again. With the deck already on Keeper of Progenitus and lots of tutors to find it, theres little reason to run more as you only typically need a single copy of this kind of effect. The more you have the more your degrading your card quality since that could be a more versitle tutor instead of another doubler.
+Card Advantage
+The One Ring - Broken cards are broken, this one is pretty self explanatory.
+Sylvan Library - Just a classic mono green staple piece of card advantage. It's high quality, and has a notable synergy with Shigeki, because Shigeki's return to hand ability can clear the two card if you don't want to pay the life to keep them and also don't want to draw
+Mesmeric Orb - An incredibly busted self mill engine for just 2 mana, arguably one of the strongest available in mono green.
+Icetill Explorer - The ability to mill on every land drop is pretty sweet. Of course that effect on its own isn't quite worth it, but being able to play extra lands every turn and play them from the bin means its self mill capabilities really start to shine. Normally this might look like milling around 3 cards every turn between your two land drops and Shigeki spin, but factor in some of the bigger ramp spells in the deck and you might be seeing this card triggering upwards of 5 times a turn in some games.
+Spice:
+
+Weaver of Harmony - This card can double up each of Shigeki's abilities. It's a bit win more, so it's hard to call it an amazing inclusion, but doubling up on Shigeki's return trigger can't be too bad.
+Life from the Loam - Utilizing this powerful sorcery alongside a selection of cycling lands can lead to a powerful engine that can allow you to mill many cards very quickly. Additionally, with other land synergies, this card can be a great engine piece. However, in this style of list, it's just too slow. I'm not trying to play a grindy value hungry deck, I'm trying to present a quick win that's really hard to deal with.
+Enchantress's Presence/Setessan Champion/Argothian Enchantress/Verduran Enchantress - All these options can be landed early for a bit of extra draw throughout the mid game. I don't recommend adding all or even most of them in this style of list, but I could see a more enchantment heavy Shigeki list that might want to add them all.
+Scroll Rack - This card has some interesting synergy with Shigeki's return ability, sort of allowing you to loot away 4+ cards away each turn and sculpt a hand. It's a bit slow and clunky but theres some fun potential here for a topdeck based Shigeki deck that takes advantage of many of these top of library manipulation effects.
+Sensei's Divining Top - Often the weakness of this card is that it is difficult to cash out without easy access to shuffles or Futuresight style effects. The nice thing with Shigeki is that his first ability allows you to clear cards from the top if you don't like what you see and give you lots of "surveils", creating a nice card selection engine.
+Other Lands
+Before reading these, I'd urge you to try to keep a basic Forest count above 35 to ensure your Early Harvest and Llanowar Druid lines can still consistently hit enough lands to work. It's possible to go lower, but this is where I would draw the line personally. This is in addition to other lands I've already mentioned in other sections, so if something is missing here, double check that it isn't in another section.
+
+Boseiju, Who Endures - Obviously an all star card that can be looped by various Regrowths in the list. Please note that this land is legendary, which is one of the only times Shigeki's nonlegendary restriction has really mattered in my experience.
+Strip Mine/Wasteland/Ghost Quarter etc - Pick 1 of these so that you can tutor for them when a pesky Scavenger Grounds shows up. I could see the arguement that Demolition Field being able to be turned into combo mana might make it better than these, but I think it's good to consider the other options as well.
+Fetch Lands - Misty Rainforest, Windswept Heath, Verdant Catacombs, Wooded Foothills, and Prismatic Vista are all better than Forests due to synergies in the deck. In other lists, there may be even more reasons, but here are some of the reasons just include Far Wanderings and Traverse the Ulvenwald, and that isn't even to mention all the Regrowth effects can return them.
+Spice:
+
+Yavimaya, Cradle of Growth - This card can be useful for some Shigeki decks that may have Forest and basic land synergies, HOWEVER, it is actively detrimenal as Llanowar Druid's untapping is symmetrical which is our primary combo piece, meaning we are actively shooting ourselves in the foot if we are playing this Llanowar Druid centric play style. If you decide to go a very different route, I could see it's usefulness, but slotting it into this list as is would be a downgrade.
+Gaea's Cradle - In this lists current interation, I think this card is worse than a Forest due to the low creature count, but with more budget theres more good creatures to add, so if your list has 25+ creatures this card can be super potent. The biggest problem is not contributing to basics/Forest count, but that is a good enough tradeoff for such a powerful land if you are playing a more high powered list that can reliably abuse it.
+Maze of Ith - A powerful defensive option, especially good if you are heavier on powerful land tutors.
+Cavern of Souls - I could see making Shigeki uncounterable being a really nice upside in certain metas, but I don't think I've actually ever seen a Shigeki being countered so I'd probably pass on it if I were you.
+Shifting Woodland - It's a staple land that might come in handy, with delirium being trivially easy to achieve with this deck its a solid include. There aren't an insane amount of good things to be copying with it in this list, but it does have some cool abilities like being able to copy a mana doubler. It's probably got some really sweet lines if you lean more heavily into land based combos than the untapper centric playstyle in this list.
+Command Beacon - This card works naturally well with Shigeki's Channel ability, but its real notable use cases for this deck are twofold. First of all, if Shigeki is being hated off the board extremely aggressively and you don't have a haste enabler, this lets you send it straight to hand. Secondly, sometimes it is the correct move to Channel Shigeki and then send Shigeki straight to the command zone when executing through certain combo lines, but then that forces you to cast Shigeki, give it haste, and return it to hand, often taxing 7 or more mana. Command Beacon lets you skip most of that mana cost if you can't afford it but you can afford going down a land. This situation might come up if you already have a high land count, but only found combo pieces late in the turn, meaning you can only Channel Shigeki for enough to get an untapper back but not quite enough to also get the Regrowth back for Shigeki.
+Haste Enablers
+Shang-Chi, Master of Kung Fu - This is the biggest upgrade this deck has seen in years, and might be the most powerful card printed for Shigeki since he released. Being a mana neutral haste enabler that is also tutorable off all of the creature tutors is absurdly good and adds an unparalleled level of consistency and explosiveness to this deck. You could cut down to 3 haste enablers including him if you are on him since it means all of your tutors become haste. You still want some redundancy in case he eats a plow, but you don't need to hit the haste naturally anymore so it's very useful.
+Pia, Aether Ascetic/Concordant Crossroads - If you for some reason have no access to Shang-Chi, Master of Kung Fu, but can access this $40 package, this is another way to tutor up a haste enabler. Depending on who you're playing against, this can be a bit dangerous I might not play it out proactively depending what decks your opponents are running.
+Shang-Chi, Master of Kung Fu/Concordant Crossroads/Thousand-Year Elixir - I'm mentioning these first two cards again because these three cards are notable for their property of granting haste through Null Rod or Collector Ouph, which can be super important for some decks if you want to reliably tutor these silver bullets up.
+Lavaspur Boots - Incredibly cheap and powerful, Skateboard is already in the list and this is card is just a small step up from skateboard since it's technically possible that the ward could come in handy.
+Swiftfoot Boots/Lightning Greaves - Just better than some of the haste enablers currently in, easy swaps right there.
+Spice:
+
+Surrak and Goreclaw - This card is so much worse than the other two tutorable haste enablers, but if you cannot run the others, it's still good enough so that you have a tutorable haste option. I was hoping the FDC reprint would tank the price since it's not a very powerful card, but it seems to have settled around the $5 mark at the time of writing, well out of the range for this deck.
+Additional Combo Pieces
+Additional Combo Lines
+I'm not fully sold on any other combo lines than those that are in the decks, but these are the ones I feel the best about.
+
+Ashaya, Soul of the Wild/Maze of Ith + Argothian Elder/Ley Weaver/Krosan Restorer - This is one of the highest card quality combos available to us, as each piece here is just a solid though maybe slightly substandard card.
+Ashaya, Soul of the Wild + Quirion Ranger/Scryb Ranger + Big Mana Dork - This is one of the most powerful generic combos in mono green, it's relatively efficient, and pretty easy to tutor for. The problem is that the deck just doesn't really have access to reliable dorks that tap for 2+ mana.
+Spice:
+
+Many of these combos are very weird, inefficient, or utilize weird synergies that ask you for a lot of build around. They aren't good for most decks, but can make for some fun build arounds.
+
+Benefactor's Draught/Vitalize/Mobilize + Land Animation - This group of cards work quite well as a back up plan to Shigeki's normal combos. Although they are a bit more difficult to find than other combo pieces, what they lose in consistency they make up in speed. There aren't powerful consistent tutors for them, but they can win the game regularly with far fewer lands in plan than regular lines require, making them much more lean than the Early Harvest and Rude Awakening lines that need far more lands in play. Effectively you only need 10 mana in play between your lands and creatures rather than 12 for Early Harvest among just your lands. These lines also work really well with Badgermole Cub since it further halvs the amount of lands required to make these lines work.
+Devoted Druid - This card has a lot of ways to make infinite mana, but they are either prohibitively expensive in mana cost (Haldir, Lórien Lieutenant, Elder of Laurels), or in price tag (Luxior, Giada's Gift), but Druid + Luxior is a solid option.
+Painter's Servant + Grindstone - This classic legacy combo doesn't get played too often in EDH, but works surprisingly well here. For 6 generic mana, it allows us to mill our whole deck. From there, there are lots of ways to win by channeling Shigeki, which can be made easier if you name black with the Painter's Servant so you can return Reap and use it to combo off instead of Shigeki since it's much more mana efficient than Shigeki's Channel. Getting there does cost another 6 mana after milling your library so this can definitely be challenging and quite mana intensive, but interesting to consider nonetheless. While Painter's Servant is obviously easy enough to tutor for given green's affinity for creature tutors, it does seem a bit more difficult to find the Grindstone half at first. However, there are actually several good tutors at our disposal including Tezzeret, Cruel Captain, Urza's Saga, and Inventors' Fair, the latter two of which can even be found off land tutors. Although this line is a pretty radical deviation from the current build I play, I think it's a very interesting avenue of play to explore.
+Radiant Lotus/Krark-Clan Ironworks - With lots of Myr Retriever effects available for easy tutoring, and Inventors' Fair being easily accessible in mono green, these can definitely generate infinite mana using Shigeki or just with their own lines and layer nicely with some of the other artifact shenanigans.
+The Eternity Elevator/Astral Cornucopia/Gaea's Cradle/Selvala, Heart of the Wilds + Malachite Talisman/Emerald Charm - There are lots of different As and Bs for this combo but essentially the idea is make a permanent that taps for a massive amout of mana, then untap it on each Shigeki iteration, as opposed to the approach where you make many permanents that tap for a small amount of mana and untap all of them like with Early Harvest lines.
+Waiting in the Weeds/Saproling Symbiosis/Spontaneous Generation/Chatterstorm + Ashnod's Altar/Phyrexian Altar/Earthcraft - Also lots of As and Bs here, idea if you make a ton of bodies off one spell and turn them all into mana off another to go mana positive, and make this sort of stormy/aristocratsy brew where you can go off with stuff like Aetherflux Reservoir or Fecundity.
+Lumra, Bellow of the Woods/Splendid Reclamation/Aftermath Analyst/Will of the Sultai - There are lots of different paths to execute these lines but the idea is you sacrifice all your lands, then return all of them, then convert that into making mana somehow, so with Shigeki you can use that to do this over and over the make infinite mana and landfall triggers depending on how you execute it. It is very common to play Shigeki as a land reanimation deck, but Shigeki puts surprisingly few lands into the graveyard since you have to hit two or more lands in the top four if you want to both put one into play and mill a land, but without a ton of external support I think these lines aren't amazing which is why they are included in this section. I would suggest taking a look at Mesmeric Orb, Midnight Tilling, Cache Grab, Icetill Explorer, and Perpetual Timepiece for decent self mill options. If you go explore yourself for more options you might be as surprised as me and find out how few good options green actually has for self self mill, which is part of the difficulty with these lines. They have a lot of power, but require many pieces to make work which makes it difficult to assemble these lines.
+Pili-Pala + Careful Cultivation - This line can enable wins as fast as turn 4, or even turn 3 with powerful fast mana. Unfortunately, Careful Cultivation is quite difficult to tutor in mono green making it a bit inconsistent. Additionally, I would be careful with Pili-Pala since a relatively obscure fact is that summoning sickness actually does affect untap abilities, which means you need to either have a haste enabler, or wait to untap with it.
+Big Mana Dork + Untapper - Theres lots of As and Bs here again, cards like Priest of Titania or Selvala, Heart of the Wilds combined with cards like Staff of Domination or Umbral Mantle. They are somewhat tutorable and have a decent amount of redundancy, the main problem is just the fact that many of these dorks require a lot of set up since they tap for mana equal to someting. So Priest of Titania means we would really have to have a lot of elves to make it work. Additionally, if we don't already have haste enablers, your opponents need to let you untap with them in order for you to actually send your win attempt, which definitely starts to eat away at one of the major strengths of this deck, its resiliency to interaction.
+Other Regrowths
+Since most Regrowth effects are extremely budget friendly, we do already have a majority of the best options, but here are a few more that are quite good.
+
+Bala Ged Recovery - Only marginally worse than regular Regrowth, and strictly better than another card we play, Recollect, it's an exceptional card.
+Reap - This card can be incredible or terrible depending on the pod, so it's definitely a card where it's best to know who you are up against before playing it, however, it is essentially a better Shigeki channel and can make combo lines come out dramatically faster than normal if you get lucky, allowing you to combo off with as little as 6-8 lands.
+Tutors
+Traverse the Ulvenwald/Analyze the Pollen are two amazing creature tutors, but still, we really only have those two for really efficient top notch options. More tutors to more consistently find Llanowar Druid would be very useful in this deck. A nice benefit many of these offer with Keeper of Progenitus is they effectively become six mana ramp, so keep in mind there is some ability to cut back in that department if you choose to run those cards togethor.
+
+Summoner's Pact - Arguably one of the best tutors to add, it can be cast multiple times in a single turn for free, which is absurdly powerful.
+Chord of Calling - Due to low numbers of creature for convoking purposes, this card may be less powerful than it is in other lists, but the ability to tutor a creature to field at instant speed is super powerful, and can lead to some surprise win attempts over top of other people.
+Archdruid's Charm - An unbelievably powerful and versatile card, an instant speed card that does essentially everything, tutoring creature, exiling artifacts and enchantments, and killing creatures here and there when we actually have the creatures ourselves to use. What more could you ask of a card?
+Finale of Devastation - An efficient tutor that can also be a kill outlet.
+Green Sun's Zenith - When combined with Dryad Arbor and Keeper of Progenitus, this is effectively both sides of our ramp curve and a tutor for win cons. Unfortunately, it has the downside of reshuffling itself, but I believe it is still worth including.
+Invasion of Ikoria - Powerful and versatile like most other tutors, but unlike many other options it doesn't offer repeatability through Shigeki, or much other gravy on top of the tutoring.
+Nature's Rhythm - Granting the ability to tutor twice without having to rebuy it off Shigeki is essentially an instant win in a can.
+Uncage the Menagerie/Shared Summons - This pair of tutors can both card can tutor up Llanowar Druid and Shang-Chi, Master of Kung Fu at the same time which is very very useful. I'm not confident that I would play them in a fully optimized to the nines budgetless version of the deck, but they are certainly worth considering and testing out.
+Spice:
+
+Wild Pair - I don't think this card is that good, but I'd be lying if I said the possibility to build out a toolbox around Shigeki's ability to repeatedly tutor 4s wasn't at least intriguing. Here is a list of cards that you can find off Wild Pair with Shigeki. The main one that we currently can tutor is Keeper of Progenitus, but other than that, you would definitely have to warp the deck to accomodate this silly idea. Another powerful hit off this one it Dosan the Falling Leaf, but I'm afraid that one is quite far out of budget for my list.
+Survival of the Fittest - With a more creature heavy build, this is great, our low creature count makes it a bit tough but Shigeki can keep rebuying fodder for it, which could make for a really cool engine/toolbox to quickly take over a game.
+Weird Harvest - Being able to tutor up all your combo pieces at once is pretty dope, but it comes with the problem that if anyone is running something like Solitude or Subtlety you are gonna need a way to make sure they can't stop you.
+Natural Order - If you can build out a small package for this card, and use it to get an early Nyxbloom Ancient, it can be very powerful. However, I think it is overkill and playing just Keeper of Progenitus is a better game plan.
+Worldly Tutor - Very efficient mana wise, a clearly powerful card. However, tutoring to the top makes it a slightly awkward, meaning if you draw it on a turn you had enough mana to win but cannot draw a card, you might not be able to win for another turn rotation.
+Sylvan Tutor - Not quite Worldly Tutor, being a sorcery makes it a lot more visible but still, a single mana is pretty sweet.
+Formidable Speaker - This card very powerful in general, but the fact the untap ability doesn't matter that much is a real drawback for this deck, so it's hard to justify playing over other tutors. In addition to that, the fact that you can't Regrowth is back to your hand to get a second tutor back to back and you have to instead wait for it to die is a real downside.
+[Spice] The Colorless Splash
+Some important considerations if you're interested in splashing for colorless are the fact that you require two colorless pips for each of these, which might be a slight struggle normally. For this reason I'd recommend running two copies of Wastes so that you can tutor them up with basic land tutors whenever you end up not having colorless pips in your opener. This can mess with Llanowar Druid a little bit, so be wary of maintaining a solid Forest count for that reason.
+
+Kozilek's Command - This card is a super versatile piece of removal, graveyard hate, card draw, and even a ramp piece if you need some extra ramp to set up your combo for a later turn. I've played this in other variants of Shigeki I've played and it is an absolutely all star in the slower, grindier Shigeki lists that aren't here to combo off as soon as possible. Having unconditional creature removal without running that many creatures yourself in green is a tough task but very useful. Additionally, the ability to just pour your mana into a huge scry bomb can really get you seeing more combo pieces, which is definitely one of the bigger struggles for this deck.
+Eldrazi Confluence - This is a super solid piece of creature removal, although a little more narrow than Kozilek's Command; Eldrazi Confluence can potentially get 3+ creatures for just one card. The reason it's not just 3 is you could use it on a potential attacking creature to boost its power and make two of your opponents' creatures trade rather than bounce. The other two modes are significantly less useful on this card, but the ability to make a chump blocker, or to perhaps flicker Shigeki to maybe get rid of something like Darksteel Mutation definitely could come in handy.
+Selective Obliteration - I haven't played this card myself but I've heard good things from people who have, it reads solidly but I'm not fully confident as it will often leave other players with a solid chunk of their permanents left, and in addition to this looping it isn't especially useful. However, it can consistently get rid of multicolored commanders that your opponents control, which is definitely worth something.
+Notable Exclusions
+This section includes explanations for why certain cards have been excluded from the list. This includes mostly of cards or groups of cards that were never included in the list but I have seen people play or are heavily reccomended on EDHRec..
+
+Keep in mind that these ratings are based on my experience and evaluations based on this list. Some number of these cards may be all star inclusions in other lists and have reasons they may be good, but those reasons aren't present in this list.
+
+Ramp Exclusions
+Splendid Reclamation & Co. - Cards that reanimate all the lands in our graveyard at a surface level appear to be solid inclusions, but mathematically aren't very good once you start looking closer at the math. On the surface, it's easy to see this is a deck that puts a ton of cards in the graveyard, however, there isn't a ton of mill outside of what Shigeki on his own provides. This means that in an average game, for every 4 cards milled, 1 land will be taken out so at least 2 lands will need to be put in the graveyard as a baseline. With the current number of 40 face up lands, the chances of doing this are only about 53%, which sounds high but that is spread out across several Shigeki flips. So for us to flip at least 3 lands into the graveyard, an amount I require in order to even establish an argument for playability over an average Explosive Vegetation variant, an average of about 5-6 Shigeki flips have to happen, which is a point in the game that I really feel we don't need much more ramp. To top this all off, unlike other ramp spells, these Reclamation effects can't actually be looped which is a major downside compared to traditional land tutor effects. This all isn't even considering the fact that as the deck gets thinned out of lands by land tutors, these odds only decrease which leads to a poor average performance by these cards.
+Cultivate/Kodama's Reach - Although it is possible to run a more three mana ramp oriented Shigeki list, these cards just aren't that good here. They don't line up with the curve that we are going for, which is extremely important to consider any time you are adding ramp to any deck. The one mana ramp track is much faster with Shigeki, even still, I see them played extremely heavily, so I think it is worth a shout as to why they really should be disregarded for most lists.
+Arboreal Grazer/Sakura-Tribe Scout/Skyshroud Ranger/Krosan Wayfarer/Elvish Pioneer - Although the ability to play an additional land is nice, this deck doesn't really have the card advantage or speed to keep up that tempo you gain at the cost of card advantage. They might be better in a more dedicated lands deck, but here they aren't great.
+Explosive Vegetation & Co. - Similar to the problems Cultivate/Kodama's Reach face, these cards just don't fit into the curve very well and there's just little reason to play them over the abundance of options that fit more smoothly into the deck's gameplan.
+Interaction Exclusions
+Ezuri's Predation/Nevinyrral's Disk/Perilous Vault/Boompile - Although looping sweepers is undoubtedly a very powerful play pattern, each of these has significant enough drawbacks that I struggle to justify their inclusion. Oblivion Stone at the time of writing is the only sweeper that remains because it reliabley gets rid of everything immediately.
+You Find a Cursed Idol - A middling removal spell that has an additional kill outlet included with the venture into a dungeon mechanic. While a decent option in theory, in practice this deck already has enough interaction spells to not need to play a sorcery speed Naturalize.
+Reclamation Sage - Sort of the same theory as the explanation on why Eternal Witness is no good here, it is a staple EDH card but instants and sorceries are just so much better in this list. Something like Haywire Mite that at least kills itself too might be a decent inclusion since it can be recurred, and Gemrazer has been included in the past, but currently Voracious Varmint is the creature of choice since it's very budget friendly.
+Rampage of the Clans - This card is a really efficiently costed sweeper but it runs massive risks against any more heavy artifact/enchantment deck of just getting murdered by 3/3s.
+Hurricane/Borrowing the East Wind/Squall Line/other player burn - Outside of very specific flier heavy metas, these cards have exceptionally low card quality and I would not recommend playing them. We already have many higher quality lines as listed in this primer.
+Fog & Co. - While this deck used to be slow and grindy, over time it has evolved into a cutthroat turbo style deck that seeks to race it's opponents and tries to get away with as little interaction as it can so it can have as much focus on the combo pieces as possible. Spore Frog can be tutored up which is why it still remains, giving you the ability to tutor up a Fog effect in a pinch but taking up as little deck space as possible.
+Ominous Cemetery - Previously in as a way to ensure any only land tutors could grab a piece of creature removal, this card is no longer necessary as there are no such cards in the list anymore. Due to this, it's been cut in order to allocate budget elsewhere.
+Gemrazer - Mutate has a really fun interaction with Shigeki, being able to bounce over and over to repeatedly blow stuff up. However, this capability wasn't being leveraged enough to justify it over cheaper options, and the overall awkwardness of playing it when Shigeki wasn't out made it at times more annoying to recur than creatures that killed themselves instead. Still though, Shigeki has some very cool potential as a mutate commander, especially if they end up revisiting mutate as a mechanic and giving it more than just a handful of toys to play with.
+Recursion Exclusions
+Eternal Witness/Timeless Witness - These are genuinely quite bad for most Shigeki lists and are heavily overplayed (with Eternal Witness showing up in around 50% of Shigeki lists according to EDHRec). These cards are worse than Regrowth effects due to not being able to loop back and forth with Shigeki. Although I don't think most Shigeki variants should play them, they do have a home in some lists that have heavier creature synergies such as already including sacrifice outlets, and cards like Springheart Nantuko that synergize heavily, in addition to that, I could see decks with a heavier tutor suite wanting a single copy of this effect to be able to tutor up when you have some amount of a combo push but no Regrowth effect in hand so that we could return a card from the bin without having to use Shigeki's expensive Channeling. I've only felt the desire to have this a scarce few times when playing this deck, but my suspicion is that the rare times I wish I could find a Regrowth effect off my tutors would be vastly overshadowed by having to draw one of these effects. If we had access to blue we could have a card like Colossal Skyturtle which would genuinely be an excellent addition to the deck, being a tutorable, uncounterable, instant speed, Regrowth that can return anything from the bin and double as a bounce spell, but unfortunately we don't have access to that card.
+Rofellos's Gift - Admittedly I haven't tested this one out so I could be overlooking it but here's my thought process, being at sorcery speed and only returning an enchantment makes this card super narrow, and in addition to that, there are situations in which we won't have green cards in our hand, admittedly that's quite rare though.
+Genesis - This card doesn't allow us to combo off like other Regrowths would, and is therefore excluded from this list. It's a popular Shigeki card because many decks aren't planning to go as hard on comboing out as we are and want to play more creature based value plays which would make this card shine.
+Riftsweeper - This card is often included in combo decks that are built around certain cards but is almost never good anywhere. It's an exceptionally rare occasion where it might be useful for a deck, for example, Rocco, Cabaretti Caterer decks with secret commanders where it is both a useful tool, available on demand, and allows it to be reaccessed easily. On the contrary, Riftsweeper does nothing useful for this deck. Exiled combo pieces are not a problem because we have enough redundancy that it will almost never become an issue. Furthermore, combo outlets are so abundant and easy to find that again, this will essentially never be a problem. On top of that, shuffling it back into library still leaves the card largely inaccessible unless it's a creature or land we can tutor for, and even on those fronts, it's just so much more work than trying to go find a different combo piece instead of tutoring this card up, then tutoring a second time to get the card back.
+Combo Lines/Pieces Exclusions
+Cradle Clearcutter/Voltaic Construct - These were previously in the list but have been since cut. They are a solid combo, but having to untap with Cradle Clearcutter due to summoning sickness can be a painful downside against more experienced players who know what to expect with this combo. Additionally, the rising price of Voltaic Construct back when this was cut from the deck made this mediocre combo increasingly difficult to justify playing.
+Mindslaver - While it has a high ceiling, I fear it has a low floor that I'm not willing to risk. It's pretty badass but honestly it's just so slow that I don't see any good reason to play it. In addition to this, it requires around 20 mana to loop for even a single opponent, which makes it a bit unwieldy. I haven't extensively tested this card in this list, but I've played it plenty in other decks, enough to know that it's just too clunky for this deck.
+Vitalize/Mobilize + Kamahl's Will/Ambush Commander/Rude Awakening Combo - This was a very lean combo that could be done in this list that was included for a long time. However, Vitalize/Mobilize have each creeped up to significantly over a dollar at the time of writing and it is no longer making any sense to support these lines taking up nearly a full $3 of the list. Furthermore, it just degraded the card quality of the deck when I could've been focusing more heavily on Llanowar Druid, which is much easier.
+Uncage the Menagerie - This is just one of the more clunky tutors available, and while that wouldn't on its own be too mcuh of an issue, that combined with being on the higher end of prices in this deck makes it difficult to slot in cleanly.
+Magus of the Order - This card is just too much mana to really feel worth it in my opinion. It's clunky and requires a haste enabler to play if you don't want to risk it getting removed, and requires you to sacrifice another creature, which while usually reliable, can absolutely be something you might not have access to at a given moment.
+Cycling lands - Although there has been points where there has been at least one land with cycling in the list, the cost to the budget is just a bit more than I'm willing to pay, especially when trying to budget in some individually more powerful cards that really make the deck tick. They are nice infinite mana outlets, but beyond that I don't find myself cycling them too often, and many of them are tapped lands. Tapped lands can be deceptively harmful in the early game due to the fact that we are trying to follow a semi-consistent curve that they could easily mess up. Furthermore, it's exceptionally rare that there isn't another card to loop in my graveyard or hand, which makes them often more detrimental than useful. They also just aren't really worth it because they aren't Forests for their combo, so the marginal cost is very significant.
+Trenchpost - This card is just very replacable, it was nice to be able to integrate the ability to have a kill outlet into the mana base, but it eats up too much budget to be worth it, and isn't a Forest so it's hard to justify playing it.
+Card Advantage/Self Mill Exclusions
+Tireless Tracker/Lifecrafter's Bestiary/Harmonize/Elvish Archivist - These slow, value heavy engines are dope for lower powered versions of Shigeki, but really just don't compare to the sheer efficiency of the many Mulch effects We have access to.
+Golgari Grave-Troll - Although those six mills look juicy, without a consistent discard outlet it seems quite bad to draw it naturally and beyond that first mill it just sits dead in hand.
+Mariposa Military Base - This card is really quite solid, as it mills a couple of cards for nearly free. Unfortunately, this card was taken out due to budget concerns as I tightened up the manabase to retain its toolbox versatility while not wasting any unnecessary budget, and again, not being a Forest is a significant downside.
+Tato Farmer - When this card was initially added, it ran me only about $0.15, but its price increased significantly over time. This card performed excellently, but has lost a lot of points as this deck increased in speed, making its ability to mill an insane number of cards much more limited than it once was. There's both less time in the games we win, and we don't have nearly as many big chunky ramp pieces as we used to that enabled us to easily get up to ten rad counters per turn with ease.
+Defensive Card Exclusions
+Fecund Greenshell/Territory Culler/Other big reach creatures - I used to include at least a couple of options to tutor up and set up my defenses, but as I've improved the deck it's been much less important to have access to these options as in the games we are winning, combat based decks feel completely non competitive, and Spore Frog shores up the weaknesses well enough that I don't need to play more clunky cards.
+Mystifying Maze/Labyrinth of Skophos - These cards ate up budget, weren't Forests, and ultimately were just too clunky to justify playing. They've been in and out of the list in the past, but the deck definitely doesn't need these cards anymore.
+Fruition - I've seen this card included a suprising amount in other Shigeki lists, but it really doesn't offer anything more than just life gain. It won't save you from any commander damage, or non life total based win conditions, and honestly it doesn't provide enough life gain that it really puts you out of range of most combat based decks anyway. Depsite it's efficiency, it's very monofunctional and not particularly impressive. An efficient version of a bad effect is still a bad effect. It doesn't push you towards victory, it simply makes you not die for a bit longer. If you find yourself pressured on life total frequently, I would look elsewhere for better defensive options.
+Elephant Grass - The Grass used to be an iconic staple pet card of this list, but unfortunately has increased in price to unjustifiable levels. It was a great defensive card that outright neuters a surprisingly high number of decks, but realistically nowadays this deck can just race the decks that it used to need this against.
+How to Beat Shigeki (And what cards you should look out for)
+Shigeki is a commander that many traditional bracket 3 creature piles really struggle to deal with. The typical removal and board wipes that a vast majority of decks run don't impact this deck most of the time. This section is dedicated to showing off the weaknesses of the deck, including how to interact with Shigeki if your opponent is playing it, or what cards to look out for and make sure to get rid of if you are playing Shigeki.
+
+An endless stream of removal (sometimes)
+While countering or killing Shigeki once or twice can slow down the deck a turn, it isn't generally the correct move and won't meaningfully slow down this deck. Especially if there are haste enablers or your only using destroy based removal, it often does little to nothing to slow down the deck. If you can remove him every turn for 4-5+ turns it can happen, though it's very rare people have this much removal and very rare that it keeps being the right play to keep Shigeki knocked out instead of worrying about the other players who are being let loose. Iif you have the ability to pile up stun counters and tap down Shigeki, or otherwise keep him off the board in the early game through an Oubliette or a Darksteel Mutation, the deck really starts to squirm. We can still break these sorts of locks if we manage to get the Shigeki into the graveyard or remove these pieces, but it really does present a significant challenge for the deck to overcome.
+
+Stax - Limiting Number of Spell Casts
+In general, this deck has to cast an arbitrarily large number of cards to actually close out the game. This means that any card that limits the number of cards we can cast can meaningfully stax us out until we find removal. Cards like Rule of Law will come to mind of course, but this also applies to less obvious taxes like lifeloss from Liesa, Shroud of Dusk or Rug of Smothering which prevent us from meaningfully comboing off without additional help from life gain sources which requires significant additional set up.
+
+Although these are useful, things that won't help stomp out our deck are cards like Sphere of Resistance or Trinisphere that offer a flat, but payable, fee. They may slow us down by a hair but at the end of the day they aren't going to meaningfully break up the deck like other stax pieces will.
+
+It is important to remember though, stax has to be followed up by pressure. This deck won't lose to a lone Rule of Law as it is built responsibly and can break free if it's left unpressured.
+
+Graveyard Hate
+It's fairly obvious but graveyard hate can be a struggle when playing this deck, especially cards like Dauthi Voidwalker or Rest in Piece which offer not a moment in the graveyard for us to do something about. These cards are extremely oppressive towards this deck and priority #1 to get rid of. However, it is important to note that Shigeki can still put in lands through these cards, so even though you run the risk of exiling important pieces, you can still do a bit of ramp through them if you accept that risk. However, exiling cards isn't too dangerous in low to medium quantities because there is plenty of redundancy in the deck, there are multiple win cons and combo pieces so exiling just one isn't the end of the world.
+
+One time graveyard hate can be a bit of a nuissance in the mid game, especially if you needed a haste enabler or combo piece to recover from the graveyard, but usually don't particularly worry us as we can always rebuild and find more of them.
+
+Slower graveyard hate however, may look effective, and it can be in slowing the deck down, but we can absolutely win through cards like Ghost Vaccuum, Pharika, God of Affliction, or even a Thraben Charm if you are attempting to combo off with them in mind. As long as you play smartly, certain combos such as Early Harvest lines can go over top of their graveyard hate, even if they know what you are trying to do. To do this, you also need instant speed Regrowth and an instant speed payoff, but it has happened before that I could go over top of the interaction. For example, on my end step, the Pharika, God of Affliction player tapped out, to which I responded by using Early Harvest to make infinite mana over top and win the game in the end step at instant speed. Even if the activations of these types of effects are still up, with enough mana and multiple Regrowths we can simply return Shigeki to hand over top of their interaction in response. This isn't super common but it is something to be aware of as it's a great way to be able to break out of seemingly impossible situations.
+
+Key Card Interaction
+This section is for important interaction that are important to understand to play this deck correctly. They include some miscellaneous facts about individual cards, their playpatterns, or how a single card that interacts with Shigeki in a special way. These interactions are highly likely to come up in a game where the mentioned cards are played.
+
+Celestial Reunion
+It's not immediately obvious, but Celestial Reunion is actually highly likely to behold two creatures, since Shigeki himself is a druid and almost every mana dork is a druid, it is quite easy to do this. Additionally, a large part of the mulligain strategy involves mulligaining to 1 mana ramp, many of which are druids.
+
+Off Celestial Reunion on Druid we can find two of the most key cards in the deck:
+
+Keeper of Progenitus
+Llanowar Druid
+Legendary Cards
+At time of writing, this list contains only a single legendary card other than Shigeki, Lizard, Connors's Curse, however if you plan on adding any more, or any get added in the future, remember that you cannot return them directly using Shigeki's channel ability. However, if you wish to return them, you can instead use Shigeki to return two Regrowths, then use one to return Shigeki and the other to return the legendary card to hand.
+
+Keeper of Progenitus
+This card looks like a very juicy value play, and although it is listed as a piece of big ramp, this categorization can be slightly decieving. In reality, this card is very scary, and can propel you towards a win extremely rapidly, which is why I would advise playing this card in a way more akin to a High Tide, casting it on the actual winning turn or tutoring for it on a winning turn to enable wins with just 5 or 6 lands rather than the normal 9-10 or even more. Furthermore, it allows these regular 10-15 land combo attempts be much more highly protected.
+
+X=1 Channeling
+This refers the group of Regrowth effects that come with benefits, namely, Grapple with the Past, Say its Name, and True Ancestry. The cards can be looped back and forth with Shigeki channeling for just X=1, returning them, then they can return Shigeki. This allows you to repeatedly mill cards or make clues, and while slow, it can act as a value play in situations where you might not want to leave Shigeki on board due to removal concerns, or if you have found yourself in a game with a ton of mana but not many haste enablers or other good mana sinks.
+
+Command Zone Channeling
+Command Zone Channeling (CZC) refers to the play pattern in which we channel our Shigeki and immediately send it back to the command zone rather than attempt to buy back a Regrowth effect to return him to our hand normally.
+
+In certain situations, particularly when there is interaction at the table (though not exclusively), it can be correct to send Shigeki back to the command zone, and recognizing when this is the correct decision is a vital skill, as it can often allow you to win in a situation where you otherwise could not. It is most important when you are starting to channel Shigeki on a board where you already have a lot of tapped mana, and getting that first untap could be incredibly important. It can also be very important when using lines that utilize the power of Keeper of Progenitus.
+
+For example, I will propose the following scenario to show why this ability might be useful.
+
+On the battlefield we have 8 untapped Forests, and a Ring of Valkas.
+In our hand we have Shigeki and Keeper of Progenitus.
+In our graveyard we have Early Harvest, True Ancestry.
+We have played our land for turn.
+Shigeki has only been cast from the command zone once this game.
+From this position, without CZC, we could not win. Let's see what would happen if we tried to:
+
+We have two possible cases as our first action here; firstly, we could play Keeper of Progenitus, tapping 4 Forests, which would leave us with 4 untapped Forests, or 8 green mana, but that would mean that if we channeled Shigeki for X=2, we would not be able to cast our Early Harvest and continue the loop.
+In that case, we could try Channeling Shigeki for X=2, returning Early Harvest and True Ancestry, tapping 6 Forests to do so. However, then we only have 2 green mana remaining and couldn't cast our Early Harvest.
+And of course, we can't channel Shigeki for X=1 and leave him in the graveyard since that would either leave him abandoned there if we get Early Harvest, leaving us unable to combo, or return True Ancestry which of course wouldn't give us an untapper, so we couldn't do that either.
+Now that we can see winning with ordinary lines is impossible, let's re-examine this scenario while taking advantage of CZC.
+
+Cast Keeper of Progenitus, tapping and 4 untapped Forests
+Channel Shigeki, X=1, targeting Early Harvest, tapping 2 Forests. Immediately send Shigeki to the command zone.
+Tap our 2 untapped Forests to cast Early Harvest to untap our 8 Forests, floating .
+Tap 2 Forests to cast Shigeki from the command zone, still floating .
+Using the floating  to equip the Ring of Valkas to Shigeki.
+Tap one Forest to activate Shigeki, returning it to hand (assume the worst possible outcome here, i.e., no lands were milled and no Regrowths were milled either).
+Channel Shigeki, X=2, returning Early Harvest and True Ancestry by tapping 3 Forests, leaving 2 more untapped.
+Cast Early Harvest, Untapping our 8 Forests.
+Cast True Ancestry to return Shigeki to hand.
+Repeat the last 3 steps for infinite mana and clues.
+This is definitely one of the more advanced topics in this primer, as it requires significant lookahead skills to execute and recognize when lines require CZC. It isn't technically critical to piloting the deck, but there are a significant number of games that CZC will allow you to win at all or win one or more turns ahead of schedule. It can also be extremely useful for going for protected lines, as it can play around potential interaction if you don't expect your Regrowth to resolve and you only have a single one.
+
+Another key part of CZC that might not be immediately obvious if your understanding of the rules isn't rock solid is the fact that the second you declare Shigeki's Channel ability, you have to choose whether or not you are sending him to the command zone. This means you can't wait to see if the Channel will resolve or use any of the spells you get off the Channel before you make the decision, as state-based actions are responsible for checking when commanders hit the graveyard, and state-based actions are checked before any player receives priority, meaning nobody has a window to do anything before you have to make that decision.
+
+Niche/Corner Case Interactions
+This section is dedicated to more specific interactions that may come up in game. Small tidbits of knowledge that likely won't be vital to understanding the deck, and don't cleanly fit in somewhere else in the primer.
+
+Planechase
+If you happen to be playing a game of plane chase, hilariously, with infinite mana we can roll the planar die an infinite number of times. Depending on the configuration of the planar deck it is possible for this to successfully kill people. Although very rare that we need to, it has come up at least once for me so I think it's worth mentioning just because of how silly it is. I won't go through all of them here, but essentially you can get around the downside of most planes with other tools in the deck.
+
+Double Regrowth
+Using Shigeki + Regrowth effect Llanowar Druid + Season of Renewal/Peerlesss Recycling can allow the deck to combo off much more quickly than usual. With peerless recycling, only 7 mana among your forests are required to combo off, since you don't need to go mana positive because of the gift a card just killing people without infinite mana. Additionally, Season of Renewal requires only 9 mana among your forests to combo off.
+
+Keeper of Progenitus Rituals
+If you sequence Keeper of Progenitus before your untapped ramp such as Harrow or Primal Growth, then it turns these spells mana positive. If you have Nature's Lore/Three Visits/Skyshroud Claim in your list it makes them mana neutral. Although you should of course still play these out on earlier turns if you can, the fact that they are mana positive or neutral means they can enable wins in really tight resource situations where you couldn't otherwise do so.
+
+Changelog
+This section is for documenting changes to this list. Changes should have explanations, but not all will since this log was added quite a while after some of these changes happened.
+
+11/7/26
+Adds:
+
+Flare of Cultivation
+
+Primal Growth
+
+Fyndhorn Elves
+
+The Huntsman's Redemption
+
+Kenrith's Transformation
+
+Demolition Field
+
+Regrowth
+
+Call Damage Control
+
+Cloak of the Bat
+
+Something Worth Saving
+
+Cuts:
+
+Market Festival
+
+Dawn's Reflection
+
+Explore
+
+Primal Command
+
+Shared Summons
+
+Transmogrifying Wand
+
+Tectonic Edge
+
+Nature's Spiral
+
+Evolution Charm
+
+Ulvenwald Oddity
+
+Notes:
+
+So it's been a couple months, I've still been tweaking and playing this deck but there's been a combination of factors that have made it hard for me to update the deck. Hopefully the next one will be sooner, but I can't make any promises.
+
+This update has a number of changes, most notably that I've decided to up the budget from $20 to $25. Although making a $20 version is still very much doable, I felt that the removal of Keeper of Progenitus for a higher cmc mana doubler was too big of a departure for me and changed how the deck played too much.
+
+Firstly, let's talk aboutg how the ramp package is changing. Explore, Market Festival, and Dawn's Reflection are both being cut for Primal Growth, Flare of Cultivation, and Fyndhorn Elves. Big thanks to sadie on the Shigeki discord for her suggestion of Primal Growth, despite initially being skeptical of it, I have found it to be quite good. Although the old ramp cards are fine, their swaps feel much better as they are free, or close to free on combo turns which can really make some lines a lot cleaner. Despite the somewhat small number of creatures, sacrificing one isn't too hard since we frequently have dorks on board due to mulligaining aggressively for them. This essentially lets you turn your non combo mana into combo mana much more easily. And of course Fyndhorn Elves is obviously very good since it's just another Llanowar Elves. Its reprint in Foundations Commandver has dropped down to being relatively affordable again after Lorwyn Eclipsed spiked it. On launch it fell all the way to $0.86, though it currently sits at about $1.20, so just about in range of acceptable.
+
+Next up, let's discuss how the tutor package is changing. Primal Command has always been a subpar option that had solid utility stapled to it, but it has felt like its place was mostly due to requiring a density of options rather than being any good on its own. The other cut in this area was Shared Summons, which don't get me wrong has been excellent, but is just being removed due to being a pretty expensive card in the deck and wanting to make room for other stuff.
+
+To make up for it, I'm adding The Huntsman's Redemption, a tutor I've had my eye on for a while but hadn't pulled the trigger on until recently. Having that effectively suspend 1 can be frustrating but it's quite efficient on mana cost and if you play your cards right can be super nice. The of course other major downside is you can't effectively Regrowth it back to hand and tutor again immediately like you can with some other tutors.
+
+Next up I'm swapping Transmogrifying Wand out for Kenrith's Transformation. Transmogrifying Wand is actually quite solid and I have been decently happy with it, but the sorcery speed activation felt like it held the card back, and the lack of mana efficiency was a significant challenge for it to overcome. With Kenrith's Transformation recently getting a reprint it got cheap enough to easily play here, at least for now. It's much more efficient on mana and cantrips, making it a great answer for problematic commanders.
+
+Continuing with interaction, I've also swapped Tectonic Edge for Demolition Field. Some sort of swap here happens every couple of months because the cheapest land removal land just tends to swap around every so often, and Demolition Field is cheaper now. I do think this is overall beneficial though because Demolition Field can effectively turn itself into a forest with its activation, making its oppurtunity cost of harming the amount of combo mana you have access to a bit less harsh.
+
+Next up, in terms of recursion I am swapping Evolution Charm and Nature's Spiral out for Regrowth and Call Damage Control. The budget increase now allowing it to be inclusive of Regrowth makes it an obvious choice as it is arguably one of the best in class options and can get back any of the combo pieces. Call Damage Control is one of the best Regrowth effects they have printed in years, with that double targetting making Llanowar Druid lines be even more efficient than before.
+
+Ulvenwald Oddity in my opinion has long been a frustrating include in the deck. It's bad, no doubt about it, but I've previously really appreciated just having the option in my back pocket to be able to tutor up a haste enabler if I really needed one bad. However, I felt that I was drawing it and feeling it's downsides far more often than I would end up tutoring it up, so I just switched it out for the next reasonably cheap haste enabler Cloak of the Bat. Cloak of the Bat is the worst haste enabler in the deck now, but it gets the job done when it needs to and it's so much worse than the rest like Ulvenwald Oddity is.
+
+Finally, Something Worth Saving is a strictly better Midnight Tilling, and that card is great so this is a super easy include. One more of that effect helps make up for goiong down a tutor in my opinion.
+
+5/13/26
+Adds:
+
+Nature's Spiral
+Voracious Varmint
+Harrow
+Town Greeter
+Explore
+Celestial Reunion
+Cuts:
+
+Wildwood Rebirth
+Nissa's Renewal
+Gemrazer
+Verdant Confluence
+Grow from the Ashes
+Pull Through the Weft
+Notes:
+
+These changes further the goal of cutting down on thicker ramp pieces for a more smoothly integrated ramp selection that can be woven alongside a turn 4 Shigeki spin, or self milling in that slot.
+
+Wildwood Rebirth was swapped out for Nature's Spiral since I felt myself needing to be able to recur haste enablers more often from the bin.
+
+Gemrazer was swapping in for the much cheaper Voracious Varmint since it saves a nice $0.30 at time of writing. Both are similarly recurrable, just one requires using Regrowths while the other requires you to sometimes have Shigeki out at awkward times.
+
+Nissa's Renewal and Verdant Confluence were both cut for very similar reasons, they are both just too big and clunky. The tempo loss of tapping out turn 6 for a big ramp spell instead of doing a Shigeki spin and milling 4 cards alongisde a Mulch effect to mill 4 more or another piece of ramp just didn't feel like the correct play.
+
+Grow from the Ashes is another big ramp spell, but this one has the option to be woven in on turn 4 so it's a little better than the other two previously mentioned. Still though, I've opted for more efficient and low to the ground options in its place.
+
+Pull Throughn the Weft is the final piece of big ramp here, but this one came with a double Regrowth stapled to it so if any will return I think this is the most likely. It makes Llanowar Druid lines quite a bit easier, but it's also just a bit clunkier than other options.
+
+Harrow and Explore were both added since they are very lean and can be played alonside a Shigeki spin, which is very convinient, or played alongside a turn 2 Shigeki.
+
+Celestial Reunion has finally come into reasonable budget range and is a hosue in this deck. It's a bit narrow, but very efficient, allowing us to tutor for Llanowar Druid and Keeper of Progenitus more easily.
+
+Overall these changes have felt solid in testing, but the biggest thing I have noticed is the occasional game where I'm slowing down because I'm not going big enough to cast Primal Commands or Ulvenwald Oddities as easily anymore, so these may be swapped out in the future for more haste enablers to offer more reliable access to these.
+
+4/26/26
+Adds:
+
+Market Festival/Dawn's Reflection
+Midnight Tilling/Mulch/Satyr Wayfinder/Cache Grab
+Spore Frog
+Shriekhorn
+Wildwood Rebirth
+Tectonic Edge
+4x Forest
+Cuts:
+
+Krosan Restorer
+Regrowth
+Migratory Greathorn
+Blessed Respite
+Lull
+Wild Endeavor
+Perilous Vault
+Eye of Doom
+Tato Farmer
+Ominous Cemetery
+Volatile Fault
+Labyrinth of Skophos
+Trenchpost
+Eden, Seat of the Sanctum
+Notes:
+
+This is the largest update I've ever done to this primer, with a massive 14 swaps. Fundamentally, the primary goal of this update was to bring the deck back into budget. Recently the deck has risen to over $23, and this update brings it down to $20.37 as of 4/26/26.
+
+Despite the primary goal of the update being to cut back on budget, I do think it has improved the deck. Along with the update comes a significant philosophical change that I've been thinking about a lot, which has been shifting a bit away from 6 mana ramp. While the curve out of turn 1 ramp, turn 2 play Shigeki, turn 3 spin Shigeki, turn 4 6 mana ramp is powerful, it only has the capacity of ending the game on turn 5/6 quite rarely when we luck into an untapper off the only 4 mills that this play pattern provides. Furthermore, with the addition of Keeper of Progenitus in the last update, 6 mana ramp has increasingly felt like overkill. So the a secondary play pattern for turn 4 is now to spin Shigeki and cast a Mulch effect, meaning we get to mill 12 cards my turn 4 overall, vastly increasing the odds of finding an early win.
+
+With that in mind, I will now discuss individual changes:
+
+Krosan Restorer has been a staple of this list for a long time, but due to not contributing mana to the combo, I felt it would be a better use of our time to be casting another version of Mulch.
+
+Regrowth has again, been a staple of this list since its inception, but unfortunately is just a bit more expensive than other Regrowth effects available and I decided that it's relatively higher price tag just wasn't worth it.
+
+Migratory Greathorn is another cut that has been here since this list was first created. However, as this deck becomes faster and faster, this card's midrange potential becomse less and less relavent. Overall it's just clunky and not good enough.
+
+Blessed Respite and Lull have been another two cuts that have been in the list a lont time but honestly as the deck gets faster they have just been quite middling overall and I haven't missed in testing.
+
+Wild Endeavor is the most expensive of the 6 mana ramp package, and for that reason I felt I didn't want to keep it in.
+
+Perilous Vault has felt more and more dead as this deck has become faster over time and just isn't keeping up anymore. While Oblivion Stone can be similarly slow, the fact that you can loop it makes it effectively a lock on the game while Perilous Vault has to exile itself and can't be conviniently looped.
+
+Eye of Doom has been quite an iconic card in this list for a while, but unfortunately has just been outpaced. It's a fun card and surprisingly effective, but I feel that continuing to keep it in would be hard to justify.
+
+Tato Farmer has been an all star addition to the list for a while, but since it's addition has roughly trippled in price and I'm strugglin to justify keeping it in.
+
+Now, onto the utility lands. Many of these are great cards, but have significantly increased in price since their first addition to the list, so I'll just get that out of the way before I repeat myself too much. The price of nearly every one of these cards has doubled or tripled over the last few months, so while they initially contributed a minimal amount to the budget, they are now taking up enough space that it is worth getting rid of them.
+
+Ominous Cemetery is not really that useful since all the any land tutors in the deck can now also find creatures now that Titania's Command is no longer in the list. All our tutors can find Trickster's Elk or Lizard, Connors's Curse anyway.
+
+Volatile Fault is completely fine, but just became a little more expensive and so is no longer the cheapest option for what it does.
+
+Labyrinth of Skophos was a rarely utilized resouce, and while it certainly came in handy at times, it feels unnecessary.
+
+Trenchpost was a useful win con but ultimately replacable.
+
+Eden, Seat of the Sanctum was a great emergency panic button, but was so sparsely used that again, it just felt unnecessary.
+
+Market Festival and Dawn's Reflection are essentially the same card, and while they don't get doubled by Keeper of Progenitus like many other pieces of ramp, they weave themselves in really nicely on turn 4 as we can play them on an untapped land, followed up by activating Shigeki, allowing us to still ramp 3 mana and get 4 mills alongside it.
+
+Midnight Tilling/Mulch/Satyr Wayfinder/Cache Grab all serve essentially the same role, to weave in alongside a Shigeki spin on turn 4 and make finding combo pieces much faster.
+
+Spore Frog is an interesting one because it's not an instant sot you can't use it multiple times in a turn, but you can tutor it up. In my experience though, the fogs actually rarely get reused, so I think I've changed my mind a bit and I'm testing out this as a bit of slot compression. It's not come up much during testing, but I will continue to monitor it's performance as time goes on.
+
+Shriekhorn is another strange pick, but has performed quite well. Weaving it in alongside a turn 2 Shigeki feels quite nice, and it's a way to kill people in the endgame. While in theory, Codex Shredder can mill more cards over time, in practice, you don't get to play 7 turns of magic anyway usually by the time you play the Codex Shredder, or often don't play 7 turns of magic at all. The Regrowth stapled to it is similarly, nice, but almost never comes up given the fast that theres a high enough denisty of Regrowths that you can almost always find one.
+
+Tectonic Edge is now the only utility land I've kept in, as having tutorable form of land destruction is very valuable. Sometimes you need to snipe that Scavenger Grounds or Yavimya, Cradle of Growth.
+
+3/12/26
+Adds:
+
+Scavenging Ooze
+Keeper of Progenitus
+Overgrowth
+2x Forest
+Cuts:
+
+Mariposa Military Base
+Capital City
+Regal Behemoth
+Bane of Progress
+Ezuri's Predation
+Notes:
+
+Most of this update was in service of finding budget for the upgrade of Keeper of Progenitus over Regal Behemoth. This card is a significant upgrade, as it really doesn't die to removal in the same way you can remove Regal Behemoth if you respond to its ETB trigger to become the monarch, since Keeper of Progenitus has a static effect instead. This swap also enables much faster win attempts since the 2 extra mana you save from Keeper of Progenitus turn into 4 extra mana for a combo turn.
+
+Mariposa Military Base is a solid bit of self mill, but ultimately unnecessary and just eating up some budget that could easily be used elsewhere.
+
+Capital City provides an infinite mana outlet that's tutorable, but again, it's just eating up budget, and there are other mana outlets that can be found off the tutors in this deck; specifically, Ulvenwald Oddity gives infinite Shigeki spins.
+
+Bane of Progress was a nice option to have in the tutor bank but ultimately felt clunky time and time again. When it shined, it truly shined and completely saved me, but it felt like that was happening less often than just drawing it as a dead card that might blow up a mana rock or two for a whole 6 mana.
+
+Ezuri's Predation has performed very well, but it's simply a bit more expensive in the budget than I'm willing to allocate to it. It can be game winning at times, but I felt that becoming more proactive would be a better use of the budget.
+
+Scavenging Ooze is here to fill a hole in the tutor toolbox that I've been thinking about for a while, being graveyard hate. While I really wanted to find a more versatile option than Scavenging Ooze, it does still have a decent bit of usefulness when you don't need graveyard hate, as that blocking power and extra life boost are at least something.
+
+Overgrowth is a pretty sweet piece of ramp that I just overlooked earlier. It's really nice and easy to weave in on many turns of the game, which is very convenient.
+
+Finally, two more Forests are in to replace the other two utility lands that got removed.
+
+3/3/26
+Adds:
+
+Skateboard
+Cuts:
+
+Chariot of Victory
+Notes:
+
+Skateboard is a pretty clean upgrade to Chariot of Victory being cheaper pricewise and in its mana value.
+
+2/21/26
+Adds:
+
+Grow From the Ashes
+Bane of Progress
+Honored Hierarch
+Cuts:
+
+Wrenn and Seven
+Uncage the Menagerie
+Titania's Command
+Notes:
+
+In an attempt to bring this deck back down in budget, these three cuts were made. They are all really solid options but unforunately just are a bit too expensive to justify currently.
+
+The loss of Titania's Command definitely makes me want to look elsewhere for some more graveyard hate.
+
+The addition of the clunky tutors, while slowing down a lot of the decks better draws, has certainly upped the consistency of finding a tutor earlier quite high, so I'm not too upset cutting Uncage the Menagerie at this point.
+
+Wrenn and Seven will be sorely missed as it often was a game winning engine all on its own, but in an attempt to reduce the deck price it will be axed for now.
+
+While Fyndhorn Elves got axed before, I've realized that Honored Hierarch seems, at least in theory, quite solid. In casual EDH, it would be quite surprising to see all of your opponents play a creature by turn 2, so in theory it should be consistent enough to be playable.
+
+Since I am cutting some of the larger ramp spells, hopefully Grow From the Ashes can take up their mantle. This card has always one of the next best options after the ones already in the deck, since the lands come in untapped you can immediately activate or replay Shigeki off them again.
+
+Bane of Progress has already seen some testing and I have really liked it being an option to tutor for. It is sometimes a dead card but having the ability to tutor it makes it incredible to have on deck since sometimes it will be a game winning interaction piece.
+
+As far as some of the previous additions have been performing, notably Lizard, Connors's Curse and Tricker's Elk, they've been suprisingly incredible. It's not immediately apparent based on the decklist, the ability to have not one but two tutorable remove all abilities cards is back breaking to commander reliant decks. If you suspect someone can outvalue or outpace your deck and kill you before you can get a fog loop or something else going, then tutoring one of these can be life saving.
+
+2/8/26
+Adds:
+
+Lizard, Connors's Curse
+Trickster's Elk
+Ezuri's Predation
+Cuts:
+
+Haze of Pollen
+Kamahl's Will
+Fyndhorn Elves
+Notes:
+
+Haze of Pollen is our for now in favor of more creature removal.
+
+Kamahl's Will was kept in before as it was a decent removal spell, but without the Vitalize/Mobilize lines, there are just better options out there.
+
+With the release of ECL, Fyndhorn Elves seems to have spiked due to new elf players and synergies. At over $1.50, I will have to let go of it for now and hope it sees another reprint or its price falls to acceptable levels ones again.
+
+Coming in are Lizard, Connors's Curse and Trickster's Elk, which are two more Lignify style effects but tutorable. In testing they have felt very good, and I think I have over emphasized the necessity of repeatability in the removal suit. While repeatability is still very useful, having these options has just been incredibly valuable to me.
+
+Ezuri's Predation has come down a bit and is being tested again. More creature removal is solid, but with it not getting rid of larger creatures is slightly worrisome to me. The other half of this card is there is a small potential for this deck to actually win through combat damage, which I have never done before with this list.
+
+1/25/26
+Adds:
+
+Ulvenwald Oddity
+Shared Summons
+Uncage the Menagerie
+Wrenn and Seven
+Volatile Fault
+Primal Command
+Cuts:
+
+Demolition Field
+Mobilize
+Vitalize
+Ambush Commander
+Cache Grab
+Mulch
+Notes:
+
+The Vitalize/Mobilize package has just been getting too expensive as time has gone on. At time of removal, they took a total of $3 of the budget which was far more than adding some of the bad tutors in to tutor for Llanowar Druid more consistently. To go with these tutors, a tutorable haste enabler, Ulvenwald Oddity has been added.
+
+Mulch has been cut due to underperformance, and has overall been underwhelming. Similarly Cache Grab has been fine but definitely just a filler slot. Cache Grab is significantly better than Mulch, but still leagues worse than Malevolent Rumble.
+
+Wrenn and Seven has fallen back to $0.60 and is worth the inclusion at this budget range. It has been in a previous build of the deck, but was slowly getting a bit too expensive.
+
+Demolition Field and Volatile Fault are roughly comparable, so saving a little bit here on the budget is nice.
+
+1/09/26
+Adds:
+
+Mulch
+Pull Through the Weft
+Chariot of Victory
+Labyrinth of Skophos
+Lignify
+Haze of Pollen
+Cuts:
+
+Elvish Archivist
+Ulvenwald Oddity
+Lavaspur Boots
+Wrenn and Seven
+Territory Culler
+Mystifying Maze
+Notes:
+
+Elvish Archivist has been a long time inclusion for this deck, and has definitely been a blind spot of mine. It has been a significant underperformer, and while it is decent in the longer games, it often draws 3, maybe 4 cards at most and just seems much worse than another Mulch style effect.
+
+Ulvenwald Oddity is just too much mana, and not really worth the toolboxxiness it adds to the deck. At 11 mana and a non insignificant $0.40 price tag, I say goodbye to this card for now.
+
+Lavaspur Boots and Wrenn and Seven have both risen to nearly a dollar since their adding, and thus will be leaving this list for now. They are both excellent high performing cards, but just not quite worth their price tags. Chariot of Victory will come in as the fourth haste enabler again.
+
+Territory Culler was added as a replacement for the unfortunate loss of Fecund Greenshell but has severely underperformed and not felt remotely as good. It's cutting does mark a loss of a really nice chunky reach creature in the toolbox, but hopefully Gemrazer can cover it.
+
+Labyrinth of Skophos coming in for Mystifying Maze is just a nice little budget swap. Mystifying Maze is definitely a bit better, but we take what we can get.
+
+In testing, Pull Through the Weft has been a surprise overperformer. I doubted it's power when I saw it initially, but all that extra juice really can be worth the extra 3 mana at many points in the game.
+
+Lignify and Haze of Pollen have been added due to feeling like this list doesn't quite have the interaction it needs. I have long doubted Lignify's inclusion, but I think it is time to give it a go. Haze of Pollen isn't amazing but it is in my opinion the next best fog, and it's very cheap so a nice addition as well.
+
+12/16/25
+Adds:
+
+Lavaspur Boots
+Cache Grab
+Wrenn and Seven
+Territory Culler
+Tato Farmer
+Mystifying Maze
+Cuts:
+
+Labyrinth of Skophos
+Haze of Pollen
+Elephant Grass
+Chariot of Victory
+Zuko's Exile
+Wildwood Rebirth
+Notes:
+
+Lavaspur Boots is a pretty clean upgrade to Chariot of Victory.
+
+Wrenn and Seven seems like a powerful big engine, but I am a bit concerned it's a little durdly, but I'd really like to see how it performs.
+
+Territory Culler seems like a decent replacement for the unfortunate loss of Fecund Greenshell as a big reach blocker that can hopefully draw some cards. It has been decent, although unimpressive, while testing. In addition to that, Cache Grab is another nice little card advantage piece mimicing Malevolent Rumble. It isn't quite as good, but it is quite a high bar so I'm fine with that.
+
+Tato Farmer has been extremely exciting in testing. I'm shocked I missed this card, it almost feels like Ad Nauseum in this deck with how much card advantage it provides. If it sticks for just a turn or two you almost always end up winning the game.
+
+Mistifying Maze is a nice little upgrade to Labyrinth of Skophos.
+
+Elephant Grass had to go because at $1.50 it is the most expensive card in the list and not quite that good for that price. I'm sad to such a staple of the list go, and hope it gets a reprint one day to come back.
+
+Zuko's Exile is just not that good. This deck isn't quite that desperate for removal.
+
+Wildwood Rebirth is just going to make room for other additions, cutting a Regrowth is a bit risky but in testing I haven't felt it too much.
+
+Haze of Pollen can definitely go, it's alright but I haven't felt myself needing Fogs as much lately.
+
+12/13/25
+Adds:
+
+Malevolent Rumble
+Wildwood Rebirth
+Cuts:
+
+Fecund Greenshell
+Pulse of Murasa
+Notes:
+
+Malevolent Rumble has always seemed like a solid option, so I am excited to test it out.
+
+Pulse of Murasa for Wildwood Rebirth is just a pretty clean swap, with the removal of Cloudthresher, I forgot that this change is a pretty easy one.
+
+Unfortunately, a long time staple of this deck, Fecund Greenshell has to go. It's a very solid big blocker creature and card advantage engine, but with ECL and TMNT coming out soon an Elemental Turtle like this guy has risen from $0.30 to almost a dollar and I just cannot quite justify that.
+
+11/17/25
+Adds:
+
+Forest x2
+Ambush Commander
+Ulvenwald Oddity
+Season of Renewal
+Joraga Treespeaker
+Trenchpost
+Chariot of Victory
+Regal Behemoth
+True Ancestry
+Zuko's Exile
+Cuts:
+
+Hidden Grotto
+Conduit Pylons
+Unravel the Aether
+Boompile
+You Happen On a Glade
+Wildwood Rebirth
+Cloudthresher
+Spinewoods Armadillo
+Sylvan Awakening
+Sands of Delirium
+Lavaspur Boots
+Notes:
+
+Hidden Grotto, Conduit Pylons, and Spinewoods Armadillo have been solid utility lands, but I feel their budget allocation would be better served in the nonland cards. They don't offer enough utility to add anything to our toolboxes. In their stead, Trenchpost has come in as a new kill outlet, and two Forests were added due to our a bit of new added pressure to have Forests for our combo.
+
+Sylvan Awakening has been going up with the release of ATLA unfortunately, however, I'm glad this happened because I foudn a better alternative, Ambush Commander. This is a tutorable way to find a land animation spell, which is incredibly powerful and makes comboing off with Vitalize/Mobilize lines significantly easier.
+
+Lavaspur Boots is a bit too expensive so Chariot of Victory is coming back in.
+
+Wildwood Rebirth and You Happen On a Glade have been fine, but True Ancestry is so much better as it offers an infinite mana sink attatched to it for combo purposes, and it was pointed out to me that Season of Renewel can actually make Llanowar Druid lines so much faster!
+
+Boompile is getting cut due to inconsistency. Too often I have found myself just losing the flip and dying because I'm the obvious threat at the table. I don't blame people at all for this, but the card has to go.
+
+Unravel the Aether is just pretty middling. I've been seeing less targets that are indestructible nowadays, so I don't find myself wanding them so badly.
+
+Cloudthresher has long been a rather funny staple of this deck, being a nice Ambush Viper style effect, but alas I do think it is too weak and I have moved on to better options. Additionally, Sands of Delirium is getting cut, while it has it's nice moments of being a great piece of card advantage, it is also a bit expensive and clunky, so it will be leaving as well for now.
+
+Ulvenwald Oddity is in, as I think it could be nice to have a tutorable way to give my Shigeki and Llanowar Druid haste, but I am definitely concerned about how clunky it is. Unfortunately a better option in this category, just isn't available, so this is the best we have for now.
+
+Joraga Treespeaker is a great one mana dork and I am very happy I have foudn room to add it, in effect it is just another copy of Sol Ring since it is quite rare that we end up casting something else with it turn 1 or 2 anyway.
+
+Regal Behemoth is an interesting card I have definitely thought about for a while. The ability to tutor forait and use it as a pseudo ritual that can enable faster winning is very intriguing to me.
+
+Zuko's Exile is a pretty bad removal spell, but we are pretty desperate for creature removal and this is pretty flexible which is nice.
+
+10/07/25
+Adds:
+
+Eye of Doom
+Ominous Cemetary
+Transmogrifying Wand
+Cuts:
+
+Mystifying Maze
+You Find a Cursed Idol
+Tireless Tracker
+Notes:
+
+Mystifying Maze has been cut due to it's higher price tag and redundancy when comparing to Labyrinth of Skophos. While it is nice to have access to both, the fact that they are generally intended as options to be tutor targets, the overlap between their effet felt a bit awkward, and it is a good way to make a bit of room in the budget.
+
+You Find a Cursed Idol wasn't great when testing. It's a cool card that can be a kill outlet which I appreciate, but being a sorcery speed Naturalize just didn't really feel good.
+
+Tireless Tracker seemed like a great card advantage option, but I've found that this deck is good enough at spending its mana turn over turn without almost ever wanting to crack the clues that Tireless Tracker Makes.
+
+Eye of Doom and Transmogrifying Wand are definitely two big, clunky, creature removal spells. However, they are consistent removal spells, and I have actually found them to be really solid in testing. Normally, Eye of Doom can be quite weak as people can team up and blow up your stuff, but in a deck like this with so few permanents that actually matter, it often ends up being a 3 or even 4 for 1. Transmogrifying Wand is also a great addition as it allows us to just farm one players commander over and over, or deal with multiple threats.
+
+Ominous Cemetary has been added as a piece of tutorable creature removal, which is really excellent in a pinch. It is expensive, but it doesn't really cost a slot and it's very cheap, so it seems quite good.
+
+9/18/25
+Adds:
+
+Forest
+Lavaspur Boots
+You Find a Cursed Idol
+Tireless Tracker
+Gemrazer
+Cuts:
+
+Barrier Breach
+Gallifrey Council Chamber
+Pick Your Poison
+Ulvenwald Hydra
+Chariot of Victory
+Notes:
+
+Barrier Breach and Pick Your Poison were two specialized answers that were meant to interact with the $20 meta. They aren't terrible outside of it, but as this deck moves towards a being played against more general decks, I feel that they aren't as good as more generic options.
+
+Gallifrey Council Chamber was cut due to budget reasons and replaced with a Forest.
+
+Chariot of Victory has been swapped in for Lavaspur Boots as it is much more efficient and we have the budget allocation for it at this point in time.
+
+Ulvenwald Hydra is a nice little toolbox package, but ended up being a bit too expensive at around $0.60 to continue justifying its inclusion, coupled with the fact that it is just a really middling card.
+
+Gemrazer is a nice, repeatable removal spell that we can continously mutate with Shigeki to create a super nice value loop. If you can combine it with Migratory Greathorn, they can make a very powerful value engine togethor, combining potentially multiple pieces of removal and ramp every turn while filling the bin and using none of our cards in hand to do it.
+
+You Find a Cursed Idol is a decent sorcery speed Naturalize that comes with a kill outlet on it. It's a nice piece of reliable removal.
+
+9/10/25
+Adds:
+
+Sands of Delirium
+Cuts:
+
+Codex Shredder
+Notes:
+
+Sands of Delirium seems like a powerful engine that is much better than Codex Shredder. It can be a huge mana sink late in the game, and still is a kill outlet.
+
+8/23/25
+Adds:
+
+Capital City
+Chariot of Victory
+Eden, Seat of the Sanctum
+Cuts:
+
+Forest
+Scavenger Grounds
+Vengeful Regrowth
+Notes:
+
+Scavenger Grounds was a bad option, I expected to be able to pop it sometimes in the earlier game but it just didn't really work out as I had thought. A Forest is going as well. Replacing them, Capital City as an infinite mana outlet on a land and being tutorable is great, and Eden, Seat of the Sanctum being a pseudo tutorable Regrowht and infinite mana sink with Rude Awakening and Vitalize/Mobilize lines.
+
+Vengeful Regrowth has just been too inconsistent to reliably get its full value, so I just don't quite think it's good enough.
+
+Chariot of Victory is coming back, my expiriment of cutting down to 3 haste enabler did not feel good and I would like my fourth one back.
+
+8/19/25
+Adds:
+
+Demolition Field
+Kamahl's Will
+Mobilize
+Sylvan Awakening
+Vitalize
+Cuts:
+
+Cradle Clearcutter
+Voltaic Construct
+Diamond Weapon
+Ghost Quarter
+Ezuri's Predation
+Notes:
+
+Ghost Quarter is being traded out for a slighly cheaper but similarly powerful card Demolition Field. While it isn't quite as efficient, it gives a bit more room in the budget and refunds us our land.
+
+Cradle Clearcutter/Voltaic Construct, over time Voltaic Construct has just gotten a bit too expensive to justify, so they will be replaced with a new combo line I came up with, where we can use Kamahl's Will or Sylvan Awakening to animate our lands, then use Mobilize or Vitalize to untap them. This can allow us to get our combo off much more quickly, but means it isn't as easily tutorable. Additionally, Kamahl's Will can act as a bad removal spell in a pinch which is very convinient.
+
+Ezuri's Predation is underperforming and a bit too expensive, so it is gone for now.
+
+Diamond Weapon has just been pretty terrible and far too mono functional for this deck.
+
+8/16/25
+Adds:
+
+Diamond Weapon
+Beast Within
+Spinewoods Armadillo
+Ghost Quarter
+Scavenger Groudns
+Wear Down
+Ezuri's Predation
+Cuts:
+
+Forest x2
+Enchantress's Presence
+Karametra's Acolyte
+Sword of the Paruns
+Nevinyrral's Disk
+Generous Ent
+Notes:
+
+2 Forests have been swapped out for Ghost Quarter and Scavenger Grounds, which adds a piece of tutorable land removal and graveyard hate. I am unsure about Scavenger Grounds but I think popping it early game isn't too damaging to our own plan.
+
+Generous Ent has been swapped out for Spinewoods Armadillo, while they both are roughly equivalent, the issue is Generous Ent is signficantly more expensive while only being really marginally better. I hope to see Generous Ent reprinted or come back into being extremely cheap at some point, but for now it will remain out.
+
+Nevinyrral's Disk was cut in favor of Ezuri's Predation. While the disk is incredibly oppressive if you ever get to untap with it, simply the fear that it strikes into the hearts of your opponents when it hits the grave is not worth it. Additionally, casting it and passing is almost always a death sentence and makes it very difficult to get to use it. It is simply too risky. Ezuri's Predation has a weaker effect but is much more immediate, and doesn't let people kill you before the effect actually resolves. Despite the fact that it make whiff on certain board states, I expect it to perform a bit better at least.
+
+Swords of the Paruns has been swapped out due to being extremely clunky. With Voltaic Construct already being tutorable, it's just so much worse as it costs a full 10 mana to get online instead of the 6 that it takes for Voltaic Construct. Because of this, it follows that Karametra's Acolyte will go due to losing it's counterpart. This card just underperformed and made people too scared, having to untap with it to combo off was simply too much of an ask.
+
+Enchantress's Prescence also saw the axe as though it was initially budget friendly enough, it has risen to approximately a dollar which is a bit too much to justify.
+
+Diamond Weapon has been added, as essentially just a brick wall that is extremely hard to attack into. I'm unsure about this card, since it's legendary Shigeki can't recur it and it doesn't land cycle like some other big blockers.
+
+Beast Within is a gold standard removal spell that I am glad to be able to include, as a good way to removal creatures is hard to come by here.
+
+Wear Down has been added as a nice way to get rid of multiple pesky permanents, and as a bonus can act as a kill outlet to get people dead with infinite Gift a Card just like Peerless Recycling.
+
+8/07/25
+Adds:
+
+Forest
+Cuts:
+
+Desert Twister
+Notes:
+
+Desert Twister has just felt like an unecessary way to interact that is too clunky. I am taking a nice opportunity to just add in a land, as I have felt just one more could help the deck out a bit.
+
+7/31/25
+Adds:
+
+Rift Sower
+Cuts:
+
+Boundless Realms
+Notes:
+
+First update in a few months, I'm back to this deck with renewed inspiration.
+
+Boundless Realms has been cut for budget reasons. Once it resolved, it was pretty easy to win, but it has just gotten too expensive.
+
+Rift Sower has been added as an additional piece of one mana ramp. I totally missed the fact that suspend creatures gain haste when they come off suspend, which means that this does actually fulfill the one mana ramp role even if it doesn't read like it at first.
+
+4/09/25
+Adds:
+
+Search for Tomorrow
+Cuts:
+
+Chariot of Victory
+Notes:
+
+Chariot of Victory was cut because I found a couple too many draws where I would get two haste enablers, which don't really stack very well togethor so I wanted to reduce the number of hands where that happened.
+
+Search for Tomorrow was added as it was just a one mana ramp spell that I totally missed.
+
+3/20/25
+Adds:
+
+Dryad's Revival
+Cuts:
+
+Fungal Rebirth
+Notes:
+
+I've decided to make this swap as the ability to rebuy Early Harvest and Rude Awakening allows for earlier combo pushes and the flashback can be great in a pinch when Shigeki accidentally gets stranded in the yard. The instant speed ability on Fungal Rebirth just isn't quite a good as the rest of the upsides on Dryad's Revival.
+
+3/18/25
+Adds:
+
+Forest
+Vengeful Regrowth
+Codex Shredder
+Fyndhorn Elves
+Ulvenwald Hydra
+Cuts:
+
+Wilt
+Blast Zone
+The Moment
+Disruptor Flute
+Realmbreaker, the Invasion Tree
+Notes:
+
+Wilt was cut due to not finding enough good targets.
+
+Blast Zone was cut because I initially thought that it started on 0 counters so I could blow up all tokens with it, however, it isn't quite so good.
+
+The Moment was added initially as a token hate piece with the expectation that it could also scale into a sweeper, however I greatly overestimated the speed at which I would be able to scale up the counters on it.
+
+Disruptor Flute was initially brought in as a hate piece to hate on activated ability commanders, however, it is just too narrow of a hate piece and often is very ineffective in other matches.
+
+Realmbreaker, the Invasion Tree was just too slow of an engine, and didn't work super well.
+
+A single Forest was added as I felt the land count was a bit too thin.
+
+I was able to find the budget for a Fyndhorn Elves which is another very nice addition to the pile of one mana ramp.
+
+Vengeful Regrowth and Ulvenwald Hydra can both serve as mediocre ramp that can also act as big reach blockers, which felt really important in the $20 meta.
+
+Codex Shredder is a medium card but it is a kill outlet that does everything this deck wants to. It is a self mill engine, although not a great one, and similarly a bad Regrowth in a pinch.
+
+3/09/25
+Original Deck Creation Date.
+
+If you would like to see this deck in its original form, click here. This is a preserved version of the deck, so the cards in it will not be updated.
+
+Other $20 Budget Lists
+I like to brew in the $20 budget space and I have a few other lists here to show case. None of them have nearly as extensive primers, or get as much maintenance, but I will offer short descriptions of the game plans.
+
+Dimir Archaeomancers Combo
+I've messed with a couple of different brews with this general Dimir Archaeomancer style deck, where you use a bunch of creatures that enter and return isntants and sorceries to combo off with cards like Ghostly Flicker and Peregrine Drake which are supplemented by a High Tide shell and many budget tutor toolboxes to help reliably assemble its combos and have access to reliable answers for most situations. These lists can easily hang at high bracket 3 or occasionally low bracket 4 tables.
+
+This list utilizes Symbiote Spider-Man as it's core card advantage engine and can occasionally be used as a backup beatdown strategy pivot utilizing auras to buff his power and give evasion.
+
+Symbiote Spider Man
+This list is headed by Rona, Herald of Invasion as a low to the ground card advantage engine. Rona is a little less important to this list than Symbiote Spider-Man is to it, as it contains a lot more commander agnostic card advantage.
+
+Rona, Herald of Invasion
+Zacama Control
+Zacama
+Link
+
+This is a Naya control list that heavily leverages the power of intense sweepers like Crisis of Conscience and Planar Cleansing to destroy everything our opponents control, while keeping its manabase intact. Through a healthy selection of Explosive Vegetation style effets, it ramps into its commander, Zacama, Primal Calamity which is a powerful finisher and control engine. Additionally, it has the companion Zirda, the Dawnwaker which makes Zacama's abilities only cost a single mana each. It also supports the opportunity to use an alternate companion, Kaheera, the Orphanguard, which is significantly less good, but funny nonetheless.
+
+Brago - Manifest Cycling Astral Slide Toolbox with a Subtheme of Mass Reanimation
+Brago
+Link
+
+This deck leverages the power of the manifest and manifest dread mechanic in combination with its commander, Brago, King Eternal to cheat permanents into play once they have been put onto the field face down. In order to have cards to cheat into play, yet aren't dead in hand, the deck contains many large cycling or alternative casting costs. The final part to this equation is that Manifesting Dread and Cycling put many cards inthe graveyard, so a graveyard sutbehem using Ascend From Avernus style cards is very powerful.
+
+Dragon Control
+Zurgo & Ojutai
+Link
+
+This deck leverages the power of Zurgo and Ojutai as a card advantage engine to fuel a control strategy and the power of a small selection of dragons as your way to kill people. It additionally uses the power of instant speed sweepers like Fated Retribution to suppress creature heavy strategies.
+
+Rakdos - MUSCLE MIDRANGE
+Rakdos, the Muscle
+Link
+
+This list focuses heavily on individual card quality over synergy. It is happy to curve out, play good creatures, and beat down. Eventually, it utilizes the power of its commander, Rakdos, the Muscle to create swaths of burst card advantage if we have been running out of cards.
+
+Conclusion
+If you like strange but weirdly intricate decks that have lots of techy includes and many pivot points, Shigeki is for you. It's hard to pilot well and find your window, and even harder to figure out what's going on when you're playing against it for the first time. If you see something inaccurate in this primer, such as a card that is no longer in the list, feel free to leave a comment and let me know I forgot to update the primer. If you have a suggestion, leave me a comment :) If you got this far and you liked my list or primer, I'd appreciate it if you left a like! Thanks for reading! <3
