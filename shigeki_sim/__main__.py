@@ -8,46 +8,20 @@ import argparse
 import dataclasses
 import math
 import os
-import random
 import statistics
+import sys
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 
+from . import engine
 from .cards import load_decklist
-from .game import Game, Opts
-from .search import Search, calibrate_cached, describe_table
-
-
-def play_one(deck, commander, seed, opts):
-    rng = random.Random(seed)
-    g = Game(deck, commander, rng, opts)
-    if opts.mc:
-        g.search = Search(random.Random(seed ^ 0xC0FFEE), opts)
-    turn = g.run()
-    line = g.result["line"] if g.result else None
-    tut = g.result.get("tutored") if g.result else None
-    return turn, line, g.mulligans, tut, dict(g.search.stats) if g.search else {}
-
-
-def _chunk(args):
-    path, seeds, opts = args
-    deck, commander = load_decklist(path, quiet=True) if not hasattr(_chunk, "cache") or _chunk.cache[0] != path \
-        else _chunk.cache[1]
-    _chunk.cache = (path, (deck, commander))
-    return [play_one(deck, commander, s, opts) for s in seeds]
+from .mulligan import calibrate_cached, describe_table
+from .opts import Opts
 
 
 def simulate(path, n, seed, jobs, opts):
+    """Play n games (seeds seed * 1_000_003 + i) with the Rust engine."""
     seeds = [seed * 1_000_003 + i for i in range(n)]
-    if jobs <= 1:
-        return _chunk((path, seeds, opts))
-    size = math.ceil(n / (jobs * 4))
-    chunks = [(path, seeds[i:i + size], opts) for i in range(0, n, size)]
-    out = []
-    with ProcessPoolExecutor(jobs) as ex:
-        for r in ex.map(_chunk, chunks):
-            out.extend(r)
-    return out
+    return engine.simulate(path, seeds, opts, jobs=jobs)
 
 
 def summarize(path, results, max_turns):
@@ -113,7 +87,7 @@ def main():
     ap.add_argument("--no-plan", action="store_true", help="turn off the lookahead planner (about 10x faster)")
     ap.add_argument("--plan-horizon", type=int, default=2,
                     help="planner scores plans by 'infinite within N turns', counting this one (default 2)")
-    ap.add_argument("--plan-samples", type=int, default=12, help="sampled draws per plan (default 12)")
+    ap.add_argument("--plan-samples", type=int, default=48, help="sampled draws per plan (default 48; 12 is 4x faster for --no-mc, ~0.02 turns worse)")
     ap.add_argument("--trace", type=int, default=0, metavar="N", help="print N games play-by-play")
     a = ap.parse_args()
     opts = Opts(max_turns=a.max_turns, mulligan=not a.no_mulligan, keeper_early=a.keeper_early,
@@ -131,13 +105,16 @@ def main():
         return dataclasses.replace(opts, mull_table=table)
 
     if a.trace:
-        opts.trace = True
-        deck, cmd = load_decklist(a.decklists[0])
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        load_decklist(a.decklists[0])
         topts = deck_opts(a.decklists[0])
-        topts.trace = True
         for i in range(a.trace):
             print(f"\n######## game {i + 1}")
-            t, line, m, tut, _ = play_one(deck, cmd, a.seed * 1_000_003 + i, topts)
+            tr = engine.trace(a.decklists[0], a.seed * 1_000_003 + i, topts)
+            for turn, g, c, sp, text in tr["log"]:
+                print(f"  T{turn} [{g}g {c + sp}c] {text}")
+            t, line, m, tut, _ = tr["game"]
             print(f"=> infinite on turn {t}: {line}" + (f" (tutored {tut})" if tut else ""))
         return
 

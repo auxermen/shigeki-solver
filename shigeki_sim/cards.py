@@ -75,6 +75,7 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Strider Harness": ("haste_equip", {"equip": 1}),
     "Haunted Cloak": ("haste_equip", {"equip": 1}),
     "Cloak of the Bat": ("haste_equip", {"equip": 2}),
+    "Fleetfeather Sandals": ("haste_equip", {"equip": 2}),
     # --- tutors (creature/land)
     "Traverse the Ulvenwald": ("tutor", {"mode": "traverse"}),
     "Analyze the Pollen": ("tutor", {"mode": "analyze"}),

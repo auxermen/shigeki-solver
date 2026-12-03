@@ -799,5 +799,18 @@
   "oracle_text": "Return target creature card from your graveyard to your hand.",
   "cmc": 2.0,
   "faces": null
+ },
+ "Fleetfeather Sandals": {
+  "name": "Fleetfeather Sandals",
+  "mana_cost": "{2}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature has flying and haste.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/2/2222f499-09f9-45a6-8255-9de79df76f1c.jpg?1783939720",
+   "normal": "https://cards.scryfall.io/normal/front/2/2/2222f499-09f9-45a6-8255-9de79df76f1c.jpg?1783939720",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/2/2222f499-09f9-45a6-8255-9de79df76f1c.jpg?1783939720"
+  }
  }
 }

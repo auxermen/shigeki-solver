@@ -1,6 +1,6 @@
 """Find slow games and classify why they were slow.
 
-    python3 tools/slow_games.py                    # 4000 Monte Carlo games (~3 min on 8 cores), slow = turn >= 9
+    python3 tools/slow_games.py                    # 4000 Monte Carlo games (~20 s on 8 cores), slow = turn >= 9
     python3 tools/slow_games.py -n 10000 --no-mc   # rule pilot, much faster
     python3 tools/slow_games.py --min-turn 8 --show 5
 
@@ -12,16 +12,14 @@ solver bug worth replaying with tools/replay.py --diag TURN.
 import argparse
 import collections
 import dataclasses
-import random
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from shigeki_sim.cards import load_decklist  # noqa: E402
-from shigeki_sim.game import Game, Opts  # noqa: E402
-from shigeki_sim.search import Search, calibrate_cached  # noqa: E402
+from shigeki_sim import engine  # noqa: E402
+from shigeki_sim.mulligan import calibrate_cached  # noqa: E402
+from shigeki_sim.opts import Opts  # noqa: E402
 
 UNT = {"Early Harvest", "Rude Awakening", "Llanowar Druid"}
 EQ = {"Cloak of the Bat", "Haunted Cloak", "Skateboard", "Ring of Valkas", "Strider Harness"}
@@ -44,23 +42,14 @@ def category(blocker):
     return "? " + blocker[:60]
 
 
-def _play(args):
-    deck_path, seed, opts, record = args
-    deck, cmd = load_decklist(deck_path, quiet=True)
-    g = Game(deck, cmd, random.Random(seed), opts)
-    if opts.mc:
-        g.search = Search(random.Random(seed ^ 0xC0FFEE), opts)
-    if record:
-        g.recorder = []
-    turn = g.run()
-    if not record:
-        return seed, turn
+def per_turn(steps):
+    """The combo check's blocker category and the hand / graveyard once each turn's mana is tapped."""
     per = {}
-    for st in g.recorder:
+    for st in steps:
         if st["text"].startswith("tap everything") and st["turn"] not in per:
             b = None if st.get("result") else (st.get("diag") or {}).get("blocker")
             per[st["turn"]] = (category(b), [x[1] for x in st["hand"]], [x[1] for x in st["gy"]])
-    return seed, turn, per
+    return per
 
 
 def main():
@@ -77,13 +66,12 @@ def main():
     if opts.mc:
         opts = dataclasses.replace(opts, mull_table=calibrate_cached(a.deck, opts, jobs=a.jobs))
     seeds = [a.seed * 1_000_003 + i for i in range(a.n)]
-    with ProcessPoolExecutor(a.jobs) as ex:
-        res = list(ex.map(_play, [(a.deck, s, opts, False) for s in seeds], chunksize=16))
-        dist = collections.Counter(t for _, t in res)
-        slow = [s for s, t in res if t is None or t >= a.min_turn]
-        print("turn distribution:", sorted(dist.items(), key=lambda x: (x[0] is None, x[0] or 0)))
-        print(f"slow (turn >= {a.min_turn} or never): {len(slow)} of {a.n}")
-        det = list(ex.map(_play, [(a.deck, s, opts, True) for s in slow]))
+    res = [(s, g[0]) for s, g in zip(seeds, engine.simulate(a.deck, seeds, opts, jobs=a.jobs))]
+    dist = collections.Counter(t for _, t in res)
+    slow = [s for s, t in res if t is None or t >= a.min_turn]
+    print("turn distribution:", sorted(dist.items(), key=lambda x: (x[0] is None, x[0] or 0)))
+    print(f"slow (turn >= {a.min_turn} or never): {len(slow)} of {a.n}")
+    det = [(s, g["game"][0], per_turn(g["steps"])) for s, g in zip(slow, engine.traces(a.deck, slow, opts, jobs=a.jobs))]
     last = a.min_turn - 1
     for T in range(5, last + 1):
         c = collections.Counter(per.get(T, ("-",))[0] for _, _, per in det)

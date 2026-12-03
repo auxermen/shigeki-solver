@@ -23,9 +23,10 @@ from urllib.parse import parse_qs, unquote, urlparse
 import dataclasses
 import os
 
+from . import engine
 from .cards import load_decklist, oracle
-from .game import Game, Opts
-from .search import Search, calibrate_cached
+from .mulligan import calibrate_cached
+from .opts import Opts
 
 HTML = Path(__file__).with_name("viz.html")
 IMG_DIR = Path(__file__).resolve().parent.parent / "data" / "images"
@@ -81,48 +82,38 @@ class State:
 
 
 def with_table(deck_i, opts):
-    """Monte Carlo mode needs the deck's mulligan value table (computed once, ~10-30 s)."""
+    """Monte Carlo mode needs the deck's mulligan value table (computed once, ~10 s)."""
     if not opts.mc:
         return opts
     key = (deck_i, opts.max_turns, opts.plan, opts.keeper_combo_only)
     with State.lock:
         if key not in State.tables:
             print(f"calibrating mulligan values for {State.decks[deck_i][0]} (first Monte Carlo game only) ...")
-            State.tables[key] = calibrate_cached(State.decks[deck_i][0], opts, jobs=os.cpu_count() or 1)
+            State.tables[key] = calibrate_cached(State.decks[deck_i][0], opts)
     return dataclasses.replace(opts, mull_table=State.tables[key])
 
 
-def run_game(deck_i: int, seed: int, opts: Opts, record=True):
-    path, cards, cmd = State.decks[deck_i]
-    g = Game(cards, cmd, random.Random(seed), opts)
-    if opts.mc:  # same seeding as the command line, so results match
-        g.search = Search(random.Random(seed ^ 0xC0FFEE), opts)
-    if record:
-        g.recorder = []
-    turn = g.run()
-    return g, turn
-
-
 def game_json(deck_i, seed, opts):
-    g, turn = run_game(deck_i, seed, opts)
+    """The game for this seed, with a state snapshot per step (the Rust engine records them)."""
+    tr = engine.trace(State.decks[deck_i][0], seed, opts, snaps=True)
+    turn, line, mulligans, tutored, stats = tr["game"]
     return {
         "deck": State.decks[deck_i][0], "seed": seed, "turn": turn,
-        "result": g.result, "mulligans": g.mulligans, "max_turns": opts.max_turns, "mc": opts.mc,
-        "commander_uid": g.cmd.uid, "steps": g.recorder,
+        "result": tr["result"], "mulligans": mulligans, "max_turns": opts.max_turns, "mc": opts.mc,
+        "commander_uid": tr["commander_uid"], "steps": tr["steps"],
     }
 
 
-def find_seed(deck_i, opts, pred, tries=3000):
+def find_seed(deck_i, opts, pred):
+    """A random seed whose game satisfies pred(turn), searched in batches with the engine."""
     rng = random.Random()
-    if opts.mc:
-        tries = 30   # Monte Carlo games take a few seconds each
-    elif opts.plan:
-        tries = 80   # planner games take ~0.4 s each
-    for _ in range(tries):
-        seed = rng.randrange(1, 10 ** 9)
-        _, turn = run_game(deck_i, seed, opts, record=False)
-        if pred(turn):
-            return seed
+    batch = 200 if opts.mc else 2000
+    for _ in range(25):
+        seeds = [rng.randrange(1, 10 ** 9) for _ in range(batch)]
+        games = engine.simulate(State.decks[deck_i][0], seeds, opts, jobs=os.cpu_count() or 1)
+        for s, r in zip(seeds, games):
+            if pred(r[0]):
+                return s
     return None
 
 
@@ -200,7 +191,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def supervise(args):
     """Run the viewer in a child process and restart it whenever a .py file in shigeki_sim/ or the oracle
-    data changes. (The page itself is re-read on every request: just reload the browser.)"""
+    data changes. (The page itself is re-read on every request: just reload the browser. The Rust engine
+    rebuilds itself on the next request when engine/src changes.)"""
     import signal
     import subprocess
     import sys
@@ -209,6 +201,16 @@ def supervise(args):
 
     def stop(child):
         # the viewer may have worker processes (mulligan calibration) that share its port: stop the whole group
+        if os.name == "nt":  # no process groups / SIGKILL on Windows: kill the process tree
+            if child.poll() is None:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(child.pid)],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                child.wait(5)
+            except subprocess.TimeoutExpired:
+                pass
+            time.sleep(0.2)
+            return
         for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 5)):
             try:
                 os.killpg(child.pid, sig)
