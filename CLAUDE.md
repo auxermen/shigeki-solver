@@ -21,7 +21,13 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 - `engine/src/search.rs`: Monte Carlo (determinized rollouts, common random numbers, pruning) and the mulligan
   calibration; no mulligan limit (`MAX_DEPTH` 8 = 0 cards; 4 cards before, neutral: 96% of 4-card hands are kept,
   0.1% of games go lower; the rule pilot still always keeps 5). `shigeki_sim/mulligan.py` caches the table on disk (`data/mulligan_tables.json`).
-- `engine/src/main.rs`: the tasks (`sim`, `trace` [+snapshots], `traces`, `calibrate`, `position`).
+- `engine/src/lib.rs`: the tasks (`sim`, `trace` [+snapshots], `traces`, `calibrate`, `position`) in `handle`;
+  `main.rs` is the stdin/stdout wrapper. `lib.rs`'s `mod wasm` is the WebAssembly interface (alloc / run /
+  out_ptr, no wasm-bindgen) for the static site: `tools/build_site.py` -> `site/` (viz.html with
+  `window.STATIC_SITE`, `shigeki_sim/viz_worker.js`, engine.wasm, site.json with the decks and mulligan tables);
+  `.github/workflows/pages.yml` publishes it on every push to master. `handle` clears the solver / what-if caches
+  (one wasm instance serves many requests and decks; card ids would collide). The wasm build was checked
+  game-for-game against native (rule, planner, MC, snapshots).
 - `engine/src/rng.rs` emulates CPython's MT19937/`shuffle`, and search.rs CPython's Neumaier float `sum()`: no longer
   needed for parity, but changing them changes every seed's game (the user's reported seeds would stop matching).
 - `shigeki_sim/viz.py` + `viz.html`: step-through viewer. The user runs `python3 -m shigeki_sim.viz decklist.txt

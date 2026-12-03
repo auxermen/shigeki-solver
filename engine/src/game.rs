@@ -129,6 +129,11 @@ thread_local! {
     static WHATIF_NONE: std::cell::RefCell<rustc_hash::FxHashSet<u128>> = Default::default();
 }
 
+/// Empty the what-if cache (see solver::clear_cache).
+pub fn clear_cache() {
+    WHATIF_NONE.with(|w| w.borrow_mut().clear());
+}
+
 /// A combo result as the viewer reads it (Python: the find_combo dict).
 pub fn combo_json(r: &ComboRes) -> serde_json::Value {
     let mut v = serde_json::json!({

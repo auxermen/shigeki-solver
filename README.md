@@ -34,6 +34,18 @@ python3 -m shigeki_sim.viz decklist.txt --reload            # restarts itself wh
 * The **Combo check** panel shows why the solver can't combo yet: a missing untapper or Regrowth, or a loop
   that is short by N mana. It also shows the closest loop and where the haste equipment and Keeper are.
 
+The same viewer also runs without a server, at https://auxermen.github.io/shigeki-solver/ (GitHub Pages). There,
+the Rust engine is compiled to WebAssembly and plays the games in the browser, so a seed gives the same game as on
+the command line. A Monte Carlo game takes well under a second, and **Slow game** uses every core. The site has
+Monte Carlo mulligan values for max turns 12 only (calibrating them in a browser is too slow); other settings use
+the rule mulligans and say so. A GitHub Action (`.github/workflows/pages.yml`) rebuilds the site on every push to
+`master`. To build it yourself (needs `rustup target add wasm32-unknown-unknown`):
+
+```
+python3 tools/build_site.py              # every decklist*.txt -> site/
+python3 -m http.server -d site 8000      # then open http://localhost:8000
+```
+
 Terminal tools:
 
 ```

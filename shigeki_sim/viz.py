@@ -117,8 +117,10 @@ def find_seed(deck_i, opts, pred):
     return None
 
 
-def card_meta():
-    names = {c.name: c for _, cards, cmd in State.decks for c in cards + [cmd]}
+def card_meta(decks=None):
+    """Per card name: sim kind, mana cost, type line, oracle text (decks: [(path, cards, commander)], default the
+    server's)."""
+    names = {c.name: c for _, cards, cmd in (State.decks if decks is None else decks) for c in cards + [cmd]}
     out = {}
     for n, c in names.items():
         o = oracle().get(n, {})

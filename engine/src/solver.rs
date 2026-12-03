@@ -256,6 +256,12 @@ thread_local! {
 }
 const CACHE_MAX: usize = 1_000_000;
 
+/// Empty the solver cache (each request starts fresh: in the WebAssembly build one instance serves many requests,
+/// possibly for different decks, whose card ids would collide in the cache).
+pub fn clear_cache() {
+    CACHE.with(|c| c.borrow_mut().clear());
+}
+
 /// The cache key of the solver state.
 pub fn state_hash(g: &Game) -> H128 {
     crate::prof!(10);

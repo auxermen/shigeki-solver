@@ -3,3 +3,4 @@ __pycache__/
 data/images/
 data/mulligan_tables.json
 engine/target/
+site/

@@ -195,7 +195,13 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
 const $ = (s) => document.querySelector(s);
 let META = null, GAME = null, idx = 0, IMG = true;
 try { IMG = localStorage.getItem("images") !== "0"; } catch (_) {}
-const imgURL = (size, name) => `/img/${size}/${encodeURIComponent(name)}`;
+// Static site (GitHub Pages, built by tools/build_site.py): no Python server; the engine runs in the browser as
+// WebAssembly (viz_worker.js) and images come straight from Scryfall.
+const STATIC = !!window.STATIC_SITE;
+const imgURL = (size, name) => STATIC
+  ? ((META && META.cards[name] && META.cards[name].img && META.cards[name].img[size]) ||
+     `https://api.scryfall.com/cards/named?format=image&version=${size}&exact=${encodeURIComponent(name)}`)
+  : `/img/${size}/${encodeURIComponent(name)}`;
 // A failed image retries once, then the tile falls back to showing the card name.
 function imgFail(img) {
   if (!img.dataset.retried) {
@@ -248,10 +254,87 @@ function zonesOf(st) {
 }
 
 async function getJSON(url) {
+  if (STATIC) return staticApi(url);
   const r = await fetch(url);
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
+}
+// ---------------------------------------------------------------- static site: the /api/... answers in the browser
+// Mirrors viz.py (game_json, find_seed, the options it reads from the query). SITE is site.json: the decks' card
+// data, the default options and the precomputed mulligan tables. Each worker holds one engine instance.
+let SITE = null;
+const POOL = { workers: [], pending: new Map(), seq: 0 };
+function worker(i) {
+  while (POOL.workers.length <= i) {
+    const w = new Worker("viz_worker.js");
+    w.onmessage = (e) => {
+      const p = POOL.pending.get(e.data.id);
+      POOL.pending.delete(e.data.id);
+      if (e.data.ok) p.resolve(e.data.out); else p.reject(new Error(e.data.err));
+    };
+    POOL.workers.push(w);
+  }
+  return POOL.workers[i];
+}
+function engineCall(i, req) {
+  const id = ++POOL.seq;
+  return new Promise((resolve, reject) => {
+    POOL.pending.set(id, { resolve, reject });
+    worker(i).postMessage({ id, req });
+  });
+}
+const randomSeed = () => 1 + Math.floor(Math.random() * (1e9 - 1));
+function progress(text) {
+  $("#summary").innerHTML = `<div class="big">${esc(text)}</div>`;
+}
+async function staticApi(url) {
+  if (!SITE) {
+    const r = await fetch("site.json");
+    if (!r.ok) throw new Error(`site.json: ${r.status} ${r.statusText}`);
+    SITE = await r.json();
+  }
+  const u = new URL(url, location.href), q = Object.fromEntries(u.searchParams);
+  const path = u.pathname.slice(u.pathname.lastIndexOf("/api/"));
+  if (path === "/api/meta") return { decks: SITE.decks.map((d) => d.name), cards: SITE.cards };
+  const d = SITE.decks[+(q.deck || 0)];
+  const opts = { ...SITE.opts, max_turns: +(q.max_turns || 12), mulligan: (q.mulligan || "1") === "1",
+                 keeper_early: q.keeper_early === "1", mc: (q.mc || "1") === "1", plan: (q.plan || "1") === "1",
+                 keeper_combo_only: q.keeper_combo_only === "1" };
+  let note = "";
+  if (opts.mc) {
+    const key = `${opts.max_turns}|${+opts.keeper_early}|${+opts.keeper_combo_only}`;
+    opts.mull_table = d.tables[key] || null;
+    if (!opts.mull_table) note = `Mulligans by the rules: this site has Monte Carlo mulligan values for max turns ${SITE.table_turns.join(", ")} only.`;
+  }
+  const base = { deck: d.deck, commander: d.commander, opts };
+  const game = async (seed) => {
+    progress(opts.mc ? "Playing the game (Monte Carlo pilot)…" : "Playing the game…");
+    const tr = await engineCall(0, { ...base, task: "trace", seed, jobs: 1, snaps: true });
+    const [turn, , mulligans] = tr.game;
+    return { deck: d.name, seed, turn, result: tr.result, mulligans, max_turns: opts.max_turns, mc: opts.mc,
+             commander_uid: tr.commander_uid, steps: tr.steps, note };
+  };
+  if (path === "/api/game") return game(q.seed ? +q.seed : randomSeed());
+  if (path === "/api/find") {
+    const pred = q.min_turn ? (t) => t === null || t >= +q.min_turn : (t) => t !== null && t <= +q.max_turn;
+    // batches of random seeds on every core; give up after about as many games as viz.py tries
+    const n = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4));
+    const batch = opts.mc ? 10 : opts.plan ? 50 : 500, limit = opts.mc ? 3000 : opts.plan ? 10000 : 50000;
+    let tried = 0, found = null;
+    await Promise.all(Array.from({ length: n }, async (_, w) => {
+      while (found === null && tried < limit) {
+        const seeds = Array.from({ length: batch }, randomSeed);
+        tried += batch;
+        const out = await engineCall(w, { ...base, task: "sim", seeds, jobs: 1 });
+        out.games.forEach((g, i) => { if (found === null && pred(g[0])) found = seeds[i]; });
+        if (found === null) progress(`Searching… ${Math.min(tried, limit)} games played`);
+      }
+    }));
+    if (found === null) throw new Error("no matching game found; try a less extreme turn limit");
+    return game(found);
+  }
+  throw new Error("not found: " + path);
 }
 function optsQuery() {
   return `deck=${$("#deck").value}&mulligan=${$("#mull").checked ? 1 : 0}&max_turns=${$("#maxT").value}&mc=${$("#mc").checked ? 1 : 0}&plan=${$("#plan").checked ? 1 : 0}&keeper_combo_only=${$("#kco").checked ? 1 : 0}`;
@@ -266,6 +349,7 @@ async function load(url) {
     renderSidebar(); render();
   } catch (e) {
     $("#view").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    if (GAME) renderSidebar();  // the static site shows progress there while it plays
   } finally {
     document.body.classList.remove("loading");
   }
@@ -276,7 +360,7 @@ function renderSidebar() {
   const res = g.turn
     ? `<div class="big">Infinite on turn ${g.turn}</div><div class="muted">${esc(g.result.line)}${g.result.tutored ? " · tutored " + esc(g.result.tutored) : ""}</div>`
     : `<div class="big">No infinite by turn ${g.max_turns}</div>`;
-  $("#summary").innerHTML = `${res}<div class="muted">${g.mc ? "Monte Carlo pilot · " : ""}seed ${g.seed} · ${g.mulligans} mulligan${g.mulligans === 1 ? "" : "s"} · ${g.steps.length} steps</div>`;
+  $("#summary").innerHTML = `${res}<div class="muted">${g.mc ? "Monte Carlo pilot · " : ""}seed ${g.seed} · ${g.mulligans} mulligan${g.mulligans === 1 ? "" : "s"} · ${g.steps.length} steps</div>${g.note ? `<div class="muted">${esc(g.note)}</div>` : ""}`;
   $("#steps").innerHTML = g.steps.map((s, i) => {
     let cls = "";
     if (s.text.startsWith("===")) cls = "turn";
@@ -501,7 +585,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   try {
     META = await getJSON("/api/meta");
   } catch (e) {
-    $("#view").innerHTML = `<div class="err">Can't reach the simulator server: ${esc(e.message)}</div>`;
+    $("#view").innerHTML = `<div class="err">${STATIC ? "Can't load the simulator" : "Can't reach the simulator server"}: ${esc(e.message)}</div>`;
     return;
   }
   $("#deck").innerHTML = META.decks.map((d, i) => `<option value="${i}">${esc(d)}</option>`).join("");
