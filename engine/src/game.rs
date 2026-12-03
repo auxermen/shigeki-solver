@@ -262,9 +262,6 @@ pub struct Game {
     pub whatif_pool_g: Option<i32>,
     pub whatif_pre_keeper: i32,
     pub planning: bool,
-    /// The rollout pilot's Keeper setup (`a_setup_keeper`): on in rollouts, the planner's sampled games and
-    /// calibration, off in the real game. Copies keep it, so a probe of the real game plays like the real game.
-    pub setup_keeper: bool,
     pub whatif_depth: i32,
     pub hold_shigeki: bool,
     pub reserve_off: bool,   // Monte Carlo chose to spend the Shigeki mana reserve this turn
@@ -325,7 +322,6 @@ impl Game {
             whatif_pool_g: None,
             whatif_pre_keeper: 0,
             planning: true,
-            setup_keeper: false,
             whatif_depth: 0,
             hold_shigeki: false,
             reserve_off: false,
@@ -390,7 +386,6 @@ impl Game {
             whatif_pool_g: self.whatif_pool_g,
             whatif_pre_keeper: self.whatif_pre_keeper,
             planning: false,
-            setup_keeper: self.setup_keeper,
             whatif_depth: self.whatif_depth,
             hold_shigeki: self.hold_shigeki,
             reserve_off: self.reserve_off,
@@ -2854,7 +2849,7 @@ impl Game {
 
     fn a_setup_keeper(&mut self) -> bool {
         crate::prof!(34);
-        if !self.setup_keeper || self.keepers() > 0 || self.opts.keeper_combo_only {
+        if self.keepers() > 0 || self.opts.keeper_combo_only {
             return false;
         }
         for c in self.hand.clone() {
@@ -3335,7 +3330,6 @@ impl Game {
             }
             let mut c = self.clone_game();
             c.quiet = true;
-            c.setup_keeper = true;
             c.set_rng(PyRandom::new(s as u64));
             c.determinize();
             for m in moves {

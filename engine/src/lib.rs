@@ -149,7 +149,6 @@ fn calib_worker(db: &'static Db, base: &'static Opts, depth: i32, seed: u32, rol
     g.hand = (0..7).map(|_| g.library.pop().unwrap()).collect();
     g.mulligans = depth;
     g.planning = false;
-    g.setup_keeper = true;
     if rollouts == 0 && base.mull_pilot > 0 {
         return json!(search::pilot_game(&g, depth, seed ^ 0xF00D, base));
     }

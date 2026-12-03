@@ -68,6 +68,9 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   default): holding gives up next turn's spin, whose payoff is past the 2-turn horizon (user's seed 280176800, held
   with no haste piece: turn 10 -> 6). Paired MC: 78 faster / 43 slower (2000), 352 / 223 (10k), -0.016 turns.
   Asking MC at *every* recast was neutral; asking only when the planner wants to hold is not.
+- Keeper setup (`a_setup_keeper`: cast Keeper, or tutor it onto the battlefield) in the real game too, not just in
+  rollouts / planner samples (user's seed 571833549: never infinite -> turn 6). Paired: rule 130 faster / 17
+  slower (10k), planner 92 / 7, MC 19 / 2 (2000). Rule 6.453 -> 6.444, planner 6.039 -> 6.030, MC 5.765 -> 5.758.
 - Channel for value (`channel_value_sets`): options are the setup pieces plus the mills castable this turn, and
   also as many mills as the Channel itself pays for (cast next turn; user's seed 90655451: X=2 for Rumble +
   Something Worth Saving, turn 10 -> 8). Mills are ordered by net cost (Malevolent Rumble's Spawn pays 1 back).
@@ -91,9 +94,9 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 
   | command | current mean turn |
   |---|---|
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.453 |
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.039 |
-  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.765 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.444 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.030 |
+  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.758 |
 
   Update this table and README's table when they move.
 - Speed-ups must not change any game: compare per-game results (turn, line) for a few thousand seeds before and
@@ -123,9 +126,11 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 - Changing code while the viewer calibrates used to orphan pool workers holding the port; `--reload` now kills the
   whole process group.
 - Probes must play like the game they copy. `clone_game` turns `planning` off; the rollout pilot's Keeper setup
-  used to key on that, so Molt Tender's mana probe (and every other probe of the real game) saw Keeper cast where
-  the real game never casts it, and made useless mana. It now has its own flag (`setup_keeper`), set only for
-  rollouts, planner samples and calibration.
+  used to key on that, so Molt Tender's mana probe saw Keeper cast where the real game never casts it. A
+  `setup_keeper` flag then kept the setup (`a_setup_keeper`) to rollouts, planner samples and calibration, which
+  let the planner pick plans whose payoff was a play the real game never makes (user's seed 571833549: "hold
+  Shigeki" scored 48/48 because every sample then tutored Keeper with Celestial Reunion beholding Shigeki + Elves;
+  the real game held Shigeki for 7 turns and never went infinite). The flag is gone: every game does the setup.
 - Joraga's level-up is free when it can tap at once; the reserve check missed the GG back (fixed 2026-12-03:
   -0.044 turns for both non-MC pilots).
 - The solver's fixed order of setup payments can hide a line: a Llanowar Druid on the battlefield must untap the
