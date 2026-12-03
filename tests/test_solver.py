@@ -314,6 +314,21 @@ def test_regrow_a_land_for_the_land_drop():
     assert g.run({"op": "float_all"}, {"op": "check"})[-1]["value"] is True
 
 
+def test_spin_land_enters_tapped():
+    # User's seed 517463744, turn 3: Keeper just cast, 4 green left, Shigeki ready to spin. The spin's Forest enters
+    # tapped, so True Ancestry -> Forest + the land drop leaves 2 green, not the 3 Early Harvest needs (the engine
+    # used to put the spin's land in untapped and tap it for 2 more).
+    g = Pos()
+    g.lands = [{"name": "Forest", "tapped": True} for _ in range(4)]
+    g.creatures = [{"name": "Keeper of Progenitus", "sick": True}]  # Sol Ring's mana went to Keeper: left out
+    g.hand = ["True Ancestry", "Lignify", "Early Harvest"]
+    g.gy = ["Primal Growth", "Honored Hierarch"]
+    g.library = ["Forest", "Forest", "Celestial Reunion", "Molt Tender"]
+    g.turn, g.sz, g.floated, g.pool_g = 3, "bf", True, 4
+    assert g.run({"op": "main_loop"})[-1]["value"] is False
+    assert len(g.after["lands"]) >= 5 and all(l["tapped"] for l in g.after["lands"])
+
+
 def test_analyze_the_pollen_collects_evidence_with_a_spare_regrowth():
     # User's seed 295333575, turn 5: the graveyard's only non-combo card with mana value is Trickster's Elk (4), so
     # evidence 8 also exiles Season of Renewal (Peerless Recycling in hand still returns Shigeki). Analyze the Pollen

@@ -94,9 +94,9 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 
   | command | current mean turn |
   |---|---|
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.444 |
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.030 |
-  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.758 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.447 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.032 |
+  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.769 |
 
   Update this table and README's table when they move.
 - Speed-ups must not change any game: compare per-game results (turn, line) for a few thousand seeds before and
@@ -110,6 +110,10 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   auras) may only count it this turn if that land's mana is still unspent (`aura_gain_now`); otherwise the line is
   illegal (user's seed 183038531: one Forest paid for Utopia Sprawl, Wild Growth and Llanowar Elves). Arbor Elf
   is credited the enchanted Forest only if its own mana is still unspent too (`arbor_bonus`; seed 774206554).
+- Lands that enter tapped (Shigeki's spin, Far Wanderings, Flare of Cultivation) used to enter *untapped*
+  (`add_land` ignored its flag), and a later `float_all` (land-regrowth check) tapped them for mana: user's seed
+  517463744 cast Early Harvest with 2 green, turn 3 -> 4. They are now tapped and `entered_tapped` (no aura mana
+  on them that turn, `aura_gain_now`). Rule 6.444 -> 6.447, planner 6.030 -> 6.032, MC 5.758 -> 5.769 (2000).
   So a land aura that pays for itself at once goes before any other spending (`aura_first`; seed 63394034:
   Rift Sower suspended first left too little plain mana to keep Arbor Elf for the Overgrowth Forest). Rarely
   matters (17 of 10k MC games), neutral on the baselines. `mill_first` also pulls a land aura forward when that

@@ -52,11 +52,13 @@ pub struct Perm {
     pub renowned: bool,
     pub bonus: i32,
     pub counters: i32,
+    /// a land that entered the battlefield tapped this turn (Shigeki's spin, Far Wanderings, ...): it made no mana
+    pub entered_tapped: bool,
 }
 
 impl Perm {
     fn new(card: C, sick: bool) -> Perm {
-        Perm { card: Some(card), token: false, sick, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0 }
+        Perm { card: Some(card), token: false, sick, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0, entered_tapped: false }
     }
 }
 
@@ -643,6 +645,10 @@ impl Game {
             self.lands.push(p);
             self.produce_land(card, 0, None);
         } else {
+            // enters tapped: no mana this turn (it used to enter untapped, and a later float_all tapped it for mana;
+            // user's seed 517463744: the spin's Forest paid for an Early Harvest that couldn't be cast)
+            p.tapped = tapped;
+            p.entered_tapped = tapped;
             self.lands.push(p);
         }
     }
@@ -858,6 +864,7 @@ impl Game {
         for p in self.lands.iter_mut().chain(self.creatures.iter_mut()).chain(self.artifacts.iter_mut()) {
             p.tapped = false;
             p.sick = false;
+            p.entered_tapped = false;
         }
         self.s_sick = false;
         self.pool_g = 0;
@@ -1616,6 +1623,9 @@ impl Game {
         g -= g.min(cc.gen - c_used);
         let col = self.pool_c - c_used;
         let l = &self.lands[t];
+        if l.entered_tapped {
+            return 0; // it made no mana this turn, so an aura on it adds none either
+        }
         let lc = self.cd(l.card.unwrap());
         let y = 1 + if lc.is_forest { self.keepers() } else { 0 };
         let ok = if lc.is_forest || lc.is_basic {
@@ -2668,7 +2678,7 @@ impl Game {
         let mut e = Perm::new(c, false);
         e.counters = 1;
         self.enchantments.push(e);
-        self.creatures.push(Perm { card: None, token: true, sick: true, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0 });
+        self.creatures.push(Perm { card: None, token: true, sick: true, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0, entered_tapped: false });
     }
 
     fn a_regrowth_value(&mut self) -> bool {

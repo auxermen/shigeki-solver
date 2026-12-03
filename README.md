@@ -136,7 +136,7 @@ Shigeki still in hand (Channel needs it there), and if so it keeps it.
 
 | Pilot | Mean turn (this list) | 10k games |
 |---|---|---|
-| `--no-mc --no-plan` | 6.44 | < 1 s |
+| `--no-mc --no-plan` | 6.45 | < 1 s |
 | `--no-mc` (planner) | 6.03 | ~25 s |
 | default (planner + Monte Carlo mulligans/choices) | **~5.81** | ~1 min |
 
