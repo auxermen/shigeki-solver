@@ -53,6 +53,16 @@ input.seed { width: 120px; } input.turnin { width: 52px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .sep { width: 1px; height: 22px; background: var(--line); }
 .spacer { flex: 1; }
+/* options panel under the gear button */
+.ctl.end { margin-left: auto; }  /* gear + theme: always at the right end of their row, so the panel opens on screen */
+.opts-wrap { position: relative; }
+#optsBtn { position: relative; }
+#optsBtn .dot { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--k-combo); }
+.opts { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 8px;
+        padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.opts[hidden] { display: none; }
+.opts label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink); cursor: pointer; }
+.opts .hint { font-size: 11.5px; color: var(--ink-3); }
 
 /* layout */
 .main { display: grid; grid-template-columns: 330px 1fr; min-height: 0; }
@@ -170,17 +180,21 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
       <button class="btn" id="slowGame">Slow game</button><label for="slowT">turn ≥</label><input id="slowT" class="turnin" type="number" value="9" min="2">
       <button class="btn" id="fastGame">Fast game</button><label for="fastT">turn ≤</label><input id="fastT" class="turnin" type="number" value="5" min="2">
     </div>
-    <div class="sep"></div>
-    <div class="ctl">
+    <div class="ctl end">
+    <div class="opts-wrap">
+      <button class="btn" id="optsBtn" title="Options" aria-haspopup="true" aria-expanded="false">⚙<span class="dot" hidden></span></button>
+      <div class="opts" id="opts" hidden>
       <label title="Before each main phase, score setup plans (tutor Keeper/Druid, Regrowth a tutor, hold Shigeki) by sampling the next draws"><input type="checkbox" id="plan" checked> lookahead planner</label>
       <label title="Keeper of Progenitus only enters the battlefield on the turn you go infinite"><input type="checkbox" id="kco"> Keeper only on combo turn</label>
       <label title="Mulligans and card choices decided by rollouts. The first game for a new decklist or engine version takes ~10 s to calibrate; after that it is cached. Untick for the faster rule-based pilot."><input type="checkbox" id="mc" checked> Monte Carlo pilot</label>
       <label><input type="checkbox" id="imgs" checked> card images</label>
       <label><input type="checkbox" id="mull" checked> mulligans</label>
-      <label for="maxT">max turns</label><input id="maxT" class="turnin" type="number" value="12" min="2" max="30">
+      <label for="maxT">max turns <input id="maxT" class="turnin" type="number" value="12" min="2" max="30"></label>
+      <div class="hint">Changes apply to the next game.</div>
+      </div>
     </div>
-    <div class="spacer"></div>
     <button class="btn" id="theme" title="Toggle theme">◐</button>
+    </div>
   </header>
   <div class="main">
     <aside>
@@ -573,6 +587,20 @@ $("#loadSeed").onclick = () => load(`/api/game?seed=${$("#seed").value}`);
 $("#seed").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loadSeed").click(); });
 $("#slowGame").onclick = () => load(`/api/find?min_turn=${$("#slowT").value}`);
 $("#fastGame").onclick = () => load(`/api/find?max_turn=${$("#fastT").value}`);
+const OPT_IDS = ["plan", "kco", "mc", "mull", "maxT"];  // not card images: a display preference, saved
+const OPT_DEFAULTS = Object.fromEntries(OPT_IDS.map((id) => [id, $("#" + id).type === "checkbox" ? $("#" + id).defaultChecked : $("#" + id).defaultValue]));
+function optsDot() {  // a dot on the gear when the options aren't the defaults, so hidden settings aren't forgotten
+  const changed = OPT_IDS.some((id) => { const el = $("#" + id); return (el.type === "checkbox" ? el.checked : el.value) !== OPT_DEFAULTS[id]; });
+  $("#optsBtn .dot").hidden = !changed;
+}
+function showOpts(open) {
+  $("#opts").hidden = !open;
+  $("#optsBtn").setAttribute("aria-expanded", String(open));
+}
+$("#optsBtn").onclick = (e) => { e.stopPropagation(); showOpts($("#opts").hidden); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".opts-wrap")) showOpts(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") showOpts(false); });
+$("#opts").addEventListener("input", optsDot);
 $("#theme").onclick = () => {
   const r = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const curDark = r.dataset.theme ? r.dataset.theme === "dark" : dark;
@@ -592,6 +620,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("deck")) $("#deck").value = h.get("deck");
   if (h.get("mc") === "0") $("#mc").checked = false;
+  optsDot();
   load(h.get("seed") ? `/api/game?seed=${h.get("seed")}` : "/api/game");
 })();
 </script>
