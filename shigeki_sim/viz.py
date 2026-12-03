@@ -104,12 +104,19 @@ def game_json(deck_i, seed, opts):
     }
 
 
-def find_seed(deck_i, opts, pred):
-    """A random seed whose game satisfies pred(turn), searched in batches with the engine."""
+def search_limit(opts):
+    """Slow / Fast game's default number of games to try (the viewer's "search up to" field overrides it)."""
+    return 5000 if opts.mc else 50000
+
+
+def find_seed(deck_i, opts, pred, limit):
+    """A random seed whose game satisfies pred(turn), searched in batches with the engine (at most `limit` games)."""
     rng = random.Random()
-    batch = 200 if opts.mc else 2000
-    for _ in range(25):
-        seeds = [rng.randrange(1, 10 ** 9) for _ in range(batch)]
+    tried = 0
+    while tried < limit:
+        n = min(200 if opts.mc else 2000, limit - tried)
+        seeds = [rng.randrange(1, 10 ** 9) for _ in range(n)]
+        tried += n
         games = engine.simulate(State.decks[deck_i][0], seeds, opts, jobs=os.cpu_count() or 1)
         for s, r in zip(seeds, games):
             if pred(r[0]):
@@ -178,9 +185,11 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     hi = int(hi)
                     pred = lambda t: t is not None and t <= hi
-                seed = find_seed(deck_i, opts, pred)
+                limit = int(q["limit"]) if q.get("limit") else search_limit(opts)
+                seed = find_seed(deck_i, opts, pred, max(1, limit))
                 if seed is None:
-                    return self.send(404, json.dumps({"error": "no matching game found; try a less extreme turn limit"}))
+                    return self.send(404, json.dumps({"error": f"no matching game in {limit:,} games; try a less "
+                                                                f"extreme turn limit or search more games"}))
                 return self.send(200, json.dumps(game_json(deck_i, seed, opts)))
             return self.send(404, json.dumps({"error": "not found"}))
         except ConnectionError:  # the browser left (reload / new request) before the game was ready

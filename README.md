@@ -22,8 +22,9 @@ python3 -m shigeki_sim.viz decklist.txt --reload            # restarts itself wh
 ```
 
 * **New game** starts a random game. **Slow game** / **Fast game** keep generating games until one goes infinite on turn ≥ N
-  (or never) / ≤ N; they search up to 5,000 (Monte Carlo) or 50,000 games in a few seconds, so even
-  turn-10 games (about 0.1%) turn up. The seed is shown and saved in the URL, so a game can always be reloaded.
+  (or never) / ≤ N. By default they try up to 5,000 games (Monte Carlo) or 50,000 (other pilots), so even
+  turn-10 games (about 0.1%) turn up; **search up to N games** in the ⚙ options changes that. The seed is shown
+  and saved in the URL, so a game can always be reloaded.
 * Step through every play, mulligans included: ← → for steps, ↑ ↓ for turns, or click a play in the left column.
   Cards that changed zone in the current step are highlighted. Hover a card to see its rules text and its
   simulator type.

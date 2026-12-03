@@ -46,7 +46,7 @@ header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 650; letter-spacing
 .ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ctl label { color: var(--ink-2); font-size: 12px; }
 input[type=number], input[type=text], select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
-input.seed { width: 120px; } input.turnin { width: 52px; }
+input.seed { width: 120px; } input.turnin { width: 52px; } input.searchin { width: 84px; }
 .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
 .btn:hover { border-color: var(--ink-3); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
@@ -190,6 +190,7 @@ details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
       <label><input type="checkbox" id="imgs" checked> card images</label>
       <label><input type="checkbox" id="mull" checked> mulligans</label>
       <label for="maxT">max turns <input id="maxT" class="turnin" type="number" value="12" min="2" max="30"></label>
+      <label for="searchN" title="How many games Slow game / Fast game play at most before giving up. Blank: 5,000 with the Monte Carlo pilot, 50,000 without.">search up to <input id="searchN" class="searchin" type="number" min="1" step="1000" placeholder="auto"> games</label>
       <div class="hint">Changes apply to the next game.</div>
       </div>
     </div>
@@ -334,18 +335,19 @@ async function staticApi(url) {
     const pred = q.min_turn ? (t) => t === null || t >= +q.min_turn : (t) => t !== null && t <= +q.max_turn;
     // batches of random seeds on every core; give up after about as many games as viz.py tries
     const n = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4));
-    const batch = opts.mc ? 10 : opts.plan ? 50 : 500, limit = opts.mc ? 3000 : opts.plan ? 10000 : 50000;
+    const batch = opts.mc ? 10 : opts.plan ? 50 : 500;
+    const limit = Math.max(1, +q.limit || (opts.mc ? 5000 : 50000));  // viz.py: search_limit
     let tried = 0, found = null;
     await Promise.all(Array.from({ length: n }, async (_, w) => {
       while (found === null && tried < limit) {
-        const seeds = Array.from({ length: batch }, randomSeed);
-        tried += batch;
+        const seeds = Array.from({ length: Math.min(batch, limit - tried) }, randomSeed);
+        tried += seeds.length;
         const out = await engineCall(w, { ...base, task: "sim", seeds, jobs: 1 });
         out.games.forEach((g, i) => { if (found === null && pred(g[0])) found = seeds[i]; });
-        if (found === null) progress(`Searching… ${Math.min(tried, limit)} games played`);
+        if (found === null) progress(`Searching… ${tried.toLocaleString()} / ${limit.toLocaleString()} games played`);
       }
     }));
-    if (found === null) throw new Error("no matching game found; try a less extreme turn limit");
+    if (found === null) throw new Error(`no matching game in ${limit.toLocaleString()} games; try a less extreme turn limit or search more games`);
     return game(found);
   }
   throw new Error("not found: " + path);
@@ -585,9 +587,10 @@ $("#imgs").onchange = () => {
 };
 $("#loadSeed").onclick = () => load(`/api/game?seed=${$("#seed").value}`);
 $("#seed").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loadSeed").click(); });
-$("#slowGame").onclick = () => load(`/api/find?min_turn=${$("#slowT").value}`);
-$("#fastGame").onclick = () => load(`/api/find?max_turn=${$("#fastT").value}`);
-const OPT_IDS = ["plan", "kco", "mc", "mull", "maxT"];  // not card images: a display preference, saved
+const searchQuery = () => (+$("#searchN").value > 0 ? `&limit=${Math.floor(+$("#searchN").value)}` : "");
+$("#slowGame").onclick = () => load(`/api/find?min_turn=${$("#slowT").value}${searchQuery()}`);
+$("#fastGame").onclick = () => load(`/api/find?max_turn=${$("#fastT").value}${searchQuery()}`);
+const OPT_IDS = ["plan", "kco", "mc", "mull", "maxT", "searchN"];  // not card images: a display preference, saved
 const OPT_DEFAULTS = Object.fromEntries(OPT_IDS.map((id) => [id, $("#" + id).type === "checkbox" ? $("#" + id).defaultChecked : $("#" + id).defaultValue]));
 function optsDot() {  // a dot on the gear when the options aren't the defaults, so hidden settings aren't forgotten
   const changed = OPT_IDS.some((id) => { const el = $("#" + id); return (el.type === "checkbox" ? el.checked : el.value) !== OPT_DEFAULTS[id]; });
