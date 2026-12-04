@@ -233,12 +233,14 @@ mostly keeps hands with an untapper in them. Caveats:
 * Mesmeric Orb mills for actual untaps, including lands, mana creatures, artifacts, Arbor Elf and land-untap
   spells/abilities. Milling an empty library is harmless; trying to draw from it loses the game.
 * Rofellos's Gift reveals other green cards still in hand (including Shigeki there) and returns up to that many
-  enchantments. The Gift itself and cards it returns cannot count toward that cast's reveal.
+  enchantments, Shigeki from the graveyard first. The Gift itself and cards it returns cannot count toward that
+  cast's reveal.
 * Shang-Chi grants activation haste, not combat haste. Its mana can pay for Shigeki's activation/Channel or
   Joraga's level-up, never spells, equipment abilities or Pact upkeep.
 * Shared Summons finds up to two differently named creatures. Summoner's Pact finds only green creatures and
   requires a separate 2GG payment per cast at the next upkeep, before drawing or playing a land. Unpaid Pacts and
-  empty-library draws are losses, counted as turn `max_turns + 1`.
+  empty-library draws are losses, counted as turn `max_turns + 1`. With a Pact due, the pilot skips plays that
+  would leave the next upkeep unpaid unless they win this turn; mana left over after the payment is lost.
 * Win conversion isn't modelled. Infinite mana with this deck's loopers is treated as the win.
 * Colorless mana is tracked for Sol Ring, Demolition Field, Boreal Druid and Eldrazi Spawn. "Any color" mana counts as green.
 * About 0.1 turns is the smallest difference worth trusting at 20k games. Check the "significant" line.

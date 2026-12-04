@@ -1174,6 +1174,12 @@ impl Game {
             self.pay(2, 2);
             lg!(self, "pay Summoner's Pact upkeep (2GG)");
         }
+        if self.pact_due > 0 {
+            // mana empties between steps: what the upkeep tapped is gone, and those taps can't wait for later plays
+            self.pool_g = 0;
+            self.pool_c = 0;
+            self.ledger = Ledger::default();
+        }
         self.pact_due = 0;
         // draw
         if draw && (self.turn > 1 || self.opts.draw_first_turn) {
@@ -1248,9 +1254,12 @@ impl Game {
                     self.creatures[i].tapped = true;
                 }
                 Kind::Arbor => {
-                    if let Some(j) = (0..self.lands.len()).find(|&j| {
-                        !self.lands[j].tapped && self.cd(self.lands[j].card.unwrap()).is_forest
-                    }) {
+                    let forests: Vec<usize> =
+                        (0..self.lands.len()).filter(|&j| self.cd(self.lands[j].card.unwrap()).is_forest).collect();
+                    if let Some(j) = first_max_by(forests, |j| (self.lands[j].tapped, self.lands[j].bonus)) {
+                        if self.lands[j].tapped {
+                            self.orb_untaps(1);
+                        }
                         self.lands[j].tapped = true;
                         let (land, bonus) = (self.lands[j].card.unwrap(), self.lands[j].bonus);
                         self.tap_land(land, bonus, None, true);
@@ -1534,11 +1543,63 @@ impl Game {
 
     /// One pass of the priority list: the index of the action taken, or None.
     fn step(&mut self) -> Option<usize> {
+        self.step_skip(&[]).map(|a| a.min(24))
+    }
+
+    /// step() without the actions in `skip` (ids: 0..24 act(), 24 support, 25 Gift, 26 creature tutor).
+    fn step_skip(&mut self, skip: &[usize]) -> Option<usize> {
         crate::prof!(23);
-        if self.a_support() || self.a_gift() || self.a_creature_tutor() {
-            return Some(24);
+        (24..27).chain(0..24).filter(|a| !skip.contains(a)).find(|&a| self.play(a))
+    }
+
+    /// One main-loop play by id: step_skip's ids, plus 100 aura_first and 101 mill_first.
+    fn play(&mut self, a: usize) -> bool {
+        match a {
+            24 => self.a_support(),
+            25 => self.a_gift(),
+            26 => self.a_creature_tutor(),
+            100 => self.aura_first(),
+            101 => self.mill_first(),
+            _ => self.act(a),
         }
-        (0..24).find(|&a| self.act(a))
+    }
+
+    /// Next upkeep can pay every Summoner's Pact due (always true without a debt or on the last turn).
+    fn pact_safe(&self) -> bool {
+        if self.pact_due == 0 || self.turn >= self.opts.max_turns {
+            return true;
+        }
+        let mut c = self.clone_game();
+        c.quiet = true;
+        c.whatif_depth += 1;
+        c.end_turn();
+        c.turn += 1;
+        c.begin_turn(false);
+        !c.lost
+    }
+
+    /// With a Pact due: the next play that either wins now or keeps next upkeep's payment, tried on a copy first
+    /// (Molt Tender exiling the last spare card, a Spawn or a creature spent can each leave it unpaid).
+    fn guarded_play(&mut self) -> bool {
+        let mut skip: Vec<usize> = Vec::new();
+        loop {
+            let mut c = self.clone_game();
+            c.quiet = true;
+            let a = if !skip.contains(&100) && c.aura_first() {
+                100
+            } else if !skip.contains(&101) && c.mill_first() {
+                101
+            } else {
+                match c.step_skip(&skip) {
+                    Some(a) => a,
+                    None => return false,
+                }
+            };
+            if c.check() || c.pact_safe() {
+                return self.play(a);
+            }
+            skip.push(a);
+        }
     }
 
     /// Main-loop actions that mill (put library cards into the graveyard).
@@ -1721,7 +1782,12 @@ impl Game {
         while guard < 60 && !self.lost {
             guard += 1;
             self.maybe_spend_reserve();
-            if self.aura_first() || self.mill_first() || self.step().is_some() {
+            let acted = if self.pact_due > 0 {
+                self.guarded_play()
+            } else {
+                self.aura_first() || self.mill_first() || self.step().is_some()
+            };
+            if acted {
                 self.n_actions += 1;
                 if self.check() {
                     return true;
@@ -1766,22 +1832,28 @@ impl Game {
             }
             let n = self.hand.iter().filter(|&&x| x != c && self.cd(x).is_green).count()
                 + (self.sz == Zone::Hand) as usize;
+            // Shigeki (an enchantment creature) in the graveyard comes back first
+            let shigeki = self.sz == Zone::Gy && n > 0;
             let mut targets: Vec<C> = self.gy.iter().copied()
                 .filter(|&x| self.cd(x).types & T_ENCHANTMENT != 0)
                 .collect();
             targets.sort_by_key(|&x| -self.want_score(x));
-            targets.truncate(n);
-            if targets.is_empty() {
+            targets.truncate(n - shigeki as usize);
+            if targets.is_empty() && !shigeki {
                 continue;
             }
             remove_first(&mut self.hand, c);
             self.pay(self.spell_gen(self.cd(c)), self.cd(c).green);
+            if shigeki {
+                self.sz = Zone::Hand;
+            }
             for &x in &targets {
                 remove_first(&mut self.gy, x);
                 self.hand.push(x);
             }
             self.gy.push(c);
-            lg!(self, "cast Rofellos's Gift: reveal {} green cards, return {}", n, self.names(&targets));
+            lg!(self, "cast Rofellos's Gift: reveal {} green cards, return {}{}", n,
+                if shigeki { "Shigeki " } else { "" }, self.names(&targets));
             return true;
         }
         false
@@ -1818,9 +1890,7 @@ impl Game {
                 probe.quiet = true;
                 probe.whatif_depth += 1;
                 probe.do_tutor(t, target, opt);
-                probe.turn += 1;
-                probe.begin_turn(false);
-                if probe.lost {
+                if !probe.pact_safe() {
                     continue;
                 }
             }
@@ -3657,7 +3727,7 @@ impl Game {
             })
             .collect();
         // net cost: Malevolent Rumble's Spawn pays back 1, so it comes before an equal-cost mill without one
-        diggers.sort_by_key(|&c| self.cd(c).cost() - self.cd(c).p.spawn);
+        diggers.sort_by_key(|&c| self.spell_cost(self.cd(c)) - self.cd(c).p.spawn);
         let afford = |n: i32| self.can_pay(2 * n, 2);
         let mut out: Vec<Vec<C>> = Vec::new();
         for x in 1..=order.len() {
@@ -3670,9 +3740,9 @@ impl Game {
         let mut budget = self.total() - 2 * base.len() as i32 - 2;
         let mut picked: Vec<C> = Vec::new();
         for &c in &diggers {
-            if afford((base.len() + picked.len() + 1) as i32) && budget - 2 - self.cd(c).cost() >= 0 {
+            if afford((base.len() + picked.len() + 1) as i32) && budget - 2 - self.spell_cost(self.cd(c)) >= 0 {
                 picked.push(c);
-                budget -= 2 + self.cd(c).cost() - self.cd(c).p.spawn;
+                budget -= 2 + self.spell_cost(self.cd(c)) - self.cd(c).p.spawn;
             }
         }
         let mut ks = vec![picked.len(), (picked.len() + 1) / 2];

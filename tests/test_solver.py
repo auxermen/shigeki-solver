@@ -572,9 +572,15 @@ def test_rofellos_gift_reveals_other_green_cards_and_returns_enchantments():
     g.hand += ["Birds of Paradise", "Summoner's Pact"]
     assert g.run({"op": "gift"})[-1]["value"] is True
     names = [c[1] for c in g.after["hand"]]
-    assert "Heartbeat of Spring" in names and "Wild Growth" in names
+    # two revealed: Shigeki (an enchantment creature) from the graveyard first, then one enchantment
+    assert g.after["shigeki"]["zone"] == "hand"
+    assert ("Heartbeat of Spring" in names) + ("Wild Growth" in names) == 1
     assert "Birds of Paradise" in names and "Summoner's Pact" in names
-    assert [c[1] for c in g.after["gy"]] == ["Sol Ring", "Rofellos's Gift"]
+    sz = state(1, hand=["Rofellos's Gift", "Birds of Paradise"], gy=["Heartbeat of Spring", "Wild Growth"])
+    sz.hand += ["Summoner's Pact"]
+    assert sz.run({"op": "gift"})[-1]["value"] is True
+    names = [c[1] for c in sz.after["hand"]]
+    assert "Heartbeat of Spring" in names and "Wild Growth" in names  # Shigeki in hand counts, 3 revealed
 
 
 def test_rofellos_gift_can_reveal_shigeki_but_not_recovered_cards():
@@ -689,6 +695,37 @@ def test_each_pact_requires_a_separate_full_upkeep_payment():
         if not lost:
             assert g.after["pool"]["g"] == 0
 
+
+def test_pact_debt_keeps_next_upkeeps_mana():
+    # seed 7001015: Molt Tender exiled the last spare graveyard card to cast Honored Hierarch, then 3 Forests
+    # could not pay 2GG. With a Pact due, plays that leave the upkeep unpaid are skipped.
+    g = state(3, hand=["Honored Hierarch"], gy=["Forest", "Forest"], sz="gy", creatures=["Molt Tender"], pool=0)
+    g.turn, g.pact_due = 3, 1
+    g.library = ["Forest"] * 10
+    g.run({"op": "main_loop"}, {"op": "begin_turn", "draw": False})
+    assert g.after["lost"] is False
+    assert any(c[1] == "Honored Hierarch" for c in g.after["hand"])
+
+
+def test_upkeep_mana_left_after_pact_empties():
+    g = state(0, sz="gy")
+    g.lands = [{"name": "Forest", "tapped": False, "bonus": 2}, {"name": "Forest", "tapped": False, "bonus": 2}]
+    g.run({"op": "set", "pact_due": 1}, {"op": "begin_turn", "draw": False})
+    assert g.after["lost"] is False
+    assert g.after["pool"]["g"] == 0  # 6 made, 4 paid: the other 2 are gone by the main phase
+
+
+def test_arbor_elf_untaps_a_forest_for_the_pact_upkeep():
+    g = state(3, sz="gy", creatures=["Arbor Elf"])
+    g.run({"op": "set", "pact_due": 1}, {"op": "begin_turn", "draw": False})
+    assert g.after["lost"] is False
+
+
+def test_rofellos_gift_returns_shigeki_from_the_graveyard():
+    g = state(1, hand=["Rofellos's Gift", "Birds of Paradise"], gy=["Wild Growth"], sz="gy")
+    assert g.run({"op": "gift"})[-1]["value"] is True
+    assert g.after["shigeki"]["zone"] == "hand"
+    assert [c[1] for c in g.after["gy"]] == ["Wild Growth", "Rofellos's Gift"]
 
 if __name__ == "__main__":
     for name, f in list(globals().items()):

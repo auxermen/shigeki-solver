@@ -90,6 +90,11 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   (activation haste and restricted `pool_a`), Shared Summons (two differently named creatures), and Summoner's Pact
   (`pact_due`, mandatory upkeep payment / loss). `pool_a` only pays creature-source abilities, never spells, equip
   or Pact upkeep; empty-library draws lose. Monte Carlo can hold the four support permanents rather than cast them.
+  With a Pact due, each main-loop play is tried on a copy first (`guarded_play`) and skipped unless it wins now or
+  next upkeep can still pay (`pact_safe`; seed 7001015 on a test deck: Molt Tender exiled the last spare card for
+  Honored Hierarch, then 3 Forests couldn't pay 2GG). Mana left after the upkeep payment empties (and its ledger
+  taps can't wait for later plays); Arbor Elf untaps a tapped Forest there. Rofellos's Gift returns Shigeki from
+  the graveyard first.
   Autumn's Veil, Fog and Seedtime remain intentionally blank.
 
 ## Checking a change
