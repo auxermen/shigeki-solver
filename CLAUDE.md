@@ -100,9 +100,9 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 
   | command | current mean turn |
   |---|---|
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.473 |
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.047 |
-  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.763 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.447 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.034 |
+  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.771 |
 
   Update this table and README's table when they move.
 - Speed-ups must not change any game: compare per-game results (turn, line) for a few thousand seeds before and
@@ -150,6 +150,10 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   the real game held Shigeki for 7 turns and never went infinite). The flag is gone: every game does the setup.
 - Joraga's level-up is free when it can tap at once; the reserve check missed the GG back (fixed 2026-12-03:
   -0.044 turns for both non-MC pilots).
+- Shang-Chi's `pool_a` pays abilities only: check a spell (Shigeki's recast) with `can_pay(shigeki_gen(), 1)`,
+  never `can_pay_ability`, and keep the spin thresholds at their full cost (equip + spin + recast). PR #1 had
+  them 1-2 mana low (rule 6.447 -> 6.473 on a deck without any of its cards) and crashed with Shang-Chi. Pay an
+  ability before a generic cost in the same play: `pay()` spends green before Spawns.
 - The solver's fixed order of setup payments can hide a line: a Llanowar Druid on the battlefield must untap the
   Forests right after Keeper, before equipment from hand and Shigeki (user's seed 924420813). `prefix_ok` mirrors
   that order and must change with it.

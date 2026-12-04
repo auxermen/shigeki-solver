@@ -2494,20 +2494,20 @@ impl Game {
             Some(e) if !self.hold_shigeki => e,
             _ => return false,
         };
-        if self.sz == Zone::Hand && self.can_pay(eq + self.shigeki_gen() + 1, 1) {
+        if self.sz == Zone::Hand && self.can_pay(eq + self.shigeki_gen() + 2, 1) {
             self.cast_shigeki();
         }
-        if self.sz == Zone::Bf && !self.can_activate() && self.can_pay_ability(eq + 1, 1) {
+        if self.sz == Zone::Bf && !self.can_activate() && self.can_pay_ability(eq + self.shigeki_gen() + 2, 1) {
             self.pay(eq, 0);
             self.s_hasted = true;
             lg!(self, "equip haste to Shigeki");
         }
-        if self.can_activate() && self.can_pay_ability(2, 1) {
+        if self.can_activate() && self.can_pay_ability(self.shigeki_gen() + 2, 1) {
             self.shigeki_activate();
             if self.check() {
                 return true;
             }
-            if self.can_pay_ability(1, 1) {
+            if self.can_pay(self.shigeki_gen(), 1) {
                 self.cast_shigeki();
             }
             return true;
@@ -2521,8 +2521,8 @@ impl Game {
         if self.sz != Zone::Bf || self.can_activate() || !self.can_pay_ability(eq + 1, 1) {
             return false;
         }
+        self.pay_ability(1, 1); // activation first: the equip's generic must not spend its green
         self.pay(eq, 0);
-        self.pay_ability(1, 1);
         self.s_hasted = true;
         lg!(self, "equip haste to Shigeki");
         self.shigeki_activate_paid();
@@ -2578,7 +2578,7 @@ impl Game {
         }
         if self.sz == Zone::Hand
             && self.turn >= 3
-            && self.can_pay_ability(1, 1)
+            && self.can_pay(self.shigeki_gen(), 1)
             && self.combo_possible_soon()
             && self.next_turn_combo(false)
             && !self.next_turn_combo(true)
