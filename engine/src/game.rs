@@ -52,13 +52,175 @@ pub struct Perm {
     pub renowned: bool,
     pub bonus: i32,
     pub counters: i32,
-    /// a land that entered the battlefield tapped this turn (Shigeki's spin, Far Wanderings, ...): it made no mana
-    pub entered_tapped: bool,
 }
 
 impl Perm {
     fn new(card: C, sick: bool) -> Perm {
-        Perm { card: Some(card), token: false, sick, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0, entered_tapped: false }
+        Perm { card: Some(card), token: false, sick, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0 }
+    }
+}
+
+/// One tap of a land for mana this turn (Arbor Elf's untap-and-tap is a tap of the land it untaps).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Tap {
+    pub land: C,
+    pub arbor: bool,
+    pub forest: bool,
+    pub out: i16,
+    /// how much of out is green
+    pub gout: i16,
+    /// -1: tapped up front ("tap everything"); k: tapped after event k (so its mana can't have paid for events <= k)
+    pub after: i8,
+    /// can't be moved later any more (its land was sacrificed)
+    pub fixed: bool,
+}
+
+/// This turn's land taps, for plays that pay off only if a land is tapped *after* them, although "tap everything"
+/// floated all the mana up front: a land aura (that land's tap then makes the aura's mana too) and Keeper of
+/// Progenitus entering (it doubles the Forests tapped after it). Each such play is an event, with the pool left
+/// right after paying for it; moving a tap after event k takes its mana out of every event it now follows, and the
+/// pool left at each event must still cover the taps that come after it (in total and in green). Without this, each
+/// play checked only its own land against the pool, and two plays could count the same mana as unspent (user's
+/// seed 630369719: Wild Growth then Overgrowth, each "tapped after"; Keeper doubling the Forests that paid for it).
+/// Fixed-size (no allocation when game copies clone it): a turn has far fewer land taps and such plays.
+#[derive(Clone, Copy, Default)]
+pub struct Ledger {
+    pub taps: crate::av::Av<Tap, 48>,
+    /// per event: (pool left, green left) after paying for it, minus the mana of the taps that come after it
+    pub slack: crate::av::Av<(i32, i32), 16>,
+    /// changes to existing taps (what-if snapshots keep only the lengths: a what-if may add taps, never change them)
+    pub mods: u32,
+}
+
+impl Ledger {
+    fn event(&mut self, total: i32, green: i32) -> i32 {
+        self.slack.push((total, green));
+        self.slack.len() as i32 - 1
+    }
+
+    /// Move these taps after event k, if every event they move past can spare their mana.
+    fn defer(&mut self, taps: &[usize], k: i32) -> bool {
+        for j in 0..=k {
+            let (mut t, mut g) = self.slack[j as usize];
+            for &i in taps {
+                let tp = &self.taps[i];
+                if (tp.after as i32) < j {
+                    t -= tp.out as i32;
+                    g -= tp.gout as i32;
+                }
+            }
+            if t < 0 || g < 0 {
+                return false;
+            }
+        }
+        for j in 0..=k {
+            for &i in taps {
+                let tp = self.taps[i];
+                if (tp.after as i32) < j {
+                    self.slack[j as usize].0 -= tp.out as i32;
+                    self.slack[j as usize].1 -= tp.gout as i32;
+                }
+            }
+        }
+        for &i in taps {
+            self.taps[i].after = self.taps[i].after.max(k as i8);
+        }
+        self.mods += 1;
+        true
+    }
+
+    /// The taps of this land: its own tap (if it was tapped for mana) and Arbor Elf's re-tap of it.
+    fn taps_of(&self, land: C) -> (Option<usize>, Option<usize>) {
+        let own = self.taps.iter().position(|t| t.land == land && !t.arbor && !t.fixed);
+        let arbor = self.taps.iter().position(|t| t.land == land && t.arbor && !t.fixed);
+        (own, arbor)
+    }
+
+    /// Keeper of Progenitus enters with this pool left after paying for it: tap as many Forests as can wait until
+    /// after it (cheapest first; a land's own tap takes Arbor Elf's re-tap of it along). Returns how many.
+    pub fn keeper_enters(&mut self, total: i32, green: i32) -> i32 {
+        let k = self.event(total, green);
+        let mut order: Vec<usize> = (0..self.taps.len()).filter(|&i| self.taps[i].forest && !self.taps[i].fixed).collect();
+        order.sort_by_key(|&i| (self.taps[i].out, !self.taps[i].arbor));
+        let mut n = 0;
+        for i in order {
+            if self.taps[i].after as i32 >= k {
+                continue;
+            }
+            let mut group = vec![i];
+            if !self.taps[i].arbor {
+                if let (_, Some(a)) = self.taps_of(self.taps[i].land) {
+                    if (self.taps[a].after as i32) < k {
+                        group.push(a);
+                    }
+                }
+            }
+            if self.defer(&group, k) {
+                for &g in &group {
+                    self.taps[g].out += 1;
+                    self.taps[g].gout += 1;
+                }
+                n += group.len() as i32;
+            }
+        }
+        n
+    }
+
+    /// A cheap digest of everything Keeper's credit depends on (the solver's cache key).
+    pub fn digest(&self) -> u64 {
+        let mut h: u64 = 0x9E37_79B9_7F4A_7C15 ^ self.taps.len() as u64;
+        let mut mix = |x: u64| h = (h ^ x).wrapping_mul(0x0100_0000_01B3).rotate_left(23);
+        for t in self.taps.iter() {
+            mix((t.out as u16 as u64) | (t.gout as u16 as u64) << 32);
+            mix((t.after as u8 as u64) | (t.forest as u64) << 32 | (t.arbor as u64) << 33 | (t.fixed as u64) << 34 | (t.land as u64) << 40);
+        }
+        for &(a, b) in self.slack.iter() {
+            mix((a as u32 as u64) | (b as u32 as u64) << 32);
+        }
+        h
+    }
+
+    /// What keeper_enters would give, without changing anything (the solver's what-ifs). No events yet (most
+    /// turns): the same greedy fill against one budget, without copying the ledger.
+    pub fn keeper_credit(&self, total: i32, green: i32) -> i32 {
+        if !self.slack.is_empty() || self.taps.len() > 64 {
+            return self.clone().keeper_enters(total, green);
+        }
+        let mut order: crate::av::Av<usize, 64> = crate::av::Av::new();
+        for (i, t) in self.taps.iter().enumerate() {
+            if t.forest && !t.fixed {
+                order.push(i);
+            }
+        }
+        order.as_mut_slice().sort_by_key(|&i| (self.taps[i].out, !self.taps[i].arbor));
+        let mut taken = [false; 64];
+        let (mut rt, mut rg, mut n) = (total, green, 0);
+        for &i in order.iter() {
+            if taken[i] {
+                continue;
+            }
+            let (mut out, mut gout, mut a) = (self.taps[i].out as i32, self.taps[i].gout as i32, None);
+            if !self.taps[i].arbor {
+                if let (_, Some(j)) = self.taps_of(self.taps[i].land) {
+                    if !taken[j] {
+                        out += self.taps[j].out as i32;
+                        gout += self.taps[j].gout as i32;
+                        a = Some(j);
+                    }
+                }
+            }
+            if rt >= out && rg >= gout {
+                rt -= out;
+                rg -= gout;
+                taken[i] = true;
+                n += 1;
+                if let Some(j) = a {
+                    taken[j] = true;
+                    n += 1;
+                }
+            }
+        }
+        n
     }
 }
 
@@ -106,6 +268,7 @@ struct Move {
 
 #[derive(Clone)]
 struct Snap {
+    ledger: (usize, usize, u32), // lengths of the ledger's taps and events, and its change count
     pool_g: i32,
     pool_c: i32,
     spawns: i32,
@@ -260,7 +423,8 @@ pub struct Game {
     pub search: Option<Box<Search>>,
     pub known_bottom: usize,
     pub quiet: bool,
-    pub forests_floated: i32,
+    /// this turn's land taps and the plays that need lands tapped after them (see Ledger)
+    pub ledger: Ledger,
     pub whatif_pool_g: Option<i32>,
     pub whatif_pre_keeper: i32,
     pub planning: bool,
@@ -271,9 +435,6 @@ pub struct Game {
     pub channel_asked: i32,
     pub n_actions: i64,
     pub molt_probe: bool,
-    /// aura bonus of the Forest that Arbor Elf untapped this turn (-1: no Arbor Elf used): a land aura cast later
-    /// on a better Forest lets Arbor Elf untap that one instead (it can wait until after the aura)
-    pub arbor_bonus: i32,
 }
 
 macro_rules! lg {
@@ -320,7 +481,7 @@ impl Game {
             search: None,
             known_bottom: 0,
             quiet: false,
-            forests_floated: 0,
+            ledger: Ledger::default(),
             whatif_pool_g: None,
             whatif_pre_keeper: 0,
             planning: true,
@@ -331,7 +492,6 @@ impl Game {
             channel_asked: 0,
             n_actions: 0,
             molt_probe: false,
-            arbor_bonus: -1,
         }
     }
 
@@ -384,7 +544,7 @@ impl Game {
             search: None,
             known_bottom: self.known_bottom,
             quiet: self.quiet,
-            forests_floated: self.forests_floated,
+            ledger: self.ledger.clone(),
             whatif_pool_g: self.whatif_pool_g,
             whatif_pre_keeper: self.whatif_pre_keeper,
             planning: false,
@@ -395,7 +555,6 @@ impl Game {
             channel_asked: self.channel_asked,
             n_actions: self.n_actions,
             molt_probe: self.molt_probe,
-            arbor_bonus: self.arbor_bonus,
         }
     }
 
@@ -620,11 +779,17 @@ impl Game {
         t.count_ones()
     }
 
+    /// Tap a land for mana (Arbor Elf: untap it and tap it again) and record the tap in the ledger.
+    fn tap_land(&mut self, card: C, bonus: i32, keepers: Option<i32>, arbor: bool) {
+        let (g0, c0) = (self.pool_g, self.pool_c);
+        self.produce_land(card, bonus, keepers);
+        let (gout, cout) = (self.pool_g - g0, self.pool_c - c0);
+        let forest = self.cd(card).is_forest;
+        self.ledger.taps.push(Tap { land: card, arbor, forest, out: (gout + cout) as i16, gout: gout as i16, after: -1, fixed: false });
+    }
+
     fn produce_land(&mut self, card: C, bonus: i32, keepers: Option<i32>) {
         let cc = self.cd(card);
-        if cc.is_forest {
-            self.forests_floated += 1;
-        }
         let k = match keepers {
             Some(k) => k,
             None => self.keepers(),
@@ -643,12 +808,11 @@ impl Game {
         if !tapped && self.floated {
             p.tapped = true;
             self.lands.push(p);
-            self.produce_land(card, 0, None);
+            self.tap_land(card, 0, None, false);
         } else {
             // enters tapped: no mana this turn (it used to enter untapped, and a later float_all tapped it for mana;
             // user's seed 517463744: the spin's Forest paid for an Early Harvest that couldn't be cast)
             p.tapped = tapped;
-            p.entered_tapped = tapped;
             self.lands.push(p);
         }
     }
@@ -864,7 +1028,6 @@ impl Game {
         for p in self.lands.iter_mut().chain(self.creatures.iter_mut()).chain(self.artifacts.iter_mut()) {
             p.tapped = false;
             p.sick = false;
-            p.entered_tapped = false;
         }
         self.s_sick = false;
         self.pool_g = 0;
@@ -872,7 +1035,7 @@ impl Game {
         self.land_played = false;
         self.shriek_used = false;
         self.floated = false;
-        self.forests_floated = 0;
+        self.ledger = Ledger::default();
         self.hold_shigeki = false;
         self.reserve_off = false;
         self.reserve_asked = false;
@@ -1372,12 +1535,11 @@ impl Game {
 
     fn float_all(&mut self) {
         let k = self.keepers();
-        self.arbor_bonus = -1;
         for i in 0..self.lands.len() {
             if !self.lands[i].tapped {
                 self.lands[i].tapped = true;
                 let (card, bonus) = (self.lands[i].card.unwrap(), self.lands[i].bonus);
-                self.produce_land(card, bonus, Some(k));
+                self.tap_land(card, bonus, Some(k), false);
             }
         }
         for i in 0..self.creatures.len() {
@@ -1396,8 +1558,7 @@ impl Game {
                     if !forests.is_empty() {
                         let best = first_max_by(forests, |j| self.lands[j].bonus).unwrap();
                         let (card, bonus) = (self.lands[best].card.unwrap(), self.lands[best].bonus);
-                        self.produce_land(card, bonus, None);
-                        self.arbor_bonus = bonus;
+                        self.tap_land(card, bonus, None, true);
                     }
                 }
                 _ => continue,
@@ -1613,27 +1774,63 @@ impl Game {
         false
     }
 
-    /// Mana the aura adds this turn. All lands are tapped up front ("tap everything"), so the enchanted land can
-    /// only be tapped after the aura resolves if its own mana is still unspent after paying for the aura, i.e. the
-    /// aura was paid for with other mana. Otherwise its bonus starts next turn.
-    fn aura_gain_now(&self, t: usize, c: C) -> i32 {
+    /// Mana a land aura on lands[t] adds this turn, and the ledger with it. All lands are tapped up front ("tap
+    /// everything"), so the aura only pays off now if its land can be tapped after it (the aura paid with other
+    /// mana) and / or Arbor Elf can untap that land after it instead of the Forest it untapped. Both must fit the
+    /// ledger: the mana that paid for this aura and every earlier such play can't come from taps moved after them.
+    /// Returns (total gain, own-tap gain, Arbor Elf gain, ledger).
+    fn aura_gain(&self, t: usize, c: C) -> (i32, i32, i32, Ledger) {
         let cc = self.cd(c);
+        let b = cc.p.bonus;
+        let land = self.lands[t].card.unwrap();
+        let lc = self.cd(land);
+        // the pool right after paying for the aura (as pay() pays)
         let mut g = self.pool_g - cc.green;
         let c_used = self.pool_c.min(cc.gen);
         g -= g.min(cc.gen - c_used);
-        let col = self.pool_c - c_used;
-        let l = &self.lands[t];
-        if l.entered_tapped {
-            return 0; // it made no mana this turn, so an aura on it adds none either
+        let total = self.total() - cc.cost();
+        let mut base = self.ledger.clone();
+        let k = base.event(total, g);
+        let (own, arb_t) = base.taps_of(land);
+        let arb_else = base.taps.iter().position(|tp| tp.arbor && !tp.fixed && tp.land != land);
+        let mut best = (0, 0, 0, self.ledger.clone());
+        // own: the land's own tap waits (Arbor Elf's re-tap of it too); arb_here: only Arbor Elf's re-tap of this land
+        // waits; arb_move: Arbor Elf untaps this Forest after the aura instead of the one it untapped
+        for (use_own, arb_here, use_arb) in [(true, false, true), (true, false, false), (false, true, false), (false, false, true)] {
+            let mut l = base.clone();
+            let (mut g_own, mut g_arb) = (0, 0);
+            if use_own || arb_here {
+                let group: Vec<usize> = if use_own { own.into_iter().chain(arb_t).collect() } else { arb_t.into_iter().collect() };
+                if group.is_empty() || !l.defer(&group, k) {
+                    continue;
+                }
+                for &i in &group {
+                    l.taps[i].out += b as i16;
+                    l.taps[i].gout += b as i16;
+                }
+                g_own = b * group.iter().filter(|&&i| !l.taps[i].arbor).count() as i32;
+                g_arb = b * group.iter().filter(|&&i| l.taps[i].arbor).count() as i32;
+            }
+            if use_arb {
+                // Arbor Elf untaps this Forest after the aura instead of the one it untapped
+                let a = match arb_else {
+                    Some(a) if lc.is_forest => a,
+                    _ => continue,
+                };
+                let new_out = 1 + self.keepers() + self.lands[t].bonus + b;
+                if new_out <= l.taps[a].out as i32 || !l.defer(&[a], k) {
+                    continue;
+                }
+                g_arb += new_out - l.taps[a].out as i32;
+                l.taps[a].land = land;
+                l.taps[a].out = new_out as i16;
+                l.taps[a].gout = new_out as i16;
+            }
+            if g_own + g_arb > best.0 {
+                best = (g_own + g_arb, g_own, g_arb, l);
+            }
         }
-        let lc = self.cd(l.card.unwrap());
-        let y = 1 + if lc.is_forest { self.keepers() } else { 0 };
-        let ok = if lc.is_forest || lc.is_basic {
-            g >= y + l.bonus // the land's own mana is green (see produce_land)
-        } else {
-            col >= y && g >= l.bonus // colorless, plus green from auras already on it
-        };
-        if ok { cc.p.bonus } else { 0 }
+        best
     }
 
     fn cast_land_aura(&mut self, c: C) -> bool {
@@ -1650,19 +1847,7 @@ impl Game {
             return false;
         }
         let t = first_min_by(targets, |i| (!self.cd(self.lands[i].card.unwrap()).is_forest, self.lands[i].bonus)).unwrap();
-        let gain = self.aura_gain_now(t, c);
-        // Arbor Elf used this turn: it could have waited and untapped this Forest after the aura instead, if the
-        // aura can be paid without Arbor Elf's mana (and without this Forest's, when that counts as above)
-        let tl = &self.lands[t];
-        let (t_forest, new_bonus) = (self.cd(tl.card.unwrap()).is_forest, tl.bonus + cc.p.bonus);
-        let y = 1 + self.keepers();
-        let arbor = if t_forest && self.arbor_bonus >= 0 && new_bonus > self.arbor_bonus {
-            let own = if gain > 0 { y + tl.bonus } else { 0 };
-            if self.can_pay(cc.gen, cc.green + y + self.arbor_bonus + own) { new_bonus - self.arbor_bonus } else { 0 }
-        } else {
-            0
-        };
-        let gain_all = gain + arbor;
+        let (gain_all, gain, arbor, ledger) = self.aura_gain(t, c);
         if !self.leaves_reserve(cc.gen, cc.green, gain_all) {
             return false;
         }
@@ -1673,12 +1858,10 @@ impl Game {
         self.pay(cc.gen, cc.green);
         self.lands[t].bonus += cc.p.bonus;
         self.pool_g += gain_all;
-        if arbor > 0 {
-            self.arbor_bonus = new_bonus;
-        }
+        self.ledger = ledger;
         self.enchantments.push(Perm::new(c, false));
         let tn = &self.cd(self.lands[t].card.unwrap()).name;
-        let ae = if arbor > 0 { format!("; Arbor Elf untaps it instead of a plain Forest: +{arbor}") } else { String::new() };
+        let ae = if arbor > 0 { format!("; Arbor Elf untaps it after the aura: +{arbor}") } else { String::new() };
         if gain != 0 {
             lg!(self, "cast {} on {} (paid with other mana; that {} is tapped after it: +{}{})", cc.name, tn, tn, gain, ae);
         } else if arbor > 0 {
@@ -1886,6 +2069,10 @@ impl Game {
             if cc.p.sac_land {
                 let victim = first_min_by(0..self.lands.len(), |i| (self.lands[i].bonus > 0, self.cd(self.lands[i].card.unwrap()).is_forest)).unwrap();
                 let v = self.lands.remove(victim);
+                for tp in self.ledger.taps.as_mut_slice().iter_mut().filter(|tp| Some(tp.land) == v.card) {
+                    tp.fixed = true;
+                }
+                self.ledger.mods += 1;
                 self.gy.push(v.card.unwrap());
             }
             self.resolve_fetch(c, kicked);
@@ -2324,9 +2511,8 @@ impl Game {
 
     fn keeper_entered(&mut self) {
         if self.floated && self.whatif_pool_g.is_none() {
-            let credit = 0.max(self.forests_floated.min(self.pool_g));
+            let credit = self.ledger.keeper_enters(self.total(), self.pool_g);
             self.pool_g += credit;
-            self.forests_floated = 0;
             if credit != 0 {
                 lg!(self, "Keeper arrives before the Forests are tapped: +{credit} mana");
             }
@@ -2367,6 +2553,7 @@ impl Game {
     fn snap(&self) -> Snap {
         crate::prof!(39);
         Snap {
+            ledger: (self.ledger.taps.len(), self.ledger.slack.len(), self.ledger.mods),
             pool_g: self.pool_g,
             pool_c: self.pool_c,
             spawns: self.spawns,
@@ -2383,6 +2570,9 @@ impl Game {
     }
 
     fn restore(&mut self, s: Snap) {
+        debug_assert_eq!(self.ledger.mods, s.ledger.2, "a what-if changed the ledger's taps");
+        self.ledger.taps.truncate(s.ledger.0);
+        self.ledger.slack.truncate(s.ledger.1);
         crate::prof!(39);
         self.pool_g = s.pool_g;
         self.pool_c = s.pool_c;
@@ -2459,7 +2649,8 @@ impl Game {
                     self.quiet = false;
                     if is_keeper && opt.2 {
                         let base = self.whatif_pool_g.unwrap();
-                        self.pool_g += 0.max(self.forests_floated.min(base - self.whatif_pre_keeper - opt.0 - opt.1));
+                        let left = base - self.whatif_pre_keeper - opt.0 - opt.1;
+                        self.pool_g += self.ledger.keeper_credit(left, left);
                     }
                     let res = find_combo(self);
                     self.whatif_pre_keeper -= pre;
@@ -2678,7 +2869,7 @@ impl Game {
         let mut e = Perm::new(c, false);
         e.counters = 1;
         self.enchantments.push(e);
-        self.creatures.push(Perm { card: None, token: true, sick: true, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0, entered_tapped: false });
+        self.creatures.push(Perm { card: None, token: true, sick: true, tapped: false, level: 0, renowned: false, bonus: 0, counters: 0 });
     }
 
     fn a_regrowth_value(&mut self) -> bool {
@@ -3539,7 +3730,17 @@ pub fn run_position(db: &'static Db, opts: &'static Opts, pos: &serde_json::Valu
         g.pool_g = int(v, "pool_g", g.pool_g as i64);
         g.pool_c = int(v, "pool_c", g.pool_c as i64);
         g.spawns = int(v, "spawns", g.spawns as i64);
-        g.forests_floated = int(v, "forests_floated", g.forests_floated as i64);
+        if v.get("forests_floated").is_some() {
+            // that many tapped Forests whose mana was floated (their taps can still wait, e.g. for Keeper)
+            let n = int(v, "forests_floated", 0) as usize;
+            let k = g.keepers();
+            g.ledger = Ledger::default();
+            let forests: Vec<(C, i32)> = g.lands.iter().filter(|l| l.tapped && g.cd(l.card.unwrap()).is_forest).map(|l| (l.card.unwrap(), l.bonus)).take(n).collect();
+            for (land, bonus) in forests {
+                let out = 1 + k + bonus;
+                g.ledger.taps.push(Tap { land, arbor: false, forest: true, out: out as i16, gout: out as i16, after: -1, fixed: false });
+            }
+        }
         g.floated = flag(v, "floated", g.floated);
         g.turn = int(v, "turn", g.turn as i64);
     };

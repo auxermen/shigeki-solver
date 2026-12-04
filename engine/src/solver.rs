@@ -244,10 +244,13 @@ pub fn state_key_body(g: &Game, k: &mut impl KeySink) {
         g.tax,
         g.whatif_pool_g.unwrap_or(i32::MIN),
         g.whatif_pre_keeper,
-        g.forests_floated,
     ] {
         k.push(v);
     }
+    // the ledger decides Keeper's credit for Forests tapped after it
+    let d = g.ledger.digest();
+    k.push(d as i32);
+    k.push((d >> 32) as i32);
 }
 
 thread_local! {
@@ -658,7 +661,8 @@ fn prefix_ok(g: &Game, setup: &Setup, druid_bf: Option<usize>, forests: i32) -> 
             return false;
         }
         let base = g.whatif_pool_g.unwrap_or(g.pool_g);
-        pool[0] += 0.max(g.forests_floated.min(base - g.whatif_pre_keeper - kc.cost()));
+        let left = base - g.whatif_pre_keeper - kc.cost();
+        pool[0] += g.ledger.keeper_credit(left, left);
     }
     let druid_sick = druid_bf.map(|di| g.creatures[di].sick);
     if druid_sick == Some(false) {
@@ -819,7 +823,8 @@ fn simulate_inner(
         pay!(kc.gen, kc.green);
         st_k += 1;
         let base = g.whatif_pool_g.unwrap_or(g.pool_g);
-        pool[0] += 0.max(g.forests_floated.min(base - g.whatif_pre_keeper - kc.cost()));
+        let left = base - g.whatif_pre_keeper - kc.cost();
+        pool[0] += g.ledger.keeper_credit(left, left);
     }
     // Llanowar Druid on the battlefield untaps the Forests as early as it can (after Keeper doubles them):
     // before the equipment from hand, unless it is summoning sick and needs that equipment

@@ -23,6 +23,10 @@ impl<T: Copy + Default + PartialEq, const N: usize> Av<T, N> {
         self.len += 1;
     }
     #[inline]
+    pub fn truncate(&mut self, n: usize) {
+        self.len = self.len.min(n);
+    }
+    #[inline]
     pub fn len(&self) -> usize {
         self.len
     }

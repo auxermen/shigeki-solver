@@ -288,6 +288,33 @@ def test_arbor_elf_untaps_the_forest_that_got_the_aura():
     assert r[1]["value"] and g.after["pool"]["g"] == 2, g.after["pool"]
 
 
+def test_two_land_auras_cant_both_use_the_same_unspent_mana():
+    # User's seed 630369719, turn 2: 2 Forests + Arbor Elf (3 green). Wild Growth paid by one Forest, the other
+    # tapped after it for 2, Arbor Elf untaps it for 2 more: 4. Overgrowth's 3 then has to come from mana already
+    # made, so it adds nothing this turn: 1 left (it used to count the first Forest's mana as unspent again: +2).
+    g = Pos()
+    g.lands = [{"name": "Forest", "tapped": False} for _ in range(2)]
+    g.creatures = [{"name": "Arbor Elf", "sick": False}]
+    g.hand, g.turn, g.sz = ["Wild Growth", "Overgrowth"], 2, "gy"
+    r = g.run({"op": "float_all"}, {"op": "cast_land_aura", "card": "Wild Growth"},
+              {"op": "cast_land_aura", "card": "Overgrowth"})
+    assert [x["state"]["pool"]["g"] for x in r] == [3, 4, 1], [x["state"]["pool"] for x in r]
+
+
+def test_keeper_doubles_only_forests_that_can_wait():
+    # User's seed 630369719, turn 3: Forests with Overgrowth (3), Wild Growth (2) and a plain one (1), Arbor Elf
+    # re-taps the Overgrowth one (3): 9 green. Keeper (4) is paid with the Overgrowth Forest's two taps (6, 2
+    # floating); the other two are tapped after it, doubled: 3 + 2, 7 in all (it used to double all four: 9).
+    g = Pos()
+    g.lands = [{"name": "Forest", "tapped": False, "bonus": 2}, {"name": "Forest", "tapped": False, "bonus": 1},
+               {"name": "Forest", "tapped": False}]
+    g.creatures = [{"name": "Arbor Elf", "sick": False}]
+    g.hand, g.turn, g.sz = ["Keeper of Progenitus"], 3, "gy"
+    r = g.run({"op": "float_all"}, {"op": "main_loop"})
+    assert r[0]["state"]["pool"]["g"] == 9, r[0]["state"]["pool"]
+    assert g.after["keepers"] == 1 and g.after["pool"]["g"] == 7, (g.after["keepers"], g.after["pool"])
+
+
 def test_land_aura_that_pays_for_itself_goes_before_other_spending():
     # User's seed 63394034, turn 3: 4 Forests, Arbor Elf, Overgrowth and Rift Sower in hand (5 green). Overgrowth
     # first, paid with 3 plain Forests: the enchanted Forest taps for 3 and Arbor Elf untaps it for 3 more (6 left),
