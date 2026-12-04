@@ -20,9 +20,11 @@ class Pos:
 
     def __init__(self):
         self.hand, self.gy, self.library, self.artifacts = [], [], [], []
+        self.enchantments = []
         self.lands, self.creatures = [], []
         self.sz, self.tax, self.s_sick, self.turn, self.floated = "hand", 0, False, 0, False
         self.pool_g = self.pool_c = self.forests_floated = 0
+        self.pool_a = self.pact_due = 0
         self.after = None
 
     def run(self, *ops):
@@ -35,18 +37,24 @@ class Pos:
         pos = {
             "hand": hand, "gy": [add(n) for n in self.gy], "library": [add(n) for n in self.library],
             "artifacts": [add(n) for n in self.artifacts],
+            "enchantments": [add(n) for n in self.enchantments],
             "lands": [dict(l, card=add(l["name"])) for l in self.lands],
             "creatures": [dict(c, card=add(c["name"])) for c in self.creatures],
             "sz": self.sz, "tax": self.tax, "s_sick": self.s_sick, "turn": self.turn, "floated": self.floated,
-            "pool_g": self.pool_g, "pool_c": self.pool_c, "forests_floated": self.forests_floated,
+            "pool_g": self.pool_g, "pool_c": self.pool_c, "pool_a": self.pool_a, "pact_due": self.pact_due,
+            "forests_floated": self.forests_floated,
         }
         req_ops = []
         for op in ops:
             op = dict(op)
-            if "card" in op:  # a card in hand, else a new card outside the game
+            if "card" in op:
                 n = op["card"]
-                op["card"] = next((i for i, j in enumerate(hand) if self.hand[i] == n), None)
-                op["card"] = hand[op["card"]] if op["card"] is not None else add(n)
+                op["card"] = next((i for i, card in enumerate(deck) if card.name == n), None)
+                op["card"] = op["card"] if op["card"] is not None else add(n)
+            if "target" in op:
+                op["target"] = next(i for i, card in enumerate(deck) if card.name == op["target"])
+            if "cards" in op:
+                op["cards"] = [next(i for i, card in enumerate(deck) if card.name == name) for name in op["cards"]]
             req_ops.append(op)
         out = engine.run({"task": "position", "deck": [engine.card_json(c) for c in deck],
                           "commander": engine.card_json(make_card("Shigeki, Jukai Visionary", 1)),
@@ -387,6 +395,299 @@ def test_user_line_druid_untaps_before_shigeki_from_command_zone():
     s = g()
     s.hand = [c for c in s.hand if c != "Keeper of Progenitus"]
     assert find_combo(s) is None  # without Keeper: 12 from the Druid isn't enough
+
+
+def test_boreal_druid_makes_colorless_not_green():
+    g = Pos()
+    g.creatures = [{"name": "Boreal Druid", "sick": False}, {"name": "Birds of Paradise", "sick": False}]
+    g.run({"op": "float_all"})
+    assert g.after["pool"]["g"] == 1
+    assert g.after["pool"]["c"] == 1
+
+
+def test_forest_fetches_can_find_nonbasic_forests_but_not_other_basics():
+    from shigeki_sim.cards import oracle
+
+    data = oracle()
+    forest = data["Forest"].copy()
+    data["Test nonbasic Forest"] = dict(forest, name="Test nonbasic Forest", type_line="Land — Forest")
+    data["Test Plains"] = dict(forest, name="Test Plains", type_line="Basic Land — Plains")
+    try:
+        for spell in ["Nature's Lore", "Three Visits", "Skyshroud Claim"]:
+            g = state(4, hand=[spell], sz="gy")
+            g.floated = True
+            g.library = ["Test nonbasic Forest", "Test Plains"]
+            g.run({"op": "main_loop"})
+            names = [land["name"] for land in g.after["lands"]]
+            assert "Test nonbasic Forest" in names and "Test Plains" not in names, (spell, names)
+    finally:
+        del data["Test nonbasic Forest"]
+        del data["Test Plains"]
+
+
+def test_new_land_auras_and_boots():
+    for aura in ["Dawn's Reflection", "Market Festival"]:
+        g = state(5, hand=[aura], sz="gy")
+        g.floated = True
+        assert g.run({"op": "cast_land_aura", "card": aura})[-1]["value"]
+        assert g.after["pool"]["g"] == 3
+        assert g.after["lands"][0]["bonus"] == 2
+    g = state(12, hand=["Llanowar Druid"], gy=["Regrowth"], artifacts=["Lavaspur Boots"])
+    assert find_combo(g) is not None
+
+
+def test_archdruids_charm_tutors_a_tapped_land():
+    g = state(4, hand=["Archdruid's Charm"], sz="gy")
+    g.floated = True
+    g.library = ["Forest"]
+    g.run({"op": "main_loop"})
+    assert len(g.after["lands"]) == 5
+    assert g.after["lands"][-1]["tapped"]
+    assert g.after["pool"]["g"] == 1
+
+
+def test_new_creature_tutors_enable_keeper_combo():
+    for tutor in ["Archdruid's Charm", "Nature's Rhythm"]:
+        g = state(12, hand=[tutor, "Early Harvest"], gy=["Regrowth"])
+        g.library = ["Keeper of Progenitus"]
+        assert g.tutor_whatif() is not None, tutor
+
+
+def test_evolution_charm_recovers_a_creature_or_finds_a_basic_land():
+    g = state(12, hand=["Early Harvest"], gy=["Evolution Charm"])
+    assert find_combo(g) is not None
+    g = state(3, hand=["Evolution Charm"], sz="gy")
+    g.floated = True
+    g.library = ["Forest"]
+    g.run({"op": "main_loop"})
+    assert any(land["name"] == "Forest" for land in g.after["lands"][3:])
+    assert any(card[1] == "Evolution Charm" for card in g.after["gy"])
+
+
+def test_crop_rotation_sacrifices_a_land_and_finds_any_land():
+    g = state(1, hand=["Crop Rotation"], sz="gy")
+    g.floated = True
+    g.library = ["Demolition Field"]
+    g.run({"op": "main_loop"})
+    assert [land["name"] for land in g.after["lands"]] == ["Demolition Field"]
+    assert g.after["pool"]["g"] == 0 and g.after["pool"]["c"] == 1
+    assert any(card[1] == "Forest" for card in g.after["gy"])
+
+
+def test_planar_engineering_sacrifices_two_and_enters_tapped():
+    g = state(4, hand=["Planar Engineering"], sz="gy")
+    g.floated = True
+    g.library = ["Forest"] * 4
+    g.run({"op": "main_loop"})
+    assert len(g.after["lands"]) == 6 and all(land["tapped"] for land in g.after["lands"])
+    assert g.after["pool"]["g"] == 0
+    assert sum(card[1] == "Forest" for card in g.after["gy"]) == 2
+    g = state(4, hand=["Planar Engineering"], sz="gy")
+    for land in g.lands:
+        land["bonus"] = 1
+    g.floated = True
+    g.library = ["Forest"] * 4
+    g.run({"op": "main_loop"})
+    assert any(card[1] == "Planar Engineering" for card in g.after["hand"])
+
+
+def test_emerald_medallion_reduces_loop_spells_not_channel():
+    assert find_combo(state(10, hand=["Early Harvest"], gy=["Regrowth"], artifacts=["Emerald Medallion"])) is not None
+    assert find_combo(state(9, hand=["Early Harvest"], gy=["Regrowth"], artifacts=["Emerald Medallion"])) is None
+    g = state(1, sz="bf", artifacts=["Emerald Medallion"])
+    assert g.run({"op": "spin"})[-1]["value"] is False
+    g = state(1, hand=["Sol Ring"], sz="gy", artifacts=["Emerald Medallion"])
+    assert g.run({"op": "cast", "card": "Sol Ring"})[-1]["value"] is True
+    assert g.after["pool"]["g"] == 0
+
+
+def test_emerald_medallions_reduce_commander_tax_and_never_green():
+    g = state(4, sz="cz", artifacts=["Emerald Medallion"] * 2)
+    g.tax = 2
+    assert g.run({"op": "cast_shigeki"})[-1]["value"] is True
+    assert g.after["pool"]["g"] == 0 and g.after["shigeki"]["tax"] == 3
+    g = state(0, hand=["Birds of Paradise"], sz="gy", artifacts=["Emerald Medallion"])
+    assert g.run({"op": "cast", "card": "Birds of Paradise"})[-1]["value"] is False
+
+
+def test_heartbeat_adds_one_per_land_not_per_mana():
+    g = state(0, keepers=1)
+    g.lands = [{"name": "Forest", "tapped": False, "bonus": 2},
+               {"name": "Demolition Field", "tapped": False}]
+    g.enchantments = ["Heartbeat of Spring"]
+    g.run({"op": "float_all"})
+    assert g.after["pool"]["g"] == 5 and g.after["pool"]["c"] == 2
+    assert g.after["prod"] == {"basics": 5, "forests": 5, "all": 7}
+    g = state(6, hand=["Early Harvest"], gy=["Regrowth"], pool=12)
+    g.enchantments = ["Heartbeat of Spring"]
+    assert find_combo(g) is not None
+
+
+def test_heartbeat_does_not_double_mana_spent_casting_it():
+    for forests, expected in [(3, 0), (4, 2)]:
+        g = state(forests, hand=["Heartbeat of Spring"], sz="gy")
+        g.floated = True
+        assert g.run({"op": "cast", "card": "Heartbeat of Spring"})[-1]["value"] is True
+        assert g.after["pool"]["g"] == expected
+
+
+def test_mesmeric_orb_counts_actual_untaps_including_mana_creatures():
+    g = state(2, sz="gy", artifacts=["Mesmeric Orb", "Sol Ring"], creatures=["Birds of Paradise"])
+    g.creatures[0]["tapped"] = True
+    g.library = ["Forest"] * 10
+    g.run({"op": "float_all"}, {"op": "begin_turn", "draw": False})
+    assert len(g.after["gy"]) == 4  # two lands, Birds, Sol Ring; not the untapped Orb
+    g = state(2, hand=["Early Harvest"], sz="gy", artifacts=["Mesmeric Orb"])
+    g.pool_g = 3
+    g.library = ["Forest"] * 5
+    g.run({"op": "ritual", "card": "Early Harvest"})
+    assert len(g.after["gy"]) == 3 and g.after["lib_n"] == 3
+
+
+def test_mesmeric_orb_arbor_and_empty_library_loss():
+    g = state(1, sz="gy", artifacts=["Mesmeric Orb"], creatures=["Arbor Elf"])
+    g.pool_g = 0
+    g.library = ["Forest"] * 4
+    g.run({"op": "float_all"})
+    assert g.after["lib_n"] == 3 and len(g.after["gy"]) == 1
+    g.library = ["Forest"]
+    g.run({"op": "begin_turn"})
+    assert g.after["lost"] is True
+
+
+def test_mesmeric_orb_druid_mills_for_each_tapped_forest():
+    g = state(2, sz="gy", artifacts=["Mesmeric Orb"], creatures=["Llanowar Druid"])
+    g.pool_g = 0
+    g.library = ["Forest"] * 5
+    assert g.run({"op": "ritual", "card": "Llanowar Druid"})[-1]["value"] is True
+    assert g.after["pool"]["g"] == 2 and g.after["lib_n"] == 3
+    assert not g.after["creatures"]
+    g.creatures[0]["tapped"] = True
+    assert g.run({"op": "ritual", "card": "Llanowar Druid"})[-1]["value"] is False
+
+
+def test_rofellos_gift_reveals_other_green_cards_and_returns_enchantments():
+    g = state(1, hand=["Rofellos's Gift"], gy=["Heartbeat of Spring", "Wild Growth", "Sol Ring"], sz="gy")
+    assert g.run({"op": "gift"})[-1]["value"] is False
+    g.hand += ["Birds of Paradise", "Summoner's Pact"]
+    assert g.run({"op": "gift"})[-1]["value"] is True
+    names = [c[1] for c in g.after["hand"]]
+    assert "Heartbeat of Spring" in names and "Wild Growth" in names
+    assert "Birds of Paradise" in names and "Summoner's Pact" in names
+    assert [c[1] for c in g.after["gy"]] == ["Sol Ring", "Rofellos's Gift"]
+
+
+def test_rofellos_gift_can_reveal_shigeki_but_not_recovered_cards():
+    g = state(1, hand=["Rofellos's Gift"], gy=["Wild Growth", "Overgrowth"])
+    assert g.run({"op": "gift"})[-1]["value"] is True
+    assert len(g.after["hand"]) == 1
+
+
+def test_shang_chi_gives_activation_haste_and_restricted_mana():
+    g = state(2, hand=["Shang-Chi, Master of Kung Fu"], sz="bf")
+    g.s_sick, g.floated = True, True
+    g.library = ["Forest"] * 8
+    out = g.run({"op": "cast", "card": "Shang-Chi, Master of Kung Fu"}, {"op": "spin"})
+    assert out[0]["state"]["pool"]["g"] == 0
+    assert out[0]["state"]["pool"]["creature_abilities"] == 2
+    assert out[1]["value"] is True and g.after["shigeki"]["zone"] == "hand"
+    g = state(0, hand=["Birds of Paradise"], sz="gy", creatures=["Shang-Chi, Master of Kung Fu"])
+    g.run({"op": "float_all"}, {"op": "cast", "card": "Birds of Paradise"})
+    assert g.after["hand"][0][1] == "Birds of Paradise"
+    assert g.after["pool"]["creature_abilities"] == 2
+
+
+def test_shang_chi_mana_pays_channel_but_not_its_returned_spell():
+    g = state(2, gy=["Regrowth"], creatures=["Shang-Chi, Master of Kung Fu"])
+    g.floated = True
+    out = g.run({"op": "float_all"}, {"op": "channel", "cards": ["Regrowth"]})
+    assert out[-1]["value"] is True
+    assert g.after["pool"]["g"] == 0 and g.after["pool"]["creature_abilities"] == 0
+
+
+def test_shang_chi_enables_druid_loops_without_equipment():
+    g = state(11, hand=["Llanowar Druid"], gy=["Regrowth"], creatures=["Shang-Chi, Master of Kung Fu"])
+    assert find_combo(g) is not None
+    g = state(10, hand=["Llanowar Druid"], gy=["Regrowth"], creatures=["Shang-Chi, Master of Kung Fu"])
+    assert find_combo(g) is None
+    g = state(1, sz="gy", creatures=["Shang-Chi, Master of Kung Fu", "Birds of Paradise"])
+    g.creatures[1]["sick"] = True
+    g.run({"op": "float_all"})
+    assert g.after["pool"]["g"] == 2
+
+
+def test_medallion_and_shang_chi_allow_five_mana_druid_loops():
+    g = state(5, hand=["Llanowar Druid"], gy=["Call Damage Control"],
+              artifacts=["Emerald Medallion"], creatures=["Shang-Chi, Master of Kung Fu"])
+    assert find_combo(g) is not None
+    g = state(4, hand=["Llanowar Druid"], gy=["Call Damage Control"],
+              artifacts=["Emerald Medallion"], creatures=["Shang-Chi, Master of Kung Fu"])
+    assert find_combo(g) is None
+    g = state(5, hand=["Emerald Medallion", "Llanowar Druid"], gy=["Call Damage Control"],
+              creatures=["Shang-Chi, Master of Kung Fu"])
+    assert g.run({"op": "check"})[-1]["value"] is True
+
+
+def test_shared_summons_gets_two_different_names_or_just_one():
+    g = state(5, hand=["Shared Summons"], sz="gy")
+    g.library = ["Keeper of Progenitus", "Llanowar Druid", "Llanowar Druid"]
+    assert g.run({"op": "tutor", "card": "Shared Summons", "target": "Llanowar Druid"})[-1]["value"] is True
+    assert {c[1] for c in g.after["hand"]} == {"Keeper of Progenitus", "Llanowar Druid"}
+    assert g.after["lib_n"] == 1
+    g.library = ["Llanowar Druid"] * 2
+    g.run({"op": "tutor", "card": "Shared Summons", "target": "Llanowar Druid"})
+    assert len(g.after["hand"]) == 1
+
+
+def test_shared_summons_finds_both_missing_combo_creatures():
+    g = state(8, hand=["Shared Summons"], gy=["Regrowth"], artifacts=["Lavaspur Boots"])
+    g.library = ["Keeper of Progenitus", "Llanowar Druid"]
+    assert g.run({"op": "tutor_whatif"})[-1]["value"] is not None
+
+
+def test_summoners_pact_only_finds_green_creatures_and_charges_next_upkeep():
+    g = state(6, hand=["Summoner's Pact"], sz="gy")
+    g.library = ["Keeper of Progenitus", "Sol Ring"]
+    assert g.run({"op": "tutor", "card": "Summoner's Pact", "target": "Sol Ring"})[-1]["value"] is False
+    out = g.run({"op": "tutor", "card": "Summoner's Pact", "target": "Keeper of Progenitus"},
+                {"op": "begin_turn", "draw": False}, {"op": "float_all"})
+    assert out[0]["state"]["pact_due"] == 1
+    assert out[1]["state"]["lost"] is False and out[1]["state"]["pact_due"] == 0
+    assert g.after["pool"]["g"] == 2  # only four of six lands paid the upkeep
+
+
+def test_summoners_pact_unpaid_debt_is_a_loss_not_a_free_tutor():
+    g = state(3, hand=["Summoner's Pact"], sz="gy", creatures=["Shang-Chi, Master of Kung Fu"])
+    g.library = ["Birds of Paradise", "Forest"]
+    out = g.run({"op": "tutor", "card": "Summoner's Pact", "target": "Birds of Paradise"},
+                {"op": "begin_turn"})
+    assert out[0]["state"]["pact_due"] == 1
+    assert g.after["lost"] is True and g.after["lib_n"] == 1  # lose before the draw
+
+
+def test_summoners_pact_can_win_now_without_paying_tomorrows_debt():
+    g = state(7, hand=["Summoner's Pact", "Early Harvest"], gy=["Regrowth"])
+    g.library = ["Keeper of Progenitus"]
+    assert g.run({"op": "tutor_whatif"})[-1]["value"] is not None
+    assert g.after["pact_due"] == 1
+
+
+def test_unsuccessful_pact_probe_does_not_leave_a_debt():
+    g = state(4, hand=["Summoner's Pact", "Early Harvest"], gy=["Regrowth"])
+    g.library = ["Keeper of Progenitus"]
+    assert g.run({"op": "tutor_whatif"})[-1]["value"] is None
+    assert g.after["pact_due"] == 0
+    assert any(c[1] == "Summoner's Pact" for c in g.after["hand"])
+    assert g.after["lib_n"] == 1
+
+
+def test_each_pact_requires_a_separate_full_upkeep_payment():
+    for forests, lost in [(8, False), (7, True)]:
+        g = state(forests, sz="gy", artifacts=["Emerald Medallion"])
+        g.run({"op": "set", "pact_due": 2}, {"op": "begin_turn", "draw": False})
+        assert g.after["lost"] is lost
+        if not lost:
+            assert g.after["pool"]["g"] == 0
 
 
 if __name__ == "__main__":

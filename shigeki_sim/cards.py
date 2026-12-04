@@ -28,21 +28,35 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Llanowar Elves": ("dork", {"mana": 1}),
     "Elvish Mystic": ("dork", {"mana": 1}),
     "Fyndhorn Elves": ("dork", {"mana": 1}),
+    "Birds of Paradise": ("dork", {"mana": 1}),
+    "Boreal Druid": ("dork", {"mana": 1, "colorless": True}),
     "Rift Sower": ("dork", {"mana": 1, "suspend": 2}),
     "Arbor Elf": ("arbor", {}),
     "Joraga Treespeaker": ("joraga", {}),
     "Honored Hierarch": ("hierarch", {}),
     "Molt Tender": ("molt", {}),
     "Sol Ring": ("rock", {"mana": 2}),
+    "Emerald Medallion": ("medallion", {}),
+    "Heartbeat of Spring": ("heartbeat", {}),
+    "Mesmeric Orb": ("orb", {}),
+    "Shang-Chi, Master of Kung Fu": ("shang_chi", {}),
+    "Rofellos's Gift": ("gift", {}),
     "Wild Growth": ("land_aura", {"bonus": 1}),
     "Utopia Sprawl": ("land_aura", {"bonus": 1, "forest_only": True}),
     "Overgrowth": ("land_aura", {"bonus": 2}),
+    "Dawn's Reflection": ("land_aura", {"bonus": 2}),
+    "Market Festival": ("land_aura", {"bonus": 2}),
     # --- land ramp. n = lands to battlefield
     "Search for Tomorrow": ("fetch", {"n": 1, "tapped": False, "suspend": 2}),
     "Far Wanderings": ("fetch", {"n": 1, "tapped": True, "threshold_n": 3}),
     "Primal Growth": ("fetch", {"n": 1, "tapped": False, "kicked_n": 2}),
     "Flare of Cultivation": ("fetch", {"n": 1, "tapped": True, "to_hand": 1, "alt_sac": True}),
     "Harrow": ("fetch", {"n": 2, "tapped": False, "sac_land": True}),
+    "Nature's Lore": ("fetch", {"n": 1, "forest_search": True}),
+    "Three Visits": ("fetch", {"n": 1, "forest_search": True}),
+    "Skyshroud Claim": ("fetch", {"n": 2, "forest_search": True}),
+    "Crop Rotation": ("fetch", {"n": 1, "sac_lands": 1, "any_land": True}),
+    "Planar Engineering": ("fetch", {"n": 4, "tapped": True, "sac_lands": 2}),
     # --- combo untappers. what: which lands get untapped
     "Early Harvest": ("untapper", {"what": "basics"}),
     "Rude Awakening": ("untapper", {"what": "all"}),
@@ -60,6 +74,7 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Call Damage Control": ("regrowth", {"target": "cdc", "slots": 2}),
     "Season of Renewal": ("regrowth", {"target": "season", "slots": 2}),
     "Wildwood Rebirth": ("regrowth", {"target": "creature"}),
+    "Evolution Charm": ("regrowth", {"target": "creature", "mode": "evolution"}),
     # --- self mill. take: permanent | land | lands_all
     "Mulch": ("mill", {"n": 4, "take": "lands_all"}),
     "Midnight Tilling": ("mill", {"n": 4, "take": "permanent"}),
@@ -71,6 +86,7 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Shriekhorn": ("shriekhorn", {"charges": 3, "n": 2}),
     # --- haste equipment
     "Skateboard": ("haste_equip", {"equip": 1}),
+    "Lavaspur Boots": ("haste_equip", {"equip": 1}),
     "Ring of Valkas": ("haste_equip", {"equip": 1}),
     "Strider Harness": ("haste_equip", {"equip": 1}),
     "Haunted Cloak": ("haste_equip", {"equip": 1}),
@@ -80,6 +96,10 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Traverse the Ulvenwald": ("tutor", {"mode": "traverse"}),
     "Analyze the Pollen": ("tutor", {"mode": "analyze"}),
     "Celestial Reunion": ("tutor", {"mode": "reunion"}),
+    "Archdruid's Charm": ("tutor", {"mode": "archdruid"}),
+    "Nature's Rhythm": ("tutor", {"mode": "rhythm"}),
+    "Shared Summons": ("tutor", {"mode": "summons"}),
+    "Summoner's Pact": ("tutor", {"mode": "pact"}),
     "The Huntsman's Redemption": ("saga_tutor", {}),
     # --- misc
     "Kenrith's Transformation": ("cantrip", {}),
@@ -91,7 +111,7 @@ KINDS: dict[str, tuple[str, dict]] = {
 
 # Known cards that do nothing in a goldfish game (no notice printed for these)
 KNOWN_BLANK = {"Beast Within", "Lignify", "Lizard, Connors's Curse", "Trickster's Elk",
-               "Oblivion Stone", "Wear Down"}
+               "Oblivion Stone", "Wear Down", "Autumn's Veil", "Fog", "Seedtime"}
 
 # Cards that count as lands for mulligan/land-count purposes
 LANDISH = {"Traverse the Ulvenwald", "Analyze the Pollen"}
@@ -157,7 +177,7 @@ def make_card(name: str, uid: int = 0) -> Card:
     c.is_enchantment = "Enchantment" in c.types
     c.is_permanent = bool(c.types & PERMANENT_TYPES)
     c.is_instant_sorcery = bool(c.types & {"Instant", "Sorcery"})
-    c.is_green = "G" in (mana_cost or "")
+    c.is_green = "G" in (mana_cost or "") or name == "Summoner's Pact"
     c.is_legendary = "Legendary" in c.types
     c.is_elf = "Elf" in c.subtypes
     kind, p = KINDS.get(name, ("land" if c.is_land else "blank", {}))

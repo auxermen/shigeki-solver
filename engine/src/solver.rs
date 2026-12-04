@@ -6,6 +6,10 @@ use crate::game::{Game, Zone};
 
 pub const MIN_LOOP_PRODUCTION: i32 = 7;
 
+pub fn min_loop_production(g: &Game) -> i32 {
+    if g.discount() > 0 { 5 } else { MIN_LOOP_PRODUCTION }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct ComboRes {
     pub czc: Option<String>,
@@ -52,7 +56,7 @@ pub fn land_counts(g: &Game) -> Counts {
     let (mut basics, mut forests, mut all, mut nbf, mut nf) = (0, 0, 0, 0, 0);
     for land in &g.lands {
         let c = g.cd(land.card.unwrap());
-        let y = 1 + land.bonus;
+        let y = 1 + land.bonus + g.heartbeats();
         all += y;
         if c.is_basic {
             basics += y;
@@ -218,8 +222,8 @@ pub fn state_key_body(g: &Game, k: &mut impl KeySink) {
     }
     for p in &g.creatures {
         if let Some(c) = p.card {
-            if matches!(g.cd(c).kind, Kind::Druid | Kind::Keeper) {
-                k.push(c as i32 * 2 + p.sick as i32);
+            if matches!(g.cd(c).kind, Kind::Druid | Kind::Keeper | Kind::ShangChi) {
+                k.push(c as i32 * 4 + 2 * p.sick as i32 + p.tapped as i32);
             }
         }
     }
@@ -244,6 +248,11 @@ pub fn state_key_body(g: &Game, k: &mut impl KeySink) {
         g.tax,
         g.whatif_pool_g.unwrap_or(i32::MIN),
         g.whatif_pre_keeper,
+        g.discount(),
+        g.creature_haste() as i32,
+        g.pool_a,
+        g.pact_due,
+        g.lost as i32,
     ] {
         k.push(v);
     }
@@ -314,14 +323,18 @@ pub fn find_combo_diag(g: &Game) -> (Option<ComboRes>, Diag) {
 
 fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
     crate::prof!(0);
+    if g.lost {
+        return None;
+    }
     let db = g.db;
     let cd = |c: C| -> &'static Card { &db.cards[c as usize] };
+    let cost = |c: C| g.spell_cost(cd(c));
     let hand = &g.hand;
     let gy = &g.gy;
     let druid_bf: Option<usize> = g
         .creatures
         .iter()
-        .position(|p| p.card.map_or(false, |c| cd(c).kind == Kind::Druid));
+        .position(|p| !p.tapped && p.card.map_or(false, |c| cd(c).kind == Kind::Druid));
     let mut unt = S8::new();
     for &c in hand.iter().chain(gy.iter()) {
         if is_untap_kind(cd(c).kind) {
@@ -383,7 +396,7 @@ fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
     let counts = land_counts(g);
 
     let prod_max = productions_c(k0 + if keeper_hand.is_some() || keeper_gy.is_some() { 1 } else { 0 }, &counts).all;
-    if prod_max < MIN_LOOP_PRODUCTION && diag.is_none() {
+    if prod_max < min_loop_production(g) && diag.is_none() {
         return None;
     }
     crate::prof!(8);
@@ -430,11 +443,12 @@ fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
                 let uc = cd(u);
                 if uc.kind == Kind::Druid {
                     match eq_cost {
+                        None if g.creature_haste() => gains.push((u, prod.forests - cost(u))),
                         None => continue,
-                        Some(e) => gains.push((u, prod.forests - uc.cost() - e)),
+                        Some(e) => gains.push((u, prod.forests - cost(u) - e)),
                     }
                 } else {
-                    gains.push((u, prod.get(uc.p.what) - uc.cost()));
+                    gains.push((u, prod.get(uc.p.what) - cost(u)));
                 }
             }
             let gain = |u: C| -> i32 { gains.iter().find(|t| t.0 == u).unwrap().1 };
@@ -465,7 +479,7 @@ fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
                         let mut best_v = 0;
                         for &u in s.iter() {
                             if regrowth_ok(cd(r), cd(u)) {
-                                let v = gain(u) - cd(r).cost() - 2;
+                                let v = gain(u) - cost(r) - 2;
                                 if v > best_v {
                                     best_u = Some(u);
                                     best_v = v;
@@ -477,7 +491,10 @@ fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
                         }
                     }
                     for &r0 in r0_choices.iter() {
-                        let mut net = base - cd(r0).cost() - 2;
+                        if !regrowth_ok(cd(r0), g.cd(g.cmd)) {
+                            continue;
+                        }
+                        let mut net = base - cost(r0) - 2;
                         let mut r0_druid = None;
                         if cd(r0).p.slots == 2 {
                             for &u in s.iter() {
@@ -637,34 +654,43 @@ fn find_combo_raw(g: &Game, mut diag: Option<&mut Diag>) -> Option<ComboRes> {
 
 struct Fail;
 
+fn pay_pool(pool: &mut [i32; 3], gen: i32, green: i32, ability: bool) -> bool {
+    let available = if ability { pool[2] } else { 0 };
+    if pool[0] + available < green || pool[0] + pool[1] + available < gen + green {
+        return false;
+    }
+    let ability_green = available.min(green);
+    let ability_generic = (available - ability_green).min(gen);
+    if ability {
+        pool[2] -= ability_green + ability_generic;
+    }
+    pool[0] -= green - ability_green;
+    let generic = gen - ability_generic;
+    let colorless = pool[1].min(generic);
+    pool[1] -= colorless;
+    pool[0] -= generic - colorless;
+    true
+}
+
 /// The setup-only start of simulate_inner (up to "Shigeki in hand"): false iff it fails there.
 fn prefix_ok(g: &Game, setup: &Setup, druid_bf: Option<usize>, forests: i32) -> bool {
     let db = g.db;
     let cd = |c: C| -> &'static Card { &db.cards[c as usize] };
     let Setup { ksrc, kcard, eq_cost, eq_src, eq_card } = *setup;
-    let mut pool = [g.pool_g, g.pool_c + g.spawns];
+    let mut pool = [g.pool_g, g.pool_c + g.spawns, g.pool_a];
     let st_eq = matches!(eq_src, Some(Src::Bf) | Some(Src::Hand));
     let eqc = eq_cost.unwrap_or(0);
-    let mut pay = |pool: &mut [i32; 2], gen: i32, green: i32| -> bool {
-        if !(pool[0] >= green && pool[0] - green + pool[1] >= gen) {
-            return false;
-        }
-        pool[0] -= green;
-        let c = pool[1].min(gen);
-        pool[1] -= c;
-        pool[0] -= gen - c;
-        true
-    };
+    let pay = |pool: &mut [i32; 3], gen: i32, green: i32| pay_pool(pool, gen, green, false);
     if ksrc == Some(Src::Hand) {
         let kc = cd(kcard.unwrap());
-        if !pay(&mut pool, kc.gen, kc.green) {
+        if !pay(&mut pool, g.spell_gen(kc), kc.green) {
             return false;
         }
         let base = g.whatif_pool_g.unwrap_or(g.pool_g);
-        let left = base - g.whatif_pre_keeper - kc.cost();
+        let left = base - g.whatif_pre_keeper - g.spell_cost(kc);
         pool[0] += g.ledger.keeper_credit(left, left);
     }
-    let druid_sick = druid_bf.map(|di| g.creatures[di].sick);
+    let druid_sick = druid_bf.map(|di| g.creatures[di].sick && !g.creature_haste());
     if druid_sick == Some(false) {
         pool[0] += forests;
     }
@@ -679,12 +705,12 @@ fn prefix_ok(g: &Game, setup: &Setup, druid_bf: Option<usize>, forests: i32) -> 
     }
     match g.sz {
         Zone::Bf => {
-            if g.s_sick && !g.s_hasted && (!st_eq || !pay(&mut pool, eqc, 0)) {
+            if g.s_sick && !g.s_hasted && !g.creature_haste() && (!st_eq || !pay(&mut pool, eqc, 0)) {
                 return false;
             }
-            pay(&mut pool, 1, 1)
+            pay_pool(&mut pool, 1, 1, true)
         }
-        Zone::Cz => st_eq && pay(&mut pool, 1 + 2 * g.tax, 1) && pay(&mut pool, eqc, 0) && pay(&mut pool, 1, 1),
+        Zone::Cz => st_eq && pay(&mut pool, (1 + 2 * g.tax - g.discount()).max(0), 1) && pay(&mut pool, eqc, 0) && pay_pool(&mut pool, 1, 1, true),
         Zone::Gy => {
             let mut r: Option<C> = None;
             for &c in &g.hand {
@@ -693,7 +719,7 @@ fn prefix_ok(g: &Game, setup: &Setup, druid_bf: Option<usize>, forests: i32) -> 
                 }
             }
             let r = r.unwrap();
-            pay(&mut pool, cd(r).gen, cd(r).green)
+            pay(&mut pool, g.spell_gen(cd(r)), cd(r).green)
         }
         Zone::Hand => true,
     }
@@ -747,7 +773,7 @@ fn simulate_inner(
     let Setup { ksrc, kcard, eq_cost, eq_src, eq_card } = *setup;
     #[allow(unused_assignments, unused_mut, unused_variables)]
     let mut stage = 0usize;
-    let mut pool = [g.pool_g, g.pool_c + g.spawns];
+    let mut pool = [g.pool_g, g.pool_c + g.spawns, g.pool_a];
     let prods = [productions_c(k0, counts), productions_c(k0 + 1, counts)];
     let mut st_k = k0;
     let mut st_eq = matches!(eq_src, Some(Src::Bf) | Some(Src::Hand));
@@ -767,13 +793,19 @@ fn simulate_inner(
                 crate::prof::imp::count(12 + stage);
                 return Err(Fail);
             }
-            pool[0] -= green;
-            let c = pool[1].min(gen);
-            pool[1] -= c;
-            pool[0] -= gen - c;
+            if !pay_pool(&mut pool, gen, green, false) {
+                return Err(Fail);
+            }
         }};
     }
-    let ucost = |u: C| -> (i32, i32) { (cd(u).gen + if cd(u).kind == Kind::Druid { eqc } else { 0 }, cd(u).green) };
+    macro_rules! ability {
+        ($gen:expr, $green:expr) => {
+            if !pay_pool(&mut pool, $gen, $green, true) {
+                return Err(Fail);
+            }
+        };
+    }
+    let ucost = |u: C| -> (i32, i32) { (g.spell_gen(cd(u)) + if cd(u).kind == Kind::Druid { eqc } else { 0 }, cd(u).green) };
     macro_rules! prod_of {
         ($u:expr) => {
             prods[(st_k - k0) as usize].get(cd($u).p.what)
@@ -782,7 +814,7 @@ fn simulate_inner(
     macro_rules! cast_untapper {
         ($u:expr) => {{
             let u = $u;
-            if cd(u).kind == Kind::Druid && !st_eq {
+            if cd(u).kind == Kind::Druid && !st_eq && !g.creature_haste() {
                 #[cfg(feature = "prof")]
                 crate::prof::imp::count(12 + stage);
                 return Err(Fail);
@@ -820,15 +852,15 @@ fn simulate_inner(
 
     if ksrc == Some(Src::Hand) {
         let kc = cd(kcard.unwrap());
-        pay!(kc.gen, kc.green);
+        pay!(g.spell_gen(kc), kc.green);
         st_k += 1;
         let base = g.whatif_pool_g.unwrap_or(g.pool_g);
-        let left = base - g.whatif_pre_keeper - kc.cost();
+        let left = base - g.whatif_pre_keeper - g.spell_cost(kc);
         pool[0] += g.ledger.keeper_credit(left, left);
     }
     // Llanowar Druid on the battlefield untaps the Forests as early as it can (after Keeper doubles them):
     // before the equipment from hand, unless it is summoning sick and needs that equipment
-    let druid_sick = druid_bf.map(|di| g.creatures[di].sick);
+    let druid_sick = druid_bf.map(|di| g.creatures[di].sick && !g.creature_haste());
     if druid_sick == Some(false) {
         pool[0] += prods[(st_k - k0) as usize].forests;
         if let Some(i) = zi(&pieces, dcard.unwrap()) {
@@ -849,21 +881,21 @@ fn simulate_inner(
     let sz = g.sz;
     match sz {
         Zone::Bf => {
-            if g.s_sick && !g.s_hasted {
+            if g.s_sick && !g.s_hasted && !g.creature_haste() {
                 if !st_eq {
                     return Ok(false);
                 }
                 pay!(eqc, 0);
             }
-            pay!(1, 1);
+            ability!(1, 1);
         }
         Zone::Cz => {
             if !st_eq {
                 return Ok(false);
             }
-            pay!(1 + 2 * g.tax, 1);
+            pay!((1 + 2 * g.tax - g.discount()).max(0), 1);
             pay!(eqc, 0);
-            pay!(1, 1);
+            ability!(1, 1);
         }
         Zone::Gy => {
             let mut r: Option<C> = None;
@@ -873,7 +905,7 @@ fn simulate_inner(
                 }
             }
             let r = r.unwrap();
-            pay!(cd(r).gen, cd(r).green);
+            pay!(g.spell_gen(cd(r)), cd(r).green);
             if let Some(i) = zi(&pieces, r) {
                 zone[i] = Z::Gy;
             }
@@ -887,7 +919,10 @@ fn simulate_inner(
     for &u in s_sorted.iter() {
         let i = zi(&pieces, u).unwrap();
         let (gc, gr) = ucost(u);
-        if zone[i] == Z::Hand && (cd(u).kind != Kind::Druid || st_eq) && can!(gc, gr) {
+        if zone[i] == Z::Hand
+            && (cd(u).kind != Kind::Druid || st_eq || g.creature_haste())
+            && can!(gc, gr)
+        {
             cast_untapper!(u);
             zone[i] = Z::Gy;
         }
@@ -896,7 +931,7 @@ fn simulate_inner(
         if zi(&pieces, u).is_some() || !hand.contains(&u) {
             continue;
         }
-        if cd(u).kind == Kind::Druid && !st_eq {
+        if cd(u).kind == Kind::Druid && !st_eq && !g.creature_haste() {
             continue;
         }
         let (gc, gr) = ucost(u);
@@ -907,10 +942,13 @@ fn simulate_inner(
     for &(r, u) in extras {
         let ri = zi(&pieces, r).unwrap();
         let ui = zi(&pieces, u).unwrap();
-        if zone[ri] == Z::Hand && zone[ui] == Z::Gy && (cd(u).kind != Kind::Druid || st_eq) {
+        if zone[ri] == Z::Hand
+            && zone[ui] == Z::Gy
+            && (cd(u).kind != Kind::Druid || st_eq || g.creature_haste())
+        {
             let (gc, gr) = ucost(u);
-            if can!(cd(r).gen + gc, cd(r).green + gr) {
-                pay!(cd(r).gen, cd(r).green);
+            if can!(g.spell_gen(cd(r)) + gc, cd(r).green + gr) {
+                pay!(g.spell_gen(cd(r)), cd(r).green);
                 zone[ri] = Z::Gy;
                 cast_untapper!(u);
             }
@@ -923,14 +961,14 @@ fn simulate_inner(
     if let Some((a, ck)) = czc {
         czc_k = ck;
         czc_eq = eq_src == Some(Src::Gy);
-        pay!(2 * (a.len() as i32 + czc_k as i32 + czc_eq as i32), 2);
+        ability!(2 * (a.len() as i32 + czc_k as i32 + czc_eq as i32), 2);
         for &u in a {
             let i = zi(&pieces, u).unwrap();
             zone[i] = Z::Hand;
         }
         if czc_k {
             let kc = cd(kcard.unwrap());
-            pay!(kc.gen, kc.green);
+            pay!(g.spell_gen(kc), kc.green);
             st_k += 1;
         }
         if czc_eq {
@@ -947,9 +985,9 @@ fn simulate_inner(
             let i = zi(&pieces, u).unwrap();
             zone[i] = Z::Gy;
         }
-        pay!(1 + 2 * (g.tax + if sz == Zone::Cz { 1 } else { 0 }), 1);
+        pay!((1 + 2 * (g.tax + if sz == Zone::Cz { 1 } else { 0 }) - g.discount()).max(0), 1);
         pay!(eqc, 0);
-        pay!(1, 1);
+        ability!(1, 1);
     }
     // two loop iterations
     stage = 3;
@@ -958,7 +996,7 @@ fn simulate_inner(
         let x = zone.iter().filter(|&&z| z == Z::Gy).count() as i32;
         let fetch_k = it == 0 && ksrc == Some(Src::Gy) && !czc_k;
         let fetch_eq = it == 0 && eq_src == Some(Src::Gy) && !czc_eq;
-        pay!(2 * (x + fetch_k as i32 + fetch_eq as i32), 2);
+        ability!(2 * (x + fetch_k as i32 + fetch_eq as i32), 2);
         for z in zone.as_mut_slice().iter_mut() {
             if *z == Z::Gy {
                 *z = Z::Hand;
@@ -966,7 +1004,7 @@ fn simulate_inner(
         }
         if fetch_k {
             let kc = cd(kcard.unwrap());
-            pay!(kc.gen, kc.green);
+            pay!(g.spell_gen(kc), kc.green);
             st_k += 1;
         }
         if fetch_eq {
@@ -979,12 +1017,12 @@ fn simulate_inner(
             zone[i] = Z::Gy;
         }
         for &(r, u) in extras {
-            pay!(cd(r).gen, cd(r).green);
+            pay!(g.spell_gen(cd(r)), cd(r).green);
             let ri = zi(&pieces, r).unwrap();
             zone[ri] = Z::Gy;
             cast_untapper!(u);
         }
-        pay!(cd(r0).gen, cd(r0).green);
+        pay!(g.spell_gen(cd(r0)), cd(r0).green);
         let i0 = zi(&pieces, r0).unwrap();
         zone[i0] = Z::Gy;
         if let Some(d) = r0_druid {

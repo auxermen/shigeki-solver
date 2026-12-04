@@ -85,6 +85,12 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 - `tools/slow_games.py`: find slow games and classify the blocker at the start of each turn.
 - `tools/card_value.py`: each card's worth: one copy replaced by a blank (or `--with Forest`) at the same deck
   position, same seeds (identical shuffles), paired difference per card. Goldfish-blank cards come out ~+0.001.
+- Added support for Emerald Medallion (green-spell generic discounts), Heartbeat of Spring (additive land-tap mana),
+  Mesmeric Orb (actual untaps), Rofellos's Gift (reveal other green cards, return enchantments), Shang-Chi
+  (activation haste and restricted `pool_a`), Shared Summons (two differently named creatures), and Summoner's Pact
+  (`pact_due`, mandatory upkeep payment / loss). `pool_a` only pays creature-source abilities, never spells, equip
+  or Pact upkeep; empty-library draws lose. Monte Carlo can hold the four support permanents rather than cast them.
+  Autumn's Veil, Fog and Seedtime remain intentionally blank.
 
 ## Checking a change
 - Tests: `python3 tests/test_solver.py` (pytest isn't installed). Add the user's worked lines as tests (`Pos` /
@@ -94,9 +100,9 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
 
   | command | current mean turn |
   |---|---|
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.447 |
-  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.034 |
-  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.771 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.473 |
+  | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.047 |
+  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.763 |
 
   Update this table and README's table when they move.
 - Speed-ups must not change any game: compare per-game results (turn, line) for a few thousand seeds before and

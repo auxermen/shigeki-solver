@@ -8,6 +8,7 @@ pub type C = u16; // index into Db::cards
 pub enum Kind {
     Shigeki, Land, Dork, Arbor, Joraga, Hierarch, Molt, Rock, LandAura, Fetch, Untapper, Druid, Keeper,
     Regrowth, Mill, Shriekhorn, HasteEquip, Tutor, SagaTutor, Cantrip, Body, Blank,
+    Medallion, Heartbeat, Orb, ShangChi, Gift,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -20,13 +21,14 @@ pub enum Target { Any, Green, Permanent, Creature, CreatureLand, Cdc, Season, No
 pub enum Take { Permanent, Land, LandsAll }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Mode { Traverse, Analyze, Reunion, None }
+pub enum Mode { Traverse, Analyze, Reunion, Archdruid, Rhythm, Evolution, Summons, Pact, None }
 
 /// Card params (cards.py KINDS). Absent keys are 0 / false / None, matching how the Python code tests them
 /// (`p.get(...)` truthiness; every present numeric value is non-zero, checked on load).
 #[derive(Clone, Debug)]
 pub struct Params {
     pub mana: i32,
+    pub colorless: bool,
     pub suspend: i32,
     pub bonus: i32,
     pub forest_only: bool,
@@ -37,6 +39,9 @@ pub struct Params {
     pub to_hand: i32,
     pub alt_sac: bool,
     pub sac_land: bool,
+    pub sac_lands: i32,
+    pub any_land: bool,
+    pub forest_search: bool,
     pub what: What,
     pub target: Target,
     pub slots: i32,
@@ -121,6 +126,8 @@ fn kind_of(s: &str) -> Kind {
         "druid" => Kind::Druid, "keeper" => Kind::Keeper, "regrowth" => Kind::Regrowth, "mill" => Kind::Mill,
         "shriekhorn" => Kind::Shriekhorn, "haste_equip" => Kind::HasteEquip, "tutor" => Kind::Tutor,
         "saga_tutor" => Kind::SagaTutor, "cantrip" => Kind::Cantrip, "body" => Kind::Body, "blank" => Kind::Blank,
+        "medallion" => Kind::Medallion, "heartbeat" => Kind::Heartbeat, "orb" => Kind::Orb,
+        "shang_chi" => Kind::ShangChi, "gift" => Kind::Gift,
         other => panic!("unknown card kind {other}"),
     }
 }
@@ -136,8 +143,8 @@ fn params(p: &serde_json::Map<String, Value>) -> Params {
     let flag = |k: &str| -> bool { int(k) != 0 };
     let s = |k: &str| -> Option<String> { p.get(k).and_then(|v| v.as_str()).map(|x| x.to_string()) };
     for (k, v) in p.iter() {
-        let known = matches!(k.as_str(), "mana" | "suspend" | "bonus" | "forest_only" | "n" | "tapped" | "threshold_n"
-            | "kicked_n" | "to_hand" | "alt_sac" | "sac_land" | "what" | "target" | "slots" | "clue" | "mill"
+        let known = matches!(k.as_str(), "mana" | "colorless" | "suspend" | "bonus" | "forest_only" | "n" | "tapped" | "threshold_n"
+            | "kicked_n" | "to_hand" | "alt_sac" | "sac_land" | "sac_lands" | "any_land" | "forest_search" | "what" | "target" | "slots" | "clue" | "mill"
             | "take" | "spawn" | "charges" | "equip" | "mode");
         assert!(known, "unknown card param {k}");
         if let Value::Number(_) = v {
@@ -146,6 +153,7 @@ fn params(p: &serde_json::Map<String, Value>) -> Params {
     }
     Params {
         mana: int("mana"),
+        colorless: flag("colorless"),
         suspend: int("suspend"),
         bonus: int("bonus"),
         forest_only: flag("forest_only"),
@@ -156,6 +164,9 @@ fn params(p: &serde_json::Map<String, Value>) -> Params {
         to_hand: int("to_hand"),
         alt_sac: flag("alt_sac"),
         sac_land: flag("sac_land"),
+        sac_lands: int("sac_lands"),
+        any_land: flag("any_land"),
+        forest_search: flag("forest_search"),
         what: match s("what").as_deref() {
             Some("basics") => What::Basics,
             Some("forests") => What::Forests,
@@ -189,6 +200,11 @@ fn params(p: &serde_json::Map<String, Value>) -> Params {
             Some("traverse") => Mode::Traverse,
             Some("analyze") => Mode::Analyze,
             Some("reunion") => Mode::Reunion,
+            Some("archdruid") => Mode::Archdruid,
+            Some("rhythm") => Mode::Rhythm,
+            Some("evolution") => Mode::Evolution,
+            Some("summons") => Mode::Summons,
+            Some("pact") => Mode::Pact,
             None => Mode::None,
             Some(o) => panic!("mode={o}"),
         },

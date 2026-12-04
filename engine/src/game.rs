@@ -2,7 +2,7 @@
 //! order and ties break first-wins, like Python's min/max/sorted, so every seed still plays the game it did.)
 use std::sync::OnceLock;
 
-use crate::cards::{Card, Db, Kind, Mode, Take, What, C, T_BATTLE, T_KINDRED};
+use crate::cards::{Card, Db, Kind, Mode, Take, What, C, T_BATTLE, T_ENCHANTMENT, T_KINDRED};
 use crate::rng::PyRandom;
 use crate::search::Search;
 use crate::solver::{combos, find_combo, is_untap_kind, productions, regrowth_ok, ComboRes, MIN_LOOP_PRODUCTION};
@@ -271,11 +271,17 @@ struct Snap {
     ledger: (usize, usize, u32), // lengths of the ledger's taps and events, and its change count
     pool_g: i32,
     pool_c: i32,
+    pool_a: i32,
     spawns: i32,
+    pact_due: i32,
+    lost: bool,
     hand: Vec<C>,
     gy: Vec<C>,
     library: Vec<C>,
+    lands: Vec<Perm>,
     creatures: Vec<Perm>,
+    artifacts: Vec<Perm>,
+    enchantments: Vec<Perm>,
     exile: Vec<C>,
     known_bottom: usize,
     sz: Zone,
@@ -410,7 +416,11 @@ pub struct Game {
     pub tax: i32,
     pub pool_g: i32,
     pub pool_c: i32,
+    /// Green/colorless mana usable only for creature activated abilities (Shang-Chi).
+    pub pool_a: i32,
     pub spawns: i32,
+    pub pact_due: i32,
+    pub lost: bool,
     pub turn: i32,
     pub land_played: bool,
     pub shriek_used: bool,
@@ -435,6 +445,7 @@ pub struct Game {
     pub channel_asked: i32,
     pub n_actions: i64,
     pub molt_probe: bool,
+    support_held: Vec<C>,
 }
 
 macro_rules! lg {
@@ -468,7 +479,10 @@ impl Game {
             tax: 0,
             pool_g: 0,
             pool_c: 0,
+            pool_a: 0,
             spawns: 0,
+            pact_due: 0,
+            lost: false,
             turn: 0,
             land_played: false,
             shriek_used: false,
@@ -492,6 +506,7 @@ impl Game {
             channel_asked: 0,
             n_actions: 0,
             molt_probe: false,
+            support_held: Vec::new(),
         }
     }
 
@@ -531,7 +546,10 @@ impl Game {
             tax: self.tax,
             pool_g: self.pool_g,
             pool_c: self.pool_c,
+            pool_a: self.pool_a,
             spawns: self.spawns,
+            pact_due: self.pact_due,
+            lost: self.lost,
             turn: self.turn,
             land_played: self.land_played,
             shriek_used: self.shriek_used,
@@ -555,6 +573,7 @@ impl Game {
             channel_asked: self.channel_asked,
             n_actions: self.n_actions,
             molt_probe: self.molt_probe,
+            support_held: self.support_held.clone(),
         }
     }
 
@@ -681,7 +700,8 @@ impl Game {
             self.suspended.iter().map(|&(c, n)| json!([self.cd(c).uid, self.cd(c).name, n])).collect();
         json!({
             "turn": self.turn, "text": text,
-            "pool": {"g": self.pool_g, "c": self.pool_c, "spawns": self.spawns},
+            "pool": {"g": self.pool_g, "c": self.pool_c, "spawns": self.spawns, "creature_abilities": self.pool_a},
+            "pact_due": self.pact_due, "lost": self.lost,
             "shigeki": {"zone": zone, "sick": self.s_sick, "hasted": self.s_hasted, "tax": self.tax},
             "hand": cns(&self.hand), "gy": cns(&self.gy), "exile": cns(&self.exile),
             "lib_n": self.library.len(), "lib_top": cns(&top),
@@ -712,6 +732,76 @@ impl Game {
         self.pool_g + self.pool_c + self.spawns
     }
 
+    pub fn discount(&self) -> i32 {
+        self.artifacts.iter().filter(|p| self.cd(p.card.unwrap()).kind == Kind::Medallion).count() as i32
+    }
+
+    pub fn spell_gen(&self, c: &Card) -> i32 {
+        (c.gen - if c.is_green { self.discount() } else { 0 }).max(0)
+    }
+
+    pub fn spell_cost(&self, c: &Card) -> i32 {
+        self.spell_gen(c) + c.green
+    }
+
+    fn shigeki_gen(&self) -> i32 {
+        (1 + if self.sz == Zone::Cz { 2 * self.tax } else { 0 } - self.discount()).max(0)
+    }
+
+    pub fn can_pay_ability(&self, gen: i32, green: i32) -> bool {
+        self.pool_g + self.pool_a >= green && self.total() + self.pool_a >= gen + green
+    }
+
+    pub fn pay_ability(&mut self, gen: i32, green: i32) {
+        assert!(self.can_pay_ability(gen, green));
+        let a_green = self.pool_a.min(green);
+        self.pool_a -= a_green;
+        let a_gen = self.pool_a.min(gen);
+        self.pool_a -= a_gen;
+        self.pay(gen - a_gen, green - a_green);
+    }
+
+    pub fn creature_haste(&self) -> bool {
+        self.creatures.iter().any(|p| p.card.map_or(false, |c| self.cd(c).kind == Kind::ShangChi))
+    }
+
+    pub fn heartbeats(&self) -> i32 {
+        self.enchantments.iter().filter(|p| self.cd(p.card.unwrap()).kind == Kind::Heartbeat).count() as i32
+    }
+
+    fn orb_untaps(&mut self, n: usize) {
+        let orbs = self.artifacts.iter().filter(|p| self.cd(p.card.unwrap()).kind == Kind::Orb).count();
+        if n > 0 && orbs > 0 {
+            let cards = self.mill((n * orbs) as i32);
+            self.gy.extend_from_slice(&cards);
+            lg!(self, "Mesmeric Orb: {} untaps, mill {}", n, self.names(&cards));
+        }
+    }
+
+    fn heartbeat_enters(&mut self) {
+        if !self.floated {
+            return;
+        }
+        let event = self.ledger.event(self.total(), self.pool_g);
+        let taps: Vec<usize> = (0..self.ledger.taps.len())
+            .filter(|&i| (self.ledger.taps[i].after as i32) < event && !self.ledger.taps[i].fixed)
+            .collect();
+        for i in taps {
+            if !self.ledger.defer(&[i], event) {
+                continue;
+            }
+            let card = self.cd(self.ledger.taps[i].land);
+            let green = card.is_forest || card.is_basic;
+            self.ledger.taps[i].out += 1;
+            if green {
+                self.ledger.taps[i].gout += 1;
+                self.pool_g += 1;
+            } else {
+                self.pool_c += 1;
+            }
+        }
+    }
+
     #[inline]
     pub fn can_pay(&self, gen: i32, green: i32) -> bool {
         self.pool_g >= green && self.pool_g - green + self.pool_c + self.spawns >= gen
@@ -737,6 +827,9 @@ impl Game {
     fn draw(&mut self) {
         if let Some(c) = self.library.pop() {
             self.hand.push(c);
+        } else {
+            self.lost = true;
+            lg!(self, "lose: draw from an empty library");
         }
     }
 
@@ -763,6 +856,9 @@ impl Game {
     }
 
     pub fn eq_on_bf(&self) -> Option<i32> {
+        if self.creature_haste() {
+            return Some(0);
+        }
         self.artifacts
             .iter()
             .filter(|a| self.cd(a.card.unwrap()).kind == Kind::HasteEquip)
@@ -794,7 +890,7 @@ impl Game {
             Some(k) => k,
             None => self.keepers(),
         };
-        let y = 1 + if cc.is_forest { k } else { 0 };
+        let y = 1 + self.heartbeats() + if cc.is_forest { k } else { 0 };
         if cc.is_forest || cc.is_basic {
             self.pool_g += y;
         } else {
@@ -1007,6 +1103,9 @@ impl Game {
         }
         for t in t0..=self.opts.max_turns {
             self.turn = t;
+            if self.lost {
+                return None;
+            }
             if self.take_turn() {
                 return Some(t);
             }
@@ -1016,6 +1115,9 @@ impl Game {
 
     pub fn take_turn(&mut self) -> bool {
         self.begin_turn(true);
+        if self.lost {
+            return false;
+        }
         if self.main_phase() {
             return true;
         }
@@ -1025,6 +1127,7 @@ impl Game {
 
     fn begin_turn(&mut self, draw: bool) {
         crate::prof!(20);
+        let untaps = self.lands.iter().chain(&self.creatures).chain(&self.artifacts).filter(|p| p.tapped).count();
         for p in self.lands.iter_mut().chain(self.creatures.iter_mut()).chain(self.artifacts.iter_mut()) {
             p.tapped = false;
             p.sick = false;
@@ -1032,6 +1135,7 @@ impl Game {
         self.s_sick = false;
         self.pool_g = 0;
         self.pool_c = 0;
+        self.pool_a = 0;
         self.land_played = false;
         self.shriek_used = false;
         self.floated = false;
@@ -1039,6 +1143,8 @@ impl Game {
         self.hold_shigeki = false;
         self.reserve_off = false;
         self.reserve_asked = false;
+        self.support_held.clear();
+        self.orb_untaps(untaps);
         // upkeep: suspend (iterate a snapshot, as Python's `for s in list(self.suspended)`)
         let snapshot: Vec<C> = self.suspended.iter().map(|s| s.0).collect();
         for c in snapshot {
@@ -1058,6 +1164,17 @@ impl Game {
                 lg!(self, "suspend resolves: {}", self.cd(c).name);
             }
         }
+        for _ in 0..self.pact_due {
+            self.upkeep_mana();
+            if !self.can_pay(2, 2) {
+                self.lost = true;
+                lg!(self, "lose: cannot pay Summoner's Pact upkeep (2GG)");
+                return;
+            }
+            self.pay(2, 2);
+            lg!(self, "pay Summoner's Pact upkeep (2GG)");
+        }
+        self.pact_due = 0;
         // draw
         if draw && (self.turn > 1 || self.opts.draw_first_turn) {
             self.draw();
@@ -1065,6 +1182,7 @@ impl Game {
                 let last = self.hand.last().map(|&c| self.cd(c).name.clone()).unwrap_or_default();
                 lg!(self, "=== TURN {} === untap, draw {}", self.turn, last);
             }
+
         } else {
             lg!(self, "=== TURN {} === untap (no draw)", self.turn);
         }
@@ -1085,6 +1203,79 @@ impl Game {
             } else if n >= 3 {
                 self.enchantments.remove(i);
                 self.gy.push(c);
+            }
+        }
+    }
+
+    fn upkeep_mana(&mut self) {
+        for i in 0..self.lands.len() {
+            if self.can_pay(2, 2) {
+                return;
+            }
+            if !self.lands[i].tapped {
+                self.lands[i].tapped = true;
+                let (card, bonus) = (self.lands[i].card.unwrap(), self.lands[i].bonus);
+                self.tap_land(card, bonus, None, false);
+            }
+        }
+        for i in 0..self.creatures.len() {
+            if self.can_pay(2, 2) {
+                return;
+            }
+            let p = &self.creatures[i];
+            if p.tapped || (p.sick && !self.creature_haste()) {
+                continue;
+            }
+            let c = match p.card {
+                Some(c) => c,
+                None => continue,
+            };
+            match self.cd(c).kind {
+                Kind::Dork => {
+                    if self.cd(c).p.colorless {
+                        self.pool_c += self.cd(c).p.mana;
+                    } else {
+                        self.pool_g += self.cd(c).p.mana;
+                    }
+                    self.creatures[i].tapped = true;
+                }
+                Kind::Joraga if p.level >= 1 => {
+                    self.pool_g += 2;
+                    self.creatures[i].tapped = true;
+                }
+                Kind::Hierarch if p.renowned => {
+                    self.pool_g += 1;
+                    self.creatures[i].tapped = true;
+                }
+                Kind::Arbor => {
+                    if let Some(j) = (0..self.lands.len()).find(|&j| {
+                        !self.lands[j].tapped && self.cd(self.lands[j].card.unwrap()).is_forest
+                    }) {
+                        self.lands[j].tapped = true;
+                        let (land, bonus) = (self.lands[j].card.unwrap(), self.lands[j].bonus);
+                        self.tap_land(land, bonus, None, true);
+                        self.creatures[i].tapped = true;
+                    }
+                }
+                Kind::Molt => {
+                    if let Some(x) = self.expendable_gy_card() {
+                        remove_first(&mut self.gy, x);
+                        self.exile.push(x);
+                        self.creatures[i].tapped = true;
+                        self.pool_g += 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+        for i in 0..self.artifacts.len() {
+            if self.can_pay(2, 2) {
+                return;
+            }
+            let c = self.cd(self.artifacts[i].card.unwrap());
+            if !self.artifacts[i].tapped && c.kind == Kind::Rock {
+                self.pool_c += c.p.mana;
+                self.artifacts[i].tapped = true;
             }
         }
     }
@@ -1160,10 +1351,10 @@ impl Game {
             .copied()
             .filter(|&r| {
                 let rc = self.cd(r);
-                rc.kind == Kind::Regrowth && regrowth_ok(rc, self.cd(land)) && self.can_pay(rc.gen, rc.green)
+                rc.kind == Kind::Regrowth && regrowth_ok(rc, self.cd(land)) && self.can_pay(self.spell_gen(rc), rc.green)
             })
             .collect();
-        regs.sort_by_key(|&r| self.cd(r).cost());
+        regs.sort_by_key(|&r| self.spell_cost(self.cd(r)));
         regs.dedup_by_key(|r| self.cd(*r).name_id);
         for r in regs {
             let mut c = self.clone_game();
@@ -1193,11 +1384,14 @@ impl Game {
         self.play_land();
         self.float_all();
         // Keeper from hand goes first: it doubles the Forest mana that paid for the regrowth too
-        self.whatif_pool_g = Some(before + (self.pool_g - before + self.cd(r).cost()).max(0));
+        self.whatif_pool_g = Some(before + (self.pool_g - before + self.spell_cost(self.cd(r))).max(0));
         true
     }
 
     fn check_once(&mut self) -> bool {
+        if self.lost {
+            return false;
+        }
         crate::prof!(18);
         if self.result.is_some() {
             return true;
@@ -1221,6 +1415,22 @@ impl Game {
                         }
                         w.insert(key);
                     });
+                }
+            }
+            if res.is_none() {
+                for c in self.hand.clone() {
+                    if !matches!(self.cd(c).kind, Kind::Medallion | Kind::Heartbeat | Kind::ShangChi) {
+                        continue;
+                    }
+                    let mut probe = self.clone_game();
+                    probe.quiet = true;
+                    if probe.m_cast(c) {
+                        if let Some(r) = find_combo(&probe) {
+                            self.m_cast(c);
+                            res = Some(r);
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -1253,7 +1463,7 @@ impl Game {
                     match cc.p.mode {
                         Mode::Traverse | Mode::Analyze => traverse_or_analyze = true,
                         Mode::Reunion => reunion = true,
-                        Mode::None => {}
+                        Mode::Archdruid | Mode::Rhythm | Mode::Evolution | Mode::Summons | Mode::Pact | Mode::None => {}
                     }
                 }
             }
@@ -1325,6 +1535,9 @@ impl Game {
     /// One pass of the priority list: the index of the action taken, or None.
     fn step(&mut self) -> Option<usize> {
         crate::prof!(23);
+        if self.a_support() || self.a_gift() || self.a_creature_tutor() {
+            return Some(24);
+        }
         (0..24).find(|&a| self.act(a))
     }
 
@@ -1505,7 +1718,7 @@ impl Game {
 
     fn main_loop(&mut self) -> bool {
         let mut guard = 0;
-        while guard < 60 {
+        while guard < 60 && !self.lost {
             guard += 1;
             self.maybe_spend_reserve();
             if self.aura_first() || self.mill_first() || self.step().is_some() {
@@ -1516,6 +1729,109 @@ impl Game {
             } else {
                 break;
             }
+        }
+        false
+    }
+
+    fn a_support(&mut self) -> bool {
+        for c in self.hand.clone() {
+            if !matches!(self.cd(c).kind, Kind::Medallion | Kind::Heartbeat | Kind::Orb | Kind::ShangChi)
+                || self.support_held.contains(&c)
+                || !self.affordable(c, 0, true)
+            {
+                continue;
+            }
+            if self.search.is_none() {
+                return self.m_cast(c);
+            }
+            let cast = Opt::card(self, c);
+            let hold = Opt { key: format!("hold {}", self.cd(c).name), card: None, cards: None };
+            let finish = |g: &mut Game, o: Option<&Opt>| {
+                if o.unwrap().card.is_some() {
+                    g.m_cast(c);
+                } else {
+                    g.support_held.push(c);
+                }
+            };
+            self.decide(&format!("cast {} now", self.cd(c).name), vec![cast.clone(), hold], &finish, Some(cast), Point::Main);
+            return true;
+        }
+        false
+    }
+
+    fn a_gift(&mut self) -> bool {
+        for c in self.hand.clone() {
+            if self.cd(c).kind != Kind::Gift || !self.affordable(c, 0, true) {
+                continue;
+            }
+            let n = self.hand.iter().filter(|&&x| x != c && self.cd(x).is_green).count()
+                + (self.sz == Zone::Hand) as usize;
+            let mut targets: Vec<C> = self.gy.iter().copied()
+                .filter(|&x| self.cd(x).types & T_ENCHANTMENT != 0)
+                .collect();
+            targets.sort_by_key(|&x| -self.want_score(x));
+            targets.truncate(n);
+            if targets.is_empty() {
+                continue;
+            }
+            remove_first(&mut self.hand, c);
+            self.pay(self.spell_gen(self.cd(c)), self.cd(c).green);
+            for &x in &targets {
+                remove_first(&mut self.gy, x);
+                self.hand.push(x);
+            }
+            self.gy.push(c);
+            lg!(self, "cast Rofellos's Gift: reveal {} green cards, return {}", n, self.names(&targets));
+            return true;
+        }
+        false
+    }
+
+    fn a_creature_tutor(&mut self) -> bool {
+        for t in self.hand.clone() {
+            if !matches!(self.cd(t).p.mode, Mode::Archdruid | Mode::Rhythm | Mode::Summons | Mode::Pact) {
+                continue;
+            }
+            let mut targets: Vec<C> = self.library.iter().copied()
+                .filter(|&x| self.tutor_options(t, x).map_or(false, |o| self.can_pay(o.0, o.1)))
+                .collect();
+            targets.sort_by_key(|&x| {
+                let kind = self.cd(x).kind;
+                let priority = match kind {
+                    Kind::Keeper if self.keepers() == 0 && !self.has_kind(&self.hand, kind) => 100,
+                    Kind::Druid if !self.hand.iter().chain(&self.gy).any(|&c| is_untap_kind(self.cd(c).kind)) => 95,
+                    Kind::ShangChi if self.eq_on_bf().is_none() => 90,
+                    _ => self.want_score(x),
+                };
+                -priority
+            });
+            let target = match targets.first() {
+                Some(&c) => c,
+                None => continue,
+            };
+            let opt = self.tutor_options(t, target).unwrap();
+            if !self.leaves_reserve(opt.0, opt.1, 0) {
+                continue;
+            }
+            if self.cd(t).p.mode == Mode::Pact {
+                let mut probe = self.clone_game();
+                probe.quiet = true;
+                probe.whatif_depth += 1;
+                probe.do_tutor(t, target, opt);
+                probe.turn += 1;
+                probe.begin_turn(false);
+                if probe.lost {
+                    continue;
+                }
+            }
+            let options: Vec<Opt> = targets.iter().map(|&c| Opt::card(self, c)).collect();
+            let finish = |g: &mut Game, x: Option<&Opt>| {
+                let target = x.unwrap().card.unwrap();
+                let opt = g.tutor_options(t, target).unwrap();
+                g.do_tutor(t, target, opt);
+            };
+            self.decide(&format!("{} target", self.cd(t).name), options, &finish, Some(Opt::card(self, target)), Point::Main);
+            return true;
         }
         false
     }
@@ -1544,19 +1860,24 @@ impl Game {
         }
         for i in 0..self.creatures.len() {
             let p = &self.creatures[i];
-            if p.sick || p.tapped || p.card.is_none() {
+            if (p.sick && !self.creature_haste()) || p.tapped || p.card.is_none() {
                 continue;
             }
             let cc = self.cd(p.card.unwrap());
             match cc.kind {
+                Kind::Dork if cc.p.colorless => self.pool_c += cc.p.mana,
                 Kind::Dork => self.pool_g += cc.p.mana,
                 Kind::Joraga if p.level >= 1 => self.pool_g += 2,
                 Kind::Hierarch if p.renowned => self.pool_g += 1,
                 Kind::Molt => continue,
+                Kind::ShangChi => self.pool_a += 2,
                 Kind::Arbor => {
                     let forests: Vec<usize> = (0..self.lands.len()).filter(|&j| self.cd(self.lands[j].card.unwrap()).is_forest).collect();
                     if !forests.is_empty() {
                         let best = first_max_by(forests, |j| self.lands[j].bonus).unwrap();
+                        if self.lands[best].tapped {
+                            self.orb_untaps(1);
+                        }
                         let (card, bonus) = (self.lands[best].card.unwrap(), self.lands[best].bonus);
                         self.tap_land(card, bonus, None, true);
                     }
@@ -1640,34 +1961,36 @@ impl Game {
             return 0;
         }
         let t = self.total();
+        let spin = (2 - self.pool_a.min(2)).max(0);
+        let cast = self.shigeki_gen() + 1;
         // with haste equipment on the battlefield, Shigeki from hand / the command zone can also equip and spin
         if matches!(self.sz, Zone::Hand | Zone::Cz) && !self.hold_shigeki {
             if let Some(e) = self.eq_on_bf() {
-                let full = 2 + if self.sz == Zone::Cz { 2 * self.tax } else { 0 } + e + 2;
+                let full = cast + e + spin;
                 if t >= full {
                     return full;
                 }
             }
         }
-        if self.sz == Zone::Bf && self.s_sick && !self.s_hasted {
+        if self.sz == Zone::Bf && self.s_sick && !self.s_hasted && !self.creature_haste() {
             if let Some(e) = self.eq_on_bf() {
-                if t >= e + 2 {
-                    return e + 2;
+                if t >= e + spin {
+                    return e + spin;
                 }
             }
         }
         match self.sz {
-            Zone::Bf if !self.s_sick || self.s_hasted => {
-                if t >= 4 {
-                    4
-                } else if t >= 2 {
-                    2
+            Zone::Bf if !self.s_sick || self.s_hasted || self.creature_haste() => {
+                if t >= cast + spin {
+                    cast + spin
+                } else if t >= spin {
+                    spin
                 } else {
                     0
                 }
             }
             Zone::Cz => {
-                let c = 2 + 2 * self.tax;
+                let c = cast;
                 if t >= c {
                     c
                 } else {
@@ -1675,8 +1998,8 @@ impl Game {
                 }
             }
             Zone::Hand => {
-                if t >= 2 && !self.hold_shigeki {
-                    2
+                if t >= cast && !self.hold_shigeki {
+                    cast
                 } else {
                     0
                 }
@@ -1704,7 +2027,7 @@ impl Game {
 
     fn affordable(&self, c: C, extra_gen: i32, respect_reserve: bool) -> bool {
         let cc = self.cd(c);
-        let gen = cc.gen + extra_gen;
+        let gen = self.spell_gen(cc) + extra_gen;
         if !self.can_pay(gen, cc.green) {
             return false;
         }
@@ -1727,9 +2050,9 @@ impl Game {
         crate::prof!(36);
         for c in self.hand.clone() {
             let cc = self.cd(c);
-            if cc.kind == Kind::Rock && self.can_pay(cc.gen, cc.green) {
+            if cc.kind == Kind::Rock && self.can_pay(self.spell_gen(cc), cc.green) {
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 let mut p = Perm::new(c, false);
                 p.tapped = true;
                 self.artifacts.push(p);
@@ -1765,7 +2088,7 @@ impl Game {
             }
             if self.affordable(c, 0, true) {
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 self.creatures.push(Perm::new(c, true));
                 lg!(self, "cast {}", cc.name);
                 return true;
@@ -1786,9 +2109,10 @@ impl Game {
         let lc = self.cd(land);
         // the pool right after paying for the aura (as pay() pays)
         let mut g = self.pool_g - cc.green;
-        let c_used = self.pool_c.min(cc.gen);
-        g -= g.min(cc.gen - c_used);
-        let total = self.total() - cc.cost();
+        let gen = self.spell_gen(cc);
+        let c_used = self.pool_c.min(gen);
+        g -= g.min(gen - c_used);
+        let total = self.total() - self.spell_cost(cc);
         let mut base = self.ledger.clone();
         let k = base.event(total, g);
         let (own, arb_t) = base.taps_of(land);
@@ -1843,19 +2167,20 @@ impl Game {
         if targets.is_empty() {
             return false;
         }
-        if !self.can_pay(cc.gen, cc.green) {
+        let gen = self.spell_gen(cc);
+        if !self.can_pay(gen, cc.green) {
             return false;
         }
         let t = first_min_by(targets, |i| (!self.cd(self.lands[i].card.unwrap()).is_forest, self.lands[i].bonus)).unwrap();
         let (gain_all, gain, arbor, ledger) = self.aura_gain(t, c);
-        if !self.leaves_reserve(cc.gen, cc.green, gain_all) {
+        if !self.leaves_reserve(gen, cc.green, gain_all) {
             return false;
         }
-        if self.total() - cc.cost() < 0 {
+        if self.total() - self.spell_cost(cc) < 0 {
             return false;
         }
         remove_first(&mut self.hand, c);
-        self.pay(cc.gen, cc.green);
+        self.pay(gen, cc.green);
         self.lands[t].bonus += cc.p.bonus;
         self.pool_g += gain_all;
         self.ledger = ledger;
@@ -1879,8 +2204,8 @@ impl Game {
             if p.card.map_or(false, |c| self.cd(c).kind == Kind::Joraga) && p.level == 0 {
                 // an untapped, non-sick Joraga taps for GG right away: the level-up costs no mana this turn
                 let back = if !p.sick && !p.tapped { 2 } else { 0 };
-                if self.can_pay(1, 1) && self.leaves_reserve(1, 1, back) {
-                    self.pay(1, 1);
+                if self.can_pay_ability(1, 1) && self.leaves_reserve(1, 1, back + self.pool_a.min(2)) {
+                    self.pay_ability(1, 1);
                     let p = &mut self.creatures[i];
                     p.level = 1;
                     if !p.sick && !p.tapped {
@@ -1972,7 +2297,17 @@ impl Game {
             n = p.threshold_n;
         }
         for _ in 0..n {
-            if let Some(land) = self.fetch_basic() {
+            let land = if p.any_land {
+                self.library.iter().rposition(|&x| self.cd(x).is_land && self.cd(x).is_forest)
+                    .or_else(|| self.library.iter().rposition(|&x| self.cd(x).is_land))
+                    .map(|i| self.library.remove(i))
+            } else if p.forest_search {
+                self.library.iter().rposition(|&x| self.cd(x).is_land && self.cd(x).is_forest)
+                    .map(|i| self.library.remove(i))
+            } else {
+                self.fetch_basic()
+            };
+            if let Some(land) = land {
                 self.add_land(land, p.tapped);
             }
         }
@@ -1994,7 +2329,7 @@ impl Game {
         if cc.kind == Kind::LandAura {
             return 1;
         }
-        if p.sac_land {
+        if p.sac_land || p.sac_lands > 0 {
             return 2;
         }
         if p.threshold_n != 0 && self.gy.len() >= 7 {
@@ -2031,14 +2366,14 @@ impl Game {
             if cc.kind == Kind::Dork {
                 if self.affordable(c, 0, true) {
                     remove_first(&mut self.hand, c);
-                    self.pay(cc.gen, cc.green);
+                    self.pay(self.spell_gen(cc), cc.green);
                     self.creatures.push(Perm::new(c, true));
                     lg!(self, "cast {}", cc.name);
                     return true;
                 }
                 continue;
             }
-            if cc.p.threshold_n != 0 && self.gy.len() < 7 && self.can_activate() && self.can_pay(1, 1) {
+            if cc.p.threshold_n != 0 && self.gy.len() < 7 && self.can_activate() && self.can_pay_ability(1, 1) {
                 continue; // spin Shigeki first: its mill may turn on threshold (the lands enter tapped anyway)
             }
             let mut immediate = 0;
@@ -2052,15 +2387,19 @@ impl Game {
             if cc.p.sac_land && self.lands.len() < 3 {
                 continue;
             }
+            if cc.p.sac_lands > 0 && self.lands.iter().filter(|l| l.bonus == 0).count() < cc.p.sac_lands as usize {
+                continue;
+            }
             let fodder = if kicked { self.sac_fodder(false, false) } else { None };
             let spawn_cost = if fodder == Some(Fodder::Spawn) { 1 } else { 0 };
             self.spawns -= spawn_cost;
-            if !self.can_pay(cc.gen, cc.green) || !self.leaves_reserve(cc.gen, cc.green, immediate) {
+            let gen = self.spell_gen(cc);
+            if !self.can_pay(gen, cc.green) || !self.leaves_reserve(gen, cc.green, immediate) {
                 self.spawns += spawn_cost;
                 continue;
             }
             remove_first(&mut self.hand, c);
-            self.pay(cc.gen, cc.green);
+            self.pay(gen, cc.green);
             if kicked {
                 if let Some(Fodder::Perm(i)) = fodder {
                     self.sacrifice(Fodder::Perm(i));
@@ -2068,6 +2407,16 @@ impl Game {
             }
             if cc.p.sac_land {
                 let victim = first_min_by(0..self.lands.len(), |i| (self.lands[i].bonus > 0, self.cd(self.lands[i].card.unwrap()).is_forest)).unwrap();
+                let v = self.lands.remove(victim);
+                for tp in self.ledger.taps.as_mut_slice().iter_mut().filter(|tp| Some(tp.land) == v.card) {
+                    tp.fixed = true;
+                }
+                self.ledger.mods += 1;
+                self.gy.push(v.card.unwrap());
+            }
+            for _ in 0..cc.p.sac_lands {
+                let victim = first_min_by((0..self.lands.len()).filter(|&i| self.lands[i].bonus == 0),
+                    |i| self.cd(self.lands[i].card.unwrap()).is_forest).unwrap();
                 let v = self.lands.remove(victim);
                 for tp in self.ledger.taps.as_mut_slice().iter_mut().filter(|tp| Some(tp.land) == v.card) {
                     tp.fixed = true;
@@ -2084,11 +2433,11 @@ impl Game {
 
     // --- Shigeki
     fn can_activate(&self) -> bool {
-        self.sz == Zone::Bf && (!self.s_sick || self.s_hasted)
+        self.sz == Zone::Bf && (!self.s_sick || self.s_hasted || self.creature_haste())
     }
 
     fn shigeki_activate(&mut self) {
-        self.pay(1, 1);
+        self.pay_ability(1, 1);
         self.shigeki_activate_paid();
     }
 
@@ -2111,10 +2460,10 @@ impl Game {
 
     fn cast_shigeki(&mut self) {
         if self.sz == Zone::Cz {
-            self.pay(1 + 2 * self.tax, 1);
+            self.pay(self.shigeki_gen(), 1);
             self.tax += 1;
         } else {
-            self.pay(1, 1);
+            self.pay(self.shigeki_gen(), 1);
         }
         self.sz = Zone::Bf;
         self.s_sick = true;
@@ -2124,7 +2473,7 @@ impl Game {
 
     fn a_spin(&mut self) -> bool {
         crate::prof!(29);
-        if !self.can_activate() || !self.can_pay(1, 1) {
+        if !self.can_activate() || !self.can_pay_ability(1, 1) {
             return false;
         }
         let before = self.gy.len();
@@ -2145,20 +2494,20 @@ impl Game {
             Some(e) if !self.hold_shigeki => e,
             _ => return false,
         };
-        if self.sz == Zone::Hand && self.can_pay(eq + 3, 1) {
+        if self.sz == Zone::Hand && self.can_pay(eq + self.shigeki_gen() + 1, 1) {
             self.cast_shigeki();
         }
-        if self.sz == Zone::Bf && !self.can_activate() && self.can_pay(eq + 3, 1) {
+        if self.sz == Zone::Bf && !self.can_activate() && self.can_pay_ability(eq + 1, 1) {
             self.pay(eq, 0);
             self.s_hasted = true;
             lg!(self, "equip haste to Shigeki");
         }
-        if self.can_activate() && self.can_pay(3, 1) {
+        if self.can_activate() && self.can_pay_ability(2, 1) {
             self.shigeki_activate();
             if self.check() {
                 return true;
             }
-            if self.can_pay(1, 1) {
+            if self.can_pay_ability(1, 1) {
                 self.cast_shigeki();
             }
             return true;
@@ -2169,10 +2518,11 @@ impl Game {
     /// With mana to equip and activate but not to recast: equip and spin anyway (dig 4 cards; Shigeki ends in
     /// hand, where the combo starts from anyway). Mana left floating would be lost at end of turn.
     fn haste_spin_no_recast(&mut self, eq: i32) -> bool {
-        if self.sz != Zone::Bf || self.can_activate() || !self.can_pay(eq + 1, 1) {
+        if self.sz != Zone::Bf || self.can_activate() || !self.can_pay_ability(eq + 1, 1) {
             return false;
         }
-        self.pay(eq + 1, 1); // equip + activation together, so the generic part can't spend the green
+        self.pay(eq, 0);
+        self.pay_ability(1, 1);
         self.s_hasted = true;
         lg!(self, "equip haste to Shigeki");
         self.shigeki_activate_paid();
@@ -2228,7 +2578,7 @@ impl Game {
         }
         if self.sz == Zone::Hand
             && self.turn >= 3
-            && self.can_pay(1, 1)
+            && self.can_pay_ability(1, 1)
             && self.combo_possible_soon()
             && self.next_turn_combo(false)
             && !self.next_turn_combo(true)
@@ -2238,8 +2588,7 @@ impl Game {
             return false;
         }
         if self.sz == Zone::Cz || self.sz == Zone::Hand {
-            let cost = 2 + if self.sz == Zone::Cz { 2 * self.tax } else { 0 };
-            if self.can_pay(cost - 1, 1) {
+            if self.can_pay(self.shigeki_gen(), 1) {
                 self.cast_shigeki();
                 return true;
             }
@@ -2324,7 +2673,7 @@ impl Game {
         }
         let cc = self.cd(c);
         remove_first(&mut self.hand, c);
-        self.pay(cc.gen, cc.green);
+        self.pay(self.spell_gen(cc), cc.green);
         if cc.is_creature {
             self.creatures.push(Perm::new(c, true));
         } else {
@@ -2343,7 +2692,7 @@ impl Game {
             if cc.kind == Kind::Shriekhorn {
                 if self.affordable(c, 0, true) {
                     remove_first(&mut self.hand, c);
-                    self.pay(cc.gen, cc.green);
+                    self.pay(self.spell_gen(cc), cc.green);
                     let mut p = Perm::new(c, false);
                     p.counters = cc.p.charges;
                     self.artifacts.push(p);
@@ -2385,7 +2734,7 @@ impl Game {
             if self.affordable(c, 0, true) {
                 let cc = self.cd(c);
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 self.artifacts.push(Perm::new(c, false));
                 lg!(self, "cast {}", cc.name);
                 return true;
@@ -2472,6 +2821,12 @@ impl Game {
             if mode == Mode::Traverse || mode == Mode::Analyze {
                 return Some((0, 1, false));
             }
+            if mode == Mode::Archdruid {
+                return Some((0, 3, true));
+            }
+            if mode == Mode::Evolution && tc.is_basic {
+                return Some(((1 - self.discount()).max(0), 1, false));
+            }
             return None;
         }
         if !tc.is_creature {
@@ -2492,8 +2847,12 @@ impl Game {
                     None
                 }
             }
-            Mode::Reunion => Some((tc.mv, 1, self.can_behold(target))),
-            Mode::None => None,
+            Mode::Reunion => Some(((tc.mv - self.discount()).max(0), 1, self.can_behold(target))),
+            Mode::Archdruid => Some((0, 3, false)),
+            Mode::Rhythm => Some(((tc.mv - self.discount()).max(0), 2, true)),
+            Mode::Summons => Some((self.spell_gen(self.cd(t)), 2, false)),
+            Mode::Pact if tc.is_green => Some((0, 0, false)),
+            Mode::Pact | Mode::Evolution | Mode::None => None,
         }
     }
 
@@ -2535,10 +2894,21 @@ impl Game {
             }
         }
         remove_first(&mut self.library, target);
-        if onto {
+        if onto && self.cd(target).is_land {
+            self.add_land(target, true);
+        } else if onto {
             self.creatures.push(Perm::new(target, true));
         } else {
             self.hand.push(target);
+        }
+        if self.cd(t).p.mode == Mode::Summons {
+            if let Some(second) = self.summons_second(target) {
+                remove_first(&mut self.library, second);
+                self.hand.push(second);
+                lg!(self, "Shared Summons second creature -> {}", self.cd(second).name);
+            }
+        } else if self.cd(t).p.mode == Mode::Pact {
+            self.pact_due += 1;
         }
         self.gy.push(t);
         if self.whatif_depth == 0 {
@@ -2548,6 +2918,26 @@ impl Game {
         if onto && self.cd(target).kind == Kind::Keeper {
             self.keeper_entered();
         }
+        if onto && self.creature_haste() {
+            self.float_all();
+        }
+    }
+
+    fn summons_second(&self, first: C) -> Option<C> {
+        let mut targets: Vec<C> = self.library.iter().copied()
+            .filter(|&c| self.cd(c).is_creature && self.cd(c).name_id != self.cd(first).name_id)
+            .collect();
+        targets.sort_by_key(|&c| {
+            let kind = self.cd(c).kind;
+            let priority = match kind {
+                Kind::Keeper if self.keepers() == 0 && !self.has_kind(&self.hand, kind) => 100,
+                Kind::Druid if !self.hand.iter().chain(&self.gy).any(|&x| is_untap_kind(self.cd(x).kind)) => 95,
+                Kind::ShangChi if self.eq_on_bf().is_none() => 90,
+                _ => self.want_score(c),
+            };
+            -priority
+        });
+        targets.first().copied()
     }
 
     fn snap(&self) -> Snap {
@@ -2556,11 +2946,17 @@ impl Game {
             ledger: (self.ledger.taps.len(), self.ledger.slack.len(), self.ledger.mods),
             pool_g: self.pool_g,
             pool_c: self.pool_c,
+            pool_a: self.pool_a,
             spawns: self.spawns,
+            pact_due: self.pact_due,
+            lost: self.lost,
             hand: self.hand.clone(),
             gy: self.gy.clone(),
             library: self.library.clone(),
+            lands: self.lands.clone(),
             creatures: self.creatures.clone(),
+            artifacts: self.artifacts.clone(),
+            enchantments: self.enchantments.clone(),
             exile: self.exile.clone(),
             known_bottom: self.known_bottom,
             sz: self.sz,
@@ -2576,11 +2972,17 @@ impl Game {
         crate::prof!(39);
         self.pool_g = s.pool_g;
         self.pool_c = s.pool_c;
+        self.pool_a = s.pool_a;
         self.spawns = s.spawns;
+        self.pact_due = s.pact_due;
+        self.lost = s.lost;
         self.hand = s.hand;
         self.gy = s.gy;
         self.library = s.library;
+        self.lands = s.lands;
         self.creatures = s.creatures;
+        self.artifacts = s.artifacts;
+        self.enchantments = s.enchantments;
         self.exile = s.exile;
         self.known_bottom = s.known_bottom;
         self.sz = s.sz;
@@ -2606,7 +3008,7 @@ impl Game {
         {
             k = 1;
         }
-        productions(self, k).all >= MIN_LOOP_PRODUCTION
+        productions(self, k).all >= crate::solver::min_loop_production(self)
     }
 
     fn tutor_whatif(&mut self) -> Option<ComboRes> {
@@ -2616,7 +3018,7 @@ impl Game {
             return None;
         }
         let mut targets = Vec::new();
-        for kind in [Kind::Keeper, Kind::Druid] {
+        for kind in [Kind::Keeper, Kind::Druid, Kind::ShangChi] {
             if let Some(c) = self.library.iter().copied().find(|&c| self.cd(c).kind == kind) {
                 targets.push(c);
             }
@@ -2652,7 +3054,35 @@ impl Game {
                         let left = base - self.whatif_pre_keeper - opt.0 - opt.1;
                         self.pool_g += self.ledger.keeper_credit(left, left);
                     }
-                    let res = find_combo(self);
+                    let mut res = find_combo(self);
+                    if res.is_none() && self.cd(t).p.mode == Mode::Summons {
+                        for u in self.hand.clone() {
+                            if !is_untap_kind(self.cd(u).kind) {
+                                continue;
+                            }
+                            let mut probe = self.clone_game();
+                            probe.quiet = true;
+                            if probe.m_ritual(u) {
+                                probe.whatif_pool_g = Some(probe.pool_g);
+                                probe.whatif_pre_keeper = 0;
+                                res = find_combo(&probe);
+                                if res.is_some() {
+                                    self.m_ritual(u);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if res.is_none() && self.cd(tgt).kind == Kind::ShangChi && !opt.2 {
+                        let mut probe = self.clone_game();
+                        probe.quiet = true;
+                        if probe.m_cast(tgt) {
+                            res = find_combo(&probe);
+                            if res.is_some() {
+                                self.m_cast(tgt);
+                            }
+                        }
+                    }
                     self.whatif_pre_keeper -= pre;
                     if outer {
                         self.whatif_pool_g = None;
@@ -2671,14 +3101,16 @@ impl Game {
 
     fn setup_channel_whatif(&mut self) -> Option<ComboRes> {
         crate::prof!(2);
-        if !(self.sz == Zone::Hand || self.sz == Zone::Bf) || (self.sz == Zone::Bf && self.s_sick && !self.s_hasted) {
+        if !(self.sz == Zone::Hand || self.can_activate()) {
             return None;
         }
         let cheapest = |g: &Game, f: &dyn Fn(&Card) -> bool| -> Option<C> {
             first_min_by(g.gy.iter().copied().filter(|&c| f(g.cd(c))), |c| g.cd(c).cost())
         };
         let delir = self.delirium();
-        let tutor = cheapest(self, &|c: &Card| c.kind == Kind::Tutor && (c.p.mode == Mode::Reunion || (c.p.mode == Mode::Traverse && delir)));
+        let tutor = cheapest(self, &|c: &Card| c.kind == Kind::Tutor
+            && (matches!(c.p.mode, Mode::Reunion | Mode::Archdruid | Mode::Rhythm | Mode::Summons | Mode::Pact)
+                || (c.p.mode == Mode::Traverse && delir)));
         let keeper = self.gy.iter().copied().find(|&c| self.cd(c).kind == Kind::Keeper);
         if tutor.is_none() && keeper.is_none() {
             return None;
@@ -2708,7 +3140,7 @@ impl Game {
                 continue;
             }
             let x = sub.len() as i32;
-            if !self.can_pay(2 * x + activation, 2) {
+            if !self.can_pay_ability(2 * x + activation, 2) {
                 continue;
             }
             let mut zones = Vec::new();
@@ -2736,7 +3168,7 @@ impl Game {
         }
         let pre = if keeper.map_or(false, |k| sub.contains(&k)) { 2 * x + 2 + activation } else { 0 };
         self.whatif_pre_keeper += pre;
-        self.pay(2 * x + activation, 2);
+        self.pay_ability(2 * x + activation, 2);
         for &c in sub {
             remove_first(&mut self.gy, c);
             self.hand.push(c);
@@ -2767,20 +3199,22 @@ impl Game {
 
     fn a_land_tutor(&mut self) -> bool {
         crate::prof!(36);
-        if self.hand.iter().any(|&c| self.cd(c).is_land) {
-            return false;
-        }
+        let have_land = self.hand.iter().any(|&c| self.cd(c).is_land);
         for t in self.hand.clone() {
             let tc = self.cd(t);
-            if tc.kind == Kind::Tutor
-                && (tc.p.mode == Mode::Traverse || tc.p.mode == Mode::Analyze)
-                && self.can_pay(0, 1)
-                && self.leaves_reserve(0, 1, 0)
+            if (tc.kind == Kind::Tutor || tc.p.mode == Mode::Evolution)
+                && ((matches!(tc.p.mode, Mode::Traverse | Mode::Analyze | Mode::Evolution) && !have_land)
+                    || tc.p.mode == Mode::Archdruid)
             {
-                let land = match self.library.iter().rev().copied().find(|&c| self.cd(c).is_basic && self.cd(c).is_land) {
-                    None => return false,
+                let land = match self.library.iter().rev().copied().find(|&c| {
+                    self.cd(c).is_land && (tc.p.mode == Mode::Archdruid || self.cd(c).is_basic)
+                }) {
+                    None => continue,
                     Some(l) => l,
                 };
+                if !matches!(self.tutor_options(t, land), Some(o) if self.can_pay(o.0, o.1) && self.leaves_reserve(o.0, o.1, 0)) {
+                    continue;
+                }
                 let mut opts: Vec<Option<C>> = vec![Some(land)];
                 for k in [Kind::Keeper, Kind::Druid, Kind::Mill, Kind::Dork] {
                     opts.push(self.first_in_library(k));
@@ -2788,7 +3222,7 @@ impl Game {
                 let options: Vec<Opt> = opts
                     .into_iter()
                     .flatten()
-                    .filter(|&x| self.tutor_options(t, x).is_some())
+                    .filter(|&x| self.tutor_options(t, x).map_or(false, |o| self.can_pay(o.0, o.1)))
                     .map(|x| Opt::card(self, x))
                     .collect();
                 let finish = |g: &mut Game, x: Option<&Opt>| {
@@ -2865,7 +3299,7 @@ impl Game {
     fn cast_saga(&mut self, c: C) {
         let cc = self.cd(c);
         remove_first(&mut self.hand, c);
-        self.pay(cc.gen, cc.green);
+        self.pay(self.spell_gen(cc), cc.green);
         let mut e = Perm::new(c, false);
         e.counters = 1;
         self.enchantments.push(e);
@@ -2898,8 +3332,8 @@ impl Game {
                 if v != 0
                     && regrowth_ok(rc, xc)
                     && !xc.is_creature
-                    && self.can_pay(rc.gen + xc.gen, rc.green + xc.green)
-                    && self.leaves_reserve(rc.gen + xc.gen, rc.green + xc.green, 0)
+                    && self.can_pay(self.spell_gen(rc) + self.spell_gen(xc), rc.green + xc.green)
+                    && self.leaves_reserve(self.spell_gen(rc) + self.spell_gen(xc), rc.green + xc.green, 0)
                 {
                     if xc.kind == Kind::Fetch && xc.p.threshold_n != 0 {
                         v += 10;
@@ -2913,7 +3347,7 @@ impl Game {
             }
             if let Some(b) = best {
                 remove_first(&mut self.hand, r);
-                self.pay(rc.gen, rc.green);
+                self.pay(self.spell_gen(rc), rc.green);
                 let finish = |g: &mut Game, x: Option<&Opt>| {
                     let xc = x.unwrap().card.unwrap();
                     remove_first(&mut g.gy, xc);
@@ -2939,7 +3373,7 @@ impl Game {
             let rc = self.cd(r);
             if rc.kind == Kind::Regrowth && rc.p.mill != 0 && self.affordable(r, 0, true) {
                 remove_first(&mut self.hand, r);
-                self.pay(rc.gen, rc.green);
+                self.pay(self.spell_gen(rc), rc.green);
                 let m = self.mill(rc.p.mill);
                 self.gy.extend_from_slice(&m);
                 let pred = |x: &Card| x.is_land || x.is_creature;
@@ -2985,7 +3419,7 @@ impl Game {
             let cc = self.cd(c);
             if cc.kind == Kind::Cantrip && self.affordable(c, 0, true) {
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 self.draw();
                 self.gy.push(c);
                 lg!(self, "cast {}", cc.name);
@@ -3021,7 +3455,7 @@ impl Game {
             let cc = self.cd(c);
             if cc.kind == Kind::Body && self.affordable(c, 0, true) {
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 self.creatures.push(Perm::new(c, true));
                 lg!(self, "cast fodder {}", cc.name);
                 return true;
@@ -3039,7 +3473,7 @@ impl Game {
             let cc = self.cd(c);
             if cc.kind == Kind::Keeper && self.affordable(c, 0, true) {
                 remove_first(&mut self.hand, c);
-                self.pay(cc.gen, cc.green);
+                self.pay(self.spell_gen(cc), cc.green);
                 self.creatures.push(Perm::new(c, true));
                 self.keeper_entered();
                 return true;
@@ -3113,7 +3547,7 @@ impl Game {
         }
         for &r in &self.hand {
             let rc = self.cd(r);
-            if rc.kind != Kind::Regrowth || !self.can_pay(rc.gen, rc.green) {
+            if rc.kind != Kind::Regrowth || !self.can_pay(self.spell_gen(rc), rc.green) {
                 continue;
             }
             for &x in &self.gy {
@@ -3136,14 +3570,14 @@ impl Game {
         }
         for &c in &self.hand {
             let cc = self.cd(c);
-            if cc.kind == Kind::Keeper && self.can_pay(cc.gen, cc.green) && !self.opts.keeper_combo_only {
+            if cc.kind == Kind::Keeper && self.can_pay(self.spell_gen(cc), cc.green) && !self.opts.keeper_combo_only {
                 add(format!("cast {}", cc.name), MoveFn::Cast(c));
             }
-            if cc.kind == Kind::HasteEquip && eq_ok && self.can_pay(cc.gen, cc.green) {
+            if cc.kind == Kind::HasteEquip && eq_ok && self.can_pay(self.spell_gen(cc), cc.green) {
                 add(format!("cast {}", cc.name), MoveFn::Cast(c));
             }
             // tutors Keeper or Druid next turn (chapter II)
-            if cc.kind == Kind::SagaTutor && (keeper_ok || druid_ok) && self.can_pay(cc.gen, cc.green) {
+            if cc.kind == Kind::SagaTutor && (keeper_ok || druid_ok) && self.can_pay(self.spell_gen(cc), cc.green) {
                 add(format!("cast {}", cc.name), MoveFn::Cast(c));
             }
         }
@@ -3268,11 +3702,37 @@ impl Game {
     /// Cast an untapper as a ritual: Early Harvest untaps the basics (Rude Awakening every land), each taps again.
     fn m_ritual(&mut self, c: C) -> bool {
         let cc = self.cd(c);
-        if cc.kind != Kind::Untapper || !self.hand.contains(&c) || !self.can_pay(cc.gen, cc.green) {
+        if !matches!(cc.kind, Kind::Untapper | Kind::Druid) {
             return false;
         }
-        remove_first(&mut self.hand, c);
-        self.pay(cc.gen, cc.green);
+        if cc.kind == Kind::Druid {
+            if self.hand.contains(&c) {
+                let equip = match self.eq_on_bf() {
+                    Some(equip) => equip,
+                    None => return false,
+                };
+                if !self.can_pay(self.spell_gen(cc) + equip, cc.green) {
+                    return false;
+                }
+                remove_first(&mut self.hand, c);
+                self.pay(self.spell_gen(cc) + equip, cc.green);
+            } else {
+                let i = match self.creatures.iter().position(|p| p.card == Some(c) && !p.tapped) {
+                    Some(i) => i,
+                    None => return false,
+                };
+                if self.creatures[i].sick && !self.creature_haste() {
+                    return false;
+                }
+                self.creatures.remove(i);
+            }
+        } else {
+            if !self.hand.contains(&c) || !self.can_pay(self.spell_gen(cc), cc.green) {
+                return false;
+            }
+            remove_first(&mut self.hand, c);
+            self.pay(self.spell_gen(cc), cc.green);
+        }
         self.gy.push(c);
         let lands: Vec<(C, i32)> = self
             .lands
@@ -3287,6 +3747,18 @@ impl Game {
                 if ok { Some((l.card.unwrap(), l.bonus)) } else { None }
             })
             .collect();
+        let untaps = self.lands.iter().filter(|l| {
+            if !l.tapped {
+                return false;
+            }
+            let lc = self.cd(l.card.unwrap());
+            match cc.p.what {
+                What::Basics => lc.is_basic,
+                What::Forests => lc.is_forest,
+                What::All => true,
+            }
+        }).count();
+        self.orb_untaps(untaps);
         let before = self.total();
         for (card, bonus) in lands {
             self.produce_land(card, bonus, None);
@@ -3307,10 +3779,10 @@ impl Game {
             }
         }
         let x = sub.len() as i32;
-        if !self.can_pay(2 * x, 2) {
+        if !self.can_pay_ability(2 * x, 2) {
             return false;
         }
-        self.pay(2 * x, 2);
+        self.pay_ability(2 * x, 2);
         for &c in &sub {
             remove_first(&mut self.gy, c);
             self.hand.push(c);
@@ -3442,9 +3914,9 @@ impl Game {
         regs.sort_by_key(|&r| self.cd(r).cost());
         for r in regs {
             let rc = self.cd(r);
-            if self.can_pay(rc.gen + 1, rc.green + 1) {
+            if self.can_pay(self.spell_gen(rc) + self.shigeki_gen(), rc.green + 1) {
                 remove_first(&mut self.hand, r);
-                self.pay(rc.gen, rc.green);
+                self.pay(self.spell_gen(rc), rc.green);
                 let m = if rc.p.mill != 0 { self.mill(rc.p.mill) } else { Vec::new() };
                 self.gy.extend_from_slice(&m);
                 self.gy.push(r);
@@ -3482,11 +3954,11 @@ impl Game {
 
     fn m_regrow(&mut self, r: C, x: C) -> bool {
         let rc = self.cd(r);
-        if !self.hand.contains(&r) || !self.gy.contains(&x) || !self.can_pay(rc.gen, rc.green) {
+        if !self.hand.contains(&r) || !self.gy.contains(&x) || !self.can_pay(self.spell_gen(rc), rc.green) {
             return false;
         }
         remove_first(&mut self.hand, r);
-        self.pay(rc.gen, rc.green);
+        self.pay(self.spell_gen(rc), rc.green);
         remove_first(&mut self.gy, x);
         self.gy.push(r);
         self.hand.push(x);
@@ -3499,7 +3971,7 @@ impl Game {
 
     fn m_cast(&mut self, c: C) -> bool {
         let cc = self.cd(c);
-        if !self.hand.contains(&c) || !self.can_pay(cc.gen, cc.green) {
+        if !self.hand.contains(&c) || !cc.is_permanent || cc.is_land || !self.can_pay(self.spell_gen(cc), cc.green) {
             return false;
         }
         if cc.kind == Kind::SagaTutor {
@@ -3508,12 +3980,22 @@ impl Game {
             return true;
         }
         remove_first(&mut self.hand, c);
-        self.pay(cc.gen, cc.green);
-        if cc.kind == Kind::Keeper {
+        self.pay(self.spell_gen(cc), cc.green);
+        if cc.is_creature {
             self.creatures.push(Perm::new(c, true));
-            self.keeper_entered();
+            if cc.kind == Kind::Keeper {
+                self.keeper_entered();
+            }
+        } else if cc.types & T_ENCHANTMENT != 0 {
+            if cc.kind == Kind::Heartbeat {
+                self.heartbeat_enters();
+            }
+            self.enchantments.push(Perm::new(c, false));
         } else {
             self.artifacts.push(Perm::new(c, false));
+        }
+        if self.floated && self.creature_haste() {
+            self.float_all();
         }
         lg!(self, "cast {} (setup)", cc.name);
         true
@@ -3662,15 +4144,15 @@ impl Game {
         mills.sort_by_key(|&c| self.cd(c).cost() - self.cd(c).p.spawn);
         for c in mills {
             let cc = self.cd(c);
-            if !self.can_pay(cc.gen, cc.green) {
+            if !self.can_pay(self.spell_gen(cc), cc.green) {
                 continue;
             }
             let mut probe = self.clone_game();
             probe.quiet = true;
             remove_first(&mut probe.hand, c);
-            probe.pay(cc.gen, cc.green);
+            probe.pay(probe.spell_gen(cc), cc.green);
             // the plan still works and loses no mana (Keeper onto the battlefield doubles unspent Forests)
-            if plan.iter().all(|m| probe.apply_move(&m.f)) && probe.total() == plain.total() - cc.cost() {
+            if plan.iter().all(|m| probe.apply_move(&m.f)) && probe.total() == plain.total() - self.spell_cost(cc) {
                 lg!(self, "{} first: the plan still has the same mana after it", cc.name);
                 return self.cast_mill_r(c, false);
             }
@@ -3720,6 +4202,9 @@ pub fn run_position(db: &'static Db, opts: &'static Opts, pos: &serde_json::Valu
     for c in ids(&pos["artifacts"]) {
         g.artifacts.push(Perm::new(c, false));
     }
+    for c in ids(&pos["enchantments"]) {
+        g.enchantments.push(Perm::new(c, false));
+    }
     let set = |g: &mut Game, v: &Value| {
         if let Some(z) = v.get("sz").and_then(|x| x.as_str()) {
             g.sz = zone(z);
@@ -3729,6 +4214,8 @@ pub fn run_position(db: &'static Db, opts: &'static Opts, pos: &serde_json::Valu
         g.tax = int(v, "tax", g.tax as i64);
         g.pool_g = int(v, "pool_g", g.pool_g as i64);
         g.pool_c = int(v, "pool_c", g.pool_c as i64);
+        g.pool_a = int(v, "pool_a", g.pool_a as i64);
+        g.pact_due = int(v, "pact_due", g.pact_due as i64);
         g.spawns = int(v, "spawns", g.spawns as i64);
         if v.get("forests_floated").is_some() {
             // that many tapped Forests whose mana was floated (their taps can still wait, e.g. for Keeper)
@@ -3755,6 +4242,40 @@ pub fn run_position(db: &'static Db, opts: &'static Opts, pos: &serde_json::Valu
             "setup_channel_whatif" => res(g.setup_channel_whatif()),
             "can_behold" => json!(g.can_behold(card())),
             "cast_land_aura" => json!(g.cast_land_aura(card())),
+            "cast" => json!(g.m_cast(card())),
+            "cast_shigeki" => {
+                if matches!(g.sz, Zone::Hand | Zone::Cz) && g.can_pay(g.shigeki_gen(), 1) {
+                    g.cast_shigeki();
+                    json!(true)
+                } else {
+                    json!(false)
+                }
+            }
+            "ritual" => json!(g.m_ritual(card())),
+            "gift" => json!(g.a_gift()),
+            "spin" => json!(g.a_spin()),
+            "channel" => {
+                let names: Vec<u16> = ids(&op["cards"]).iter().map(|&c| g.cd(c).name_id).collect();
+                json!(g.m_channel(&names))
+            }
+            "tutor" => {
+                let target = db.deck[op["target"].as_u64().unwrap() as usize];
+                if let Some(opt) = g.tutor_options(card(), target).filter(|o| g.can_pay(o.0, o.1)) {
+                    if g.hand.contains(&card()) && g.library.contains(&target) {
+                        g.do_tutor(card(), target, opt);
+                        json!(true)
+                    } else {
+                        json!(false)
+                    }
+                } else {
+                    json!(false)
+                }
+            }
+            "begin_turn" => {
+                g.turn += 1;
+                g.begin_turn(flag(op, "draw", true));
+                Value::Null
+            }
             "main_loop" => json!(g.main_loop()),
             "check" => json!(g.check()),
             "float_all" => {

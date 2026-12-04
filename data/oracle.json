@@ -812,5 +812,304 @@
    "normal": "https://cards.scryfall.io/normal/front/2/2/2222f499-09f9-45a6-8255-9de79df76f1c.jpg?1783939720",
    "art_crop": "https://cards.scryfall.io/art_crop/front/2/2/2222f499-09f9-45a6-8255-9de79df76f1c.jpg?1783939720"
   }
+ },
+ "Archdruid's Charm": {
+  "name": "Archdruid's Charm",
+  "mana_cost": "{G}{G}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Choose one \u2014\n\u2022 Search your library for a creature or land card and reveal it. Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand. Then shuffle.\n\u2022 Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.\n\u2022 Exile target artifact or enchantment.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/c/5caae5ae-845f-42c2-b1ae-956df2739433.jpg?1783912870",
+   "normal": "https://cards.scryfall.io/normal/front/5/c/5caae5ae-845f-42c2-b1ae-956df2739433.jpg?1783912870",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/c/5caae5ae-845f-42c2-b1ae-956df2739433.jpg?1783912870"
+  }
+ },
+ "Autumn's Veil": {
+  "name": "Autumn's Veil",
+  "mana_cost": "{G}",
+  "type_line": "Instant",
+  "oracle_text": "Spells you control can't be countered by blue or black spells this turn, and creatures you control can't be the targets of blue or black spells this turn.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/b/9/b911fee0-c30b-4d68-a9e2-61c40ece68b0.jpg?1783941063",
+   "normal": "https://cards.scryfall.io/normal/front/b/9/b911fee0-c30b-4d68-a9e2-61c40ece68b0.jpg?1783941063",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b911fee0-c30b-4d68-a9e2-61c40ece68b0.jpg?1783941063"
+  }
+ },
+ "Birds of Paradise": {
+  "name": "Birds of Paradise",
+  "mana_cost": "{G}",
+  "type_line": "Creature \u2014 Bird",
+  "oracle_text": "Flying\n{T}: Add one mana of any color.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+   "normal": "https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230"
+  }
+ },
+ "Boreal Druid": {
+  "name": "Boreal Druid",
+  "mana_cost": "{G}",
+  "type_line": "Snow Creature \u2014 Elf Druid",
+  "oracle_text": "{T}: Add {C}.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/7/473d3633-6dc7-4026-a50e-3ea76b9e8c20.jpg?1783943332",
+   "normal": "https://cards.scryfall.io/normal/front/4/7/473d3633-6dc7-4026-a50e-3ea76b9e8c20.jpg?1783943332",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/473d3633-6dc7-4026-a50e-3ea76b9e8c20.jpg?1783943332"
+  }
+ },
+ "Crop Rotation": {
+  "name": "Crop Rotation",
+  "mana_cost": "{G}",
+  "type_line": "Instant",
+  "oracle_text": "As an additional cost to cast this spell, sacrifice a land.\nSearch your library for a land card, put that card onto the battlefield, then shuffle.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/2/523414cb-f8db-407a-808a-01454e03d8b9.jpg?1783918448",
+   "normal": "https://cards.scryfall.io/normal/front/5/2/523414cb-f8db-407a-808a-01454e03d8b9.jpg?1783918448",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/2/523414cb-f8db-407a-808a-01454e03d8b9.jpg?1783918448"
+  }
+ },
+ "Dawn's Reflection": {
+  "name": "Dawn's Reflection",
+  "mana_cost": "{3}{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional two mana in any combination of colors.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/3/1366d406-4539-408f-93c1-f940327c1ba2.jpg?1783934290",
+   "normal": "https://cards.scryfall.io/normal/front/1/3/1366d406-4539-408f-93c1-f940327c1ba2.jpg?1783934290",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/3/1366d406-4539-408f-93c1-f940327c1ba2.jpg?1783934290"
+  }
+ },
+ "Emerald Medallion": {
+  "name": "Emerald Medallion",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle_text": "Green spells you cast cost {1} less to cast.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/5/d/5ddf44fe-9e4e-42a6-a6f8-11ada3ce8a94.jpg?1783911210",
+   "normal": "https://cards.scryfall.io/normal/front/5/d/5ddf44fe-9e4e-42a6-a6f8-11ada3ce8a94.jpg?1783911210",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/d/5ddf44fe-9e4e-42a6-a6f8-11ada3ce8a94.jpg?1783911210"
+  }
+ },
+ "Evolution Charm": {
+  "name": "Evolution Charm",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Choose one \u2014\n\u2022 Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n\u2022 Return target creature card from your graveyard to your hand.\n\u2022 Target creature gains flying until end of turn.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/7/2/723d21cb-f506-4ad4-89d8-ecfdaed5952f.jpg?1783927782",
+   "normal": "https://cards.scryfall.io/normal/front/7/2/723d21cb-f506-4ad4-89d8-ecfdaed5952f.jpg?1783927782",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/723d21cb-f506-4ad4-89d8-ecfdaed5952f.jpg?1783927782"
+  }
+ },
+ "Fog": {
+  "name": "Fog",
+  "mana_cost": "{G}",
+  "type_line": "Instant",
+  "oracle_text": "Prevent all combat damage that would be dealt this turn.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/b/b/bbc3152e-7b3b-4ac6-8b33-abfebde216aa.jpg?1783937566",
+   "normal": "https://cards.scryfall.io/normal/front/b/b/bbc3152e-7b3b-4ac6-8b33-abfebde216aa.jpg?1783937566",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/b/b/bbc3152e-7b3b-4ac6-8b33-abfebde216aa.jpg?1783937566"
+  }
+ },
+ "Heartbeat of Spring": {
+  "name": "Heartbeat of Spring",
+  "mana_cost": "{2}{G}",
+  "type_line": "Enchantment",
+  "oracle_text": "Whenever a player taps a land for mana, that player adds one mana of any type that land produced.",
+  "cmc": 3.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/c/8ccb1e59-b858-42cf-93f8-8a3badb3eaad.jpg?1783930147",
+   "normal": "https://cards.scryfall.io/normal/front/8/c/8ccb1e59-b858-42cf-93f8-8a3badb3eaad.jpg?1783930147",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/c/8ccb1e59-b858-42cf-93f8-8a3badb3eaad.jpg?1783930147"
+  }
+ },
+ "Lavaspur Boots": {
+  "name": "Lavaspur Boots",
+  "mana_cost": "{1}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature gets +1/+0 and has haste and ward {1}. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nEquip {1}",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/5/e50709de-e6ef-4dbc-af1e-290fed279f34.jpg?1783911781",
+   "normal": "https://cards.scryfall.io/normal/front/e/5/e50709de-e6ef-4dbc-af1e-290fed279f34.jpg?1783911781",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e50709de-e6ef-4dbc-af1e-290fed279f34.jpg?1783911781"
+  }
+ },
+ "Market Festival": {
+  "name": "Market Festival",
+  "mana_cost": "{3}{G}",
+  "type_line": "Enchantment \u2014 Aura",
+  "oracle_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional two mana in any combination of colors.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/c/3/c3a70329-ecae-4647-b912-75d936a6c8c5.jpg?1783939412",
+   "normal": "https://cards.scryfall.io/normal/front/c/3/c3a70329-ecae-4647-b912-75d936a6c8c5.jpg?1783939412",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/c/3/c3a70329-ecae-4647-b912-75d936a6c8c5.jpg?1783939412"
+  }
+ },
+ "Mesmeric Orb": {
+  "name": "Mesmeric Orb",
+  "mana_cost": "{2}",
+  "type_line": "Artifact",
+  "oracle_text": "Whenever a permanent becomes untapped, that permanent's controller mills a card.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/2/e24fbdbb-f2ae-4823-9d2a-4c505332aa5b.jpg?1783930103",
+   "normal": "https://cards.scryfall.io/normal/front/e/2/e24fbdbb-f2ae-4823-9d2a-4c505332aa5b.jpg?1783930103",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/2/e24fbdbb-f2ae-4823-9d2a-4c505332aa5b.jpg?1783930103"
+  }
+ },
+ "Nature's Lore": {
+  "name": "Nature's Lore",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413",
+   "normal": "https://cards.scryfall.io/normal/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413"
+  }
+ },
+ "Nature's Rhythm": {
+  "name": "Nature's Rhythm",
+  "mana_cost": "{X}{G}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a creature card with mana value X or less, put it onto the battlefield, then shuffle.\nHarmonize {X}{G}{G}{G}{G} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by an amount of generic mana equal to its power. Then exile this spell.)",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/3/1397d904-c51d-451e-8505-7f3118acc1f6.jpg?1783907340",
+   "normal": "https://cards.scryfall.io/normal/front/1/3/1397d904-c51d-451e-8505-7f3118acc1f6.jpg?1783907340",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/3/1397d904-c51d-451e-8505-7f3118acc1f6.jpg?1783907340"
+  }
+ },
+ "Planar Engineering": {
+  "name": "Planar Engineering",
+  "mana_cost": "{3}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Sacrifice two lands. Search your library for four basic land cards, put them onto the battlefield tapped, then shuffle.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/c/8/c83b96a3-ddfd-4d11-8a85-5bf62087cbb9.jpg?1783903656",
+   "normal": "https://cards.scryfall.io/normal/front/c/8/c83b96a3-ddfd-4d11-8a85-5bf62087cbb9.jpg?1783903656",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/c/8/c83b96a3-ddfd-4d11-8a85-5bf62087cbb9.jpg?1783903656"
+  }
+ },
+ "Rofellos's Gift": {
+  "name": "Rofellos's Gift",
+  "mana_cost": "{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Reveal any number of green cards in your hand. Return an enchantment card from your graveyard to your hand for each card revealed this way.",
+  "cmc": 1.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/a/4/a41347ba-b2e3-4d7e-8018-e6fd30243559.jpg?1783946059",
+   "normal": "https://cards.scryfall.io/normal/front/a/4/a41347ba-b2e3-4d7e-8018-e6fd30243559.jpg?1783946059",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/a/4/a41347ba-b2e3-4d7e-8018-e6fd30243559.jpg?1783946059"
+  }
+ },
+ "Seedtime": {
+  "name": "Seedtime",
+  "mana_cost": "{1}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Cast this spell only during your turn.\nTake an extra turn after this one if an opponent cast a blue spell this turn.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/4/f/4ffd5c52-f260-400c-b088-8792282509a5.jpg?1783945108",
+   "normal": "https://cards.scryfall.io/normal/front/4/f/4ffd5c52-f260-400c-b088-8792282509a5.jpg?1783945108",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/4/f/4ffd5c52-f260-400c-b088-8792282509a5.jpg?1783945108"
+  }
+ },
+ "Shang-Chi, Master of Kung Fu": {
+  "name": "Shang-Chi, Master of Kung Fu",
+  "mana_cost": "{1}{G}",
+  "type_line": "Legendary Creature \u2014 Human Warrior Hero",
+  "oracle_text": "You may activate abilities of creatures you control as though those creatures had haste.\n{T}: Add two mana of any one color. Spend this mana only to activate abilities of creature sources.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/2/e/2edbb62f-ad45-4422-850b-68dcc18b4c73.jpg?1783902911",
+   "normal": "https://cards.scryfall.io/normal/front/2/e/2edbb62f-ad45-4422-850b-68dcc18b4c73.jpg?1783902911",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2edbb62f-ad45-4422-850b-68dcc18b4c73.jpg?1783902911"
+  }
+ },
+ "Shared Summons": {
+  "name": "Shared Summons",
+  "mana_cost": "{3}{G}{G}",
+  "type_line": "Instant",
+  "oracle_text": "Search your library for up to two creature cards with different names, reveal them, put them into your hand, then shuffle.",
+  "cmc": 5.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/1/e/1e1e49b6-ed0f-42f5-af22-6f4aa23ce4ef.jpg?1783932958",
+   "normal": "https://cards.scryfall.io/normal/front/1/e/1e1e49b6-ed0f-42f5-af22-6f4aa23ce4ef.jpg?1783932958",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1e1e49b6-ed0f-42f5-af22-6f4aa23ce4ef.jpg?1783932958"
+  }
+ },
+ "Skyshroud Claim": {
+  "name": "Skyshroud Claim",
+  "mana_cost": "{3}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for up to two Forest cards, put them onto the battlefield, then shuffle.",
+  "cmc": 4.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/8/6/860c0808-3ec1-4182-bf83-783720a02780.jpg?1783906031",
+   "normal": "https://cards.scryfall.io/normal/front/8/6/860c0808-3ec1-4182-bf83-783720a02780.jpg?1783906031",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/8/6/860c0808-3ec1-4182-bf83-783720a02780.jpg?1783906031"
+  }
+ },
+ "Summoner's Pact": {
+  "name": "Summoner's Pact",
+  "mana_cost": "{0}",
+  "type_line": "Instant",
+  "oracle_text": "Search your library for a green creature card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your next upkeep, pay {2}{G}{G}. If you don't, you lose the game.",
+  "cmc": 0.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/e/e/ee0f88ac-8a90-4057-b0e6-c15fbd02da38.jpg?1783927768",
+   "normal": "https://cards.scryfall.io/normal/front/e/e/ee0f88ac-8a90-4057-b0e6-c15fbd02da38.jpg?1783927768",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/e/e/ee0f88ac-8a90-4057-b0e6-c15fbd02da38.jpg?1783927768"
+  }
+ },
+ "Three Visits": {
+  "name": "Three Visits",
+  "mana_cost": "{1}{G}",
+  "type_line": "Sorcery",
+  "oracle_text": "Search your library for a Forest card, put it onto the battlefield, then shuffle.",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",
+   "normal": "https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227"
+  }
  }
 }

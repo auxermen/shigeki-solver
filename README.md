@@ -221,8 +221,26 @@ mostly keeps hands with an untapper in them. Caveats:
 * **Interaction always looks bad.** Beast Within, Lignify, Lizard, Trickster's Elk, Voracious Varmint, Oblivion
   Stone, Wear Down, Scavenging Ooze and Spore Frog do nothing here, except as sacrifice fodder. Swapping them for
   ramp will always "improve" the number. Compare lists with the same amount of interaction.
+* Autumn's Veil, Fog and Seedtime do nothing in this opponent-free goldfish. Archdruid's Charm uses its land or
+  creature search; Evolution Charm uses its basic-land search or creature regrowth; Nature's Rhythm searches for a
+  creature from hand, but its graveyard harmonize ability is not modeled. Creature-tutor choices are limited to
+  the setup cards the pilot considers.
+* Crop Rotation and Planar Engineering only sacrifice unenchanted lands; the pilot does not currently model which
+  auras fall off a sacrificed land.
+* Emerald Medallion reduces only the generic portion of green spell costs, including commander tax and X costs,
+  not Channel, equip or other activated abilities. Heartbeat of Spring adds one mana per land tap, stacking
+  additively with Keeper, not multiplying land-aura bonuses.
+* Mesmeric Orb mills for actual untaps, including lands, mana creatures, artifacts, Arbor Elf and land-untap
+  spells/abilities. Milling an empty library is harmless; trying to draw from it loses the game.
+* Rofellos's Gift reveals other green cards still in hand (including Shigeki there) and returns up to that many
+  enchantments. The Gift itself and cards it returns cannot count toward that cast's reveal.
+* Shang-Chi grants activation haste, not combat haste. Its mana can pay for Shigeki's activation/Channel or
+  Joraga's level-up, never spells, equipment abilities or Pact upkeep.
+* Shared Summons finds up to two differently named creatures. Summoner's Pact finds only green creatures and
+  requires a separate 2GG payment per cast at the next upkeep, before drawing or playing a land. Unpaid Pacts and
+  empty-library draws are losses, counted as turn `max_turns + 1`.
 * Win conversion isn't modelled. Infinite mana with this deck's loopers is treated as the win.
-* Colorless mana is tracked only for Sol Ring, Demolition Field and Eldrazi Spawn. "Any color" mana counts as green.
+* Colorless mana is tracked for Sol Ring, Demolition Field, Boreal Druid and Eldrazi Spawn. "Any color" mana counts as green.
 * About 0.1 turns is the smallest difference worth trusting at 20k games. Check the "significant" line.
 
 ## Adding / changing cards
@@ -233,10 +251,10 @@ mostly keeps hands with an untapper in them. Caveats:
    ```python
    "Wildwood Rebirth": ("regrowth", {"target": "creature"}),
    "Cultivate":        ("fetch", {"n": 1, "tapped": True, "to_hand": 1}),
-   "Boreal Druid":     ("dork", {"mana": 1}),
+   "Boreal Druid":     ("dork", {"mana": 1, "colorless": True}),
    ```
    Templates: `dork`, `rock`, `land_aura`, `fetch`, `untapper`, `druid`, `keeper`, `regrowth`, `mill`,
-   `shriekhorn`, `haste_equip`, `tutor`, `saga_tutor`, `cantrip`, `body`, `land`. Cards without an entry are
-   "blank" (never cast), and the run prints a note listing them.
+   `shriekhorn`, `haste_equip`, `tutor`, `saga_tutor`, `cantrip`, `body`, `land`, `medallion`, `heartbeat`, `orb`,
+   `shang_chi`, `gift`. Cards without an entry are "blank" (never cast), and the run prints a note listing them.
 3. Cards that don't fit a template need code in `engine/src/game.rs` (and in `engine/src/solver.rs` if they affect
    combos), plus their kind in `engine/src/cards.rs`.
