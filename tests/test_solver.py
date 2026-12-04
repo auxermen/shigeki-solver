@@ -25,6 +25,7 @@ class Pos:
         self.sz, self.tax, self.s_sick, self.turn, self.floated = "hand", 0, False, 0, False
         self.pool_g = self.pool_c = self.forests_floated = 0
         self.pool_a = self.pact_due = 0
+        self.land_played = False
         self.after = None
 
     def run(self, *ops):
@@ -42,7 +43,7 @@ class Pos:
             "creatures": [dict(c, card=add(c["name"])) for c in self.creatures],
             "sz": self.sz, "tax": self.tax, "s_sick": self.s_sick, "turn": self.turn, "floated": self.floated,
             "pool_g": self.pool_g, "pool_c": self.pool_c, "pool_a": self.pool_a, "pact_due": self.pact_due,
-            "forests_floated": self.forests_floated,
+            "forests_floated": self.forests_floated, "land_played": self.land_played,
         }
         req_ops = []
         for op in ops:
@@ -362,6 +363,21 @@ def test_spin_land_enters_tapped():
     g.turn, g.sz, g.floated, g.pool_g = 3, "bf", True, 4
     assert g.run({"op": "main_loop"})[-1]["value"] is False
     assert len(g.after["lands"]) >= 5 and all(l["tapped"] for l in g.after["lands"])
+
+
+def test_suspend_before_land_aura_with_a_land_in_hand():
+    # User's seed 258080630, turn 1: one Forest (tapped, 1 green), a Forest left in hand. Suspending Search for
+    # Tomorrow now brings its Forest on turn 3, not 4; Wild Growth cast on turn 2 pays for itself (the other Forest
+    # pays, the enchanted one is tapped after it).
+    g = Pos()
+    g.lands = [{"name": "Forest", "tapped": True}]
+    g.hand = ["Forest", "Wild Growth", "Search for Tomorrow", "Skateboard", "Call Damage Control"]
+    g.library = ["Forest", "Forest", "Forest"]
+    g.turn, g.sz, g.floated, g.pool_g = 1, "cz", True, 1
+    g.land_played = True
+    g.run({"op": "main_loop"})
+    assert [s[1] for s in g.after["suspended"]] == ["Search for Tomorrow"]
+    assert not g.after["enchantments"]
 
 
 def test_analyze_the_pollen_collects_evidence_with_a_spare_regrowth():

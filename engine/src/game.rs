@@ -2137,7 +2137,17 @@ impl Game {
     fn a_ramp1(&mut self) -> bool {
         crate::prof!(31);
         let mut cands: Vec<C> = self.hand.iter().copied().filter(|&c| is_ramp1(self.cd(c)) && self.cd(c).kind != Kind::Rock).collect();
-        cands.sort_by_key(|&c| (self.cd(c).kind != Kind::LandAura, self.cd(c).p.suspend != 0));
+        // Suspend before a land aura when the land drop is used and a land waits in hand: the suspended land comes a
+        // turn sooner, and the aura cast next turn pays for itself (another land pays, its land is tapped after it).
+        // User's seed 258080630 (Wild Growth over Search for Tomorrow on turn 1). Not when a mana creature is also
+        // a candidate (that ordering measured worse). Rule pilot -0.0014 +- 0.0006 turns over 200k paired games.
+        let suspend_first = self.land_played
+            && self.hand.iter().any(|&c| self.cd(c).is_land)
+            && !cands.iter().any(|&c| self.cd(c).kind != Kind::LandAura && self.cd(c).p.suspend == 0);
+        cands.sort_by_key(|&c| {
+            let (aura, susp) = (self.cd(c).kind == Kind::LandAura, self.cd(c).p.suspend != 0);
+            if suspend_first { (!susp, !aura) } else { (!aura, susp) }
+        });
         for c in cands {
             let cc = self.cd(c);
             if cc.p.suspend != 0 {
@@ -4299,6 +4309,7 @@ pub fn run_position(db: &'static Db, opts: &'static Opts, pos: &serde_json::Valu
             }
         }
         g.floated = flag(v, "floated", g.floated);
+        g.land_played = flag(v, "land_played", g.land_played);
         g.turn = int(v, "turn", g.turn as i64);
     };
     set(&mut g, pos);

@@ -96,6 +96,10 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   taps can't wait for later plays); Arbor Elf untaps a tapped Forest there. Rofellos's Gift returns Shigeki from
   the graveyard first.
   Autumn's Veil, Fog and Seedtime remain intentionally blank.
+- Suspend (Search for Tomorrow) before a 1-mana land aura in `a_ramp1` when the land drop is used and a land waits in
+  hand, unless a mana creature is also a candidate: the suspended land comes a turn sooner and the aura cast next
+  turn pays for itself (user's seed 258080630). Rule -0.0014 +- 0.0006 turns (200k paired, 884 faster / 671 slower),
+  planner -0.0010 +- 0.0014 (40k), MC 5.771 -> 5.767. Suspend first in every case, dorks included, was +0.01 worse.
 
 ## Checking a change
 - Tests: `python3 tests/test_solver.py` (pytest isn't installed). Add the user's worked lines as tests (`Pos` /
@@ -107,7 +111,7 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   |---|---|
   | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc --no-plan` (< 1 s) | 6.447 |
   | `python3 -m shigeki_sim decklist.txt -n 10000 --seed 1 --no-mc` (~25 s) | 6.034 |
-  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.771 |
+  | `python3 -m shigeki_sim decklist.txt -n 2000 --seed 11` (Monte Carlo, ~10 s + calibration) | 5.767 |
 
   Update this table and README's table when they move.
 - Speed-ups must not change any game: compare per-game results (turn, line) for a few thousand seeds before and
