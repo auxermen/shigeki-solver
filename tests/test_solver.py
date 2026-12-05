@@ -380,6 +380,18 @@ def test_suspend_before_land_aura_with_a_land_in_hand():
     assert not g.after["enchantments"]
 
 
+def test_zero_cost_equip_haste_spin():
+    # Lightning Greaves (equip {0}) used to crash the engine (a 0 param was rejected). With it on the battlefield,
+    # 4 mana casts Shigeki, equips it for free and spins.
+    g = Pos()
+    g.lands = [{"name": "Forest", "tapped": True} for _ in range(4)]
+    g.artifacts = ["Lightning Greaves"]
+    g.library = ["Lignify", "Forest", "Wear Down", "Forest", "Forest", "Forest"]
+    g.turn, g.sz, g.floated, g.pool_g = 4, "hand", True, 4
+    g.run({"op": "main_loop"})
+    assert g.after["lib_n"] < 6 and len(g.after["lands"]) == 5
+
+
 def test_analyze_the_pollen_collects_evidence_with_a_spare_regrowth():
     # User's seed 295333575, turn 5: the graveyard's only non-combo card with mana value is Trickster's Elk (4), so
     # evidence 8 also exiles Season of Renewal (Peerless Recycling in hand still returns Shigeki). Analyze the Pollen

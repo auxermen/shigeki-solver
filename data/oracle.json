@@ -1111,5 +1111,18 @@
    "normal": "https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",
    "art_crop": "https://cards.scryfall.io/art_crop/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227"
   }
+ },
+ "Lightning Greaves": {
+  "name": "Lightning Greaves",
+  "mana_cost": "{2}",
+  "type_line": "Artifact \u2014 Equipment",
+  "oracle_text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+  "cmc": 2.0,
+  "faces": null,
+  "images": {
+   "small": "https://cards.scryfall.io/small/front/6/5/659ef698-96ea-4fa9-b63c-0da93a2d1e78.jpg?1793197566",
+   "normal": "https://cards.scryfall.io/normal/front/6/5/659ef698-96ea-4fa9-b63c-0da93a2d1e78.jpg?1793197566",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/6/5/659ef698-96ea-4fa9-b63c-0da93a2d1e78.jpg?1793197566"
+  }
  }
 }

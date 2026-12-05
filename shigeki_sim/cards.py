@@ -85,6 +85,7 @@ KINDS: dict[str, tuple[str, dict]] = {
     "Town Greeter": ("mill", {"n": 4, "take": "land"}),
     "Shriekhorn": ("shriekhorn", {"charges": 3, "n": 2}),
     # --- haste equipment
+    "Lightning Greaves": ("haste_equip", {"equip": 0}),
     "Skateboard": ("haste_equip", {"equip": 1}),
     "Lavaspur Boots": ("haste_equip", {"equip": 1}),
     "Ring of Valkas": ("haste_equip", {"equip": 1}),

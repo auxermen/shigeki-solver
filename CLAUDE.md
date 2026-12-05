@@ -96,6 +96,8 @@ Rust one was checked game-for-game against it, viewer snapshots included.)
   taps can't wait for later plays); Arbor Elf untaps a tapped Forest there. Rofellos's Gift returns Shigeki from
   the graveyard first.
   Autumn's Veil, Fog and Seedtime remain intentionally blank.
+- Lightning Greaves (`haste_equip`, equip 0). cards.rs rejects 0-valued params (Python truthiness parity) except
+  `equip`; a 0 equip used to panic the engine.
 - Suspend (Search for Tomorrow) before a 1-mana land aura in `a_ramp1` when the land drop is used and a land waits in
   hand, unless a mana creature is also a candidate: the suspended land comes a turn sooner and the aura cast next
   turn pays for itself (user's seed 258080630). Rule -0.0014 +- 0.0006 turns (200k paired, 884 faster / 671 slower),

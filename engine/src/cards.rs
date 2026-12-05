@@ -147,7 +147,9 @@ fn params(p: &serde_json::Map<String, Value>) -> Params {
             | "kicked_n" | "to_hand" | "alt_sac" | "sac_land" | "sac_lands" | "any_land" | "forest_search" | "what" | "target" | "slots" | "clue" | "mill"
             | "take" | "spawn" | "charges" | "equip" | "mode");
         assert!(known, "unknown card param {k}");
-        if let Value::Number(_) = v {
+        // a 0 used to mean "absent" in Python's truthiness checks; equip is only ever used as a cost (Lightning
+        // Greaves: equip {0})
+        if let (Value::Number(_), false) = (v, k == "equip") {
             assert!(v.as_i64() != Some(0), "param {k} is 0: truthiness would differ");
         }
     }
